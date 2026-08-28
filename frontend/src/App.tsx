@@ -8,7 +8,7 @@ interface Song {
   duration?: number;
 }
 
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname || '127.0.0.1'}:8000/api` : 'http://127.0.0.1:8000/api';
 
 export default function App() {
   const [songs, setSongs] = useState<Song[]>([]);
