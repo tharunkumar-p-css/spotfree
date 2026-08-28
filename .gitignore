@@ -1,0 +1,44 @@
+# Node dependencies
+node_modules/
+frontend/node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+
+# Audio / Media Storage (Ignore local audio library files)
+storage/music/*
+!storage/music/.gitkeep
+*.mp3
+*.webm
+*.m4a
+*.wav
+*.flac
+*.ogg
+*.part
+
+# Python / Virtual Environment
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Databases & local sqlite
+*.db
+backend/musicapp.db
+musicapp.db
+
+# Environment variables
+.env
+.env.local
+
+# IDE & System
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
