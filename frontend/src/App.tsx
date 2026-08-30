@@ -142,7 +142,7 @@ export default function App() {
         matchesFilter = song.title.toLowerCase().includes('kakki sattai') || 
                         song.artist.toLowerCase().includes('kakki sattai') ||
                         song.title.toLowerCase().includes('kadhal kan') ||
-                        song.title.toLowerCase().includes('cool') ||
+                        song.title.toLowerCase().includes("i'm so cool") ||
                         song.title.toLowerCase().includes('kattikida') ||
                         song.title.toLowerCase().includes('shake that');
       }

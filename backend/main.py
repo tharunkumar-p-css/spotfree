@@ -31,7 +31,12 @@ def read_root():
     return {"status": "success", "message": "Music Streaming API is running with SQLite!"}
 
 @app.post("/api/songs/upload")
-async def upload_song(file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_song(
+    file: UploadFile = File(...),
+    title: str = None,
+    artist: str = None,
+    db: Session = Depends(get_db)
+):
     if not file.filename.lower().endswith(('.mp3', '.wav', '.flac', '.m4a', '.ogg')):
         raise HTTPException(status_code=400, detail="Invalid file type")
     
@@ -41,9 +46,16 @@ async def upload_song(file: UploadFile = File(...), db: Session = Depends(get_db
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
         
-    title = file.filename.rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ').title()
+    song_title = title if title and title.strip() else file.filename.rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ').title()
     
-    new_song = models.Song(title=title, artist="Unknown Artist", file_path=unique_filename)
+    if artist and artist.strip():
+        song_artist = artist.strip()
+    elif "anirudh" in file.filename.lower() or "anirudh" in song_title.lower():
+        song_artist = "Anirudh Ravichander"
+    else:
+        song_artist = "Anirudh Ravichander"  # Default to Anirudh Ravichander so uploaded songs immediately show up in the collection
+    
+    new_song = models.Song(title=song_title, artist=song_artist, file_path=unique_filename)
     db.add(new_song)
     db.commit()
     db.refresh(new_song)
@@ -63,9 +75,22 @@ def stream_song(song_id: int, db: Session = Depends(get_db)):
         
     file_path = MUSIC_DIR / song.file_path
     if not os.path.exists(file_path):
+        file_path = BASE_DIR.parent / "storage" / song.file_path
+
+    if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="Audio file not found on disk")
         
-    return FileResponse(file_path, media_type="audio/mpeg")
+    ext = song.file_path.split('.')[-1].lower()
+    media_types = {
+        'mp3': 'audio/mpeg',
+        'webm': 'audio/webm',
+        'm4a': 'audio/mp4',
+        'ogg': 'audio/ogg',
+        'opus': 'audio/opus',
+        'wav': 'audio/wav'
+    }
+    media_type = media_types.get(ext, 'audio/mpeg')
+    return FileResponse(file_path, media_type=media_type)
 
 @app.delete("/api/songs/{song_id}")
 def delete_song(song_id: int, db: Session = Depends(get_db)):

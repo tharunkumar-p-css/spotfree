@@ -146,7 +146,7 @@
             s.title.toLowerCase().includes('kakki sattai') || 
             s.artist.toLowerCase().includes('kakki sattai') ||
             s.title.toLowerCase().includes('kadhal kan') ||
-            s.title.toLowerCase().includes('cool') ||
+            s.title.toLowerCase().includes("i'm so cool") ||
             s.title.toLowerCase().includes('kattikida') ||
             s.title.toLowerCase().includes('shake that')
           ).length;
@@ -167,10 +167,10 @@
                               song.title.toLowerCase().includes('ilaiyaraaja') ||
                               song.artist.toLowerCase().includes('tamil composers');
             } else if (activeFilter === 'kakkisattai') {
-              matchesFilter = song.title.toLowerCase().includes('kakki sattai') || 
-                              song.artist.toLowerCase().includes('kakki sattai') ||
+              matchesFilter = song.artist.toLowerCase().includes('kakki sattai') ||
+                              song.title.toLowerCase().includes('kakki sattai') ||
                               song.title.toLowerCase().includes('kadhal kan') ||
-                              song.title.toLowerCase().includes('cool') ||
+                              song.title.toLowerCase().includes("i'm so cool") ||
                               song.title.toLowerCase().includes('kattikida') ||
                               song.title.toLowerCase().includes('shake that');
             }
