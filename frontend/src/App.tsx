@@ -44,7 +44,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'ilaiyaraaja' | 'kakkisattai' | 'yuvan'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -189,27 +189,8 @@ export default function App() {
     return songs.filter(s => s.artist.toLowerCase().includes('anirudh') || s.title.toLowerCase().includes('anirudh')).length;
   }, [songs]);
 
-  const ilaiyaraajaCount = useMemo(() => {
-    return songs.filter(s =>
-      s.artist.toLowerCase().includes('ilaiyaraaja') ||
-      s.title.toLowerCase().includes('ilaiyaraaja') ||
-      s.artist.toLowerCase().includes('tamil composers')
-    ).length;
-  }, [songs]);
-
   const yuvanCount = useMemo(() => {
     return songs.filter(s => s.artist.toLowerCase().includes('yuvan') || s.title.toLowerCase().includes('yuvan')).length;
-  }, [songs]);
-
-  const kakkiSattaiCount = useMemo(() => {
-    return songs.filter(s =>
-      s.title.toLowerCase().includes('kakki sattai') ||
-      s.artist.toLowerCase().includes('kakki sattai') ||
-      s.title.toLowerCase().includes('kadhal kan') ||
-      s.title.toLowerCase().includes('cool') ||
-      s.title.toLowerCase().includes('kattikida') ||
-      s.title.toLowerCase().includes('shake that')
-    ).length;
   }, [songs]);
 
   const filteredSongs = useMemo(() => {
@@ -222,19 +203,8 @@ export default function App() {
         matchesFilter = favorites.includes(song.id);
       } else if (activeFilter === 'anirudh') {
         matchesFilter = song.artist.toLowerCase().includes('anirudh') || song.title.toLowerCase().includes('anirudh');
-      } else if (activeFilter === 'ilaiyaraaja') {
-        matchesFilter = song.artist.toLowerCase().includes('ilaiyaraaja') ||
-          song.title.toLowerCase().includes('ilaiyaraaja') ||
-          song.artist.toLowerCase().includes('tamil composers');
       } else if (activeFilter === 'yuvan') {
         matchesFilter = song.artist.toLowerCase().includes('yuvan') || song.title.toLowerCase().includes('yuvan');
-      } else if (activeFilter === 'kakkisattai') {
-        matchesFilter = song.title.toLowerCase().includes('kakki sattai') ||
-          song.artist.toLowerCase().includes('kakki sattai') ||
-          song.title.toLowerCase().includes('kadhal kan') ||
-          song.title.toLowerCase().includes("i'm so cool") ||
-          song.title.toLowerCase().includes('kattikida') ||
-          song.title.toLowerCase().includes('shake that');
       }
 
       return matchesSearch && matchesFilter;
@@ -667,20 +637,6 @@ export default function App() {
                   <span>Anirudh Collection ({anirudhCount})</span>
                 </button>
 
-                {ilaiyaraajaCount > 0 && (
-                  <button
-                    onClick={() => setActiveFilter('ilaiyaraaja')}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                      activeFilter === 'ilaiyaraaja'
-                        ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-sm'
-                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                    }`}
-                  >
-                    <span className="text-base">🎼</span>
-                    <span>Ilaiyaraaja Classics ({ilaiyaraajaCount})</span>
-                  </button>
-                )}
-
                 <button
                   onClick={() => setActiveFilter('yuvan')}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
@@ -691,18 +647,6 @@ export default function App() {
                 >
                   <span className="text-base">🎸</span>
                   <span>Yuvan Shankar Raja ({yuvanCount})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveFilter('kakkisattai')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'kakkisattai'
-                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <span className="text-base">🚔</span>
-                  <span>Kaaki Sattai Album ({kakkiSattaiCount})</span>
                 </button>
 
                 <button
@@ -764,9 +708,7 @@ export default function App() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-1">
                 {activeFilter === 'favorites' ? 'Your Favorite Songs' :
                   activeFilter === 'anirudh' ? '⚡ Anirudh Ravichander Hits' :
-                  activeFilter === 'ilaiyaraaja' ? '🎼 Ilaiyaraaja Classic Collection' :
                   activeFilter === 'yuvan' ? '🎸 Yuvan Shankar Raja Hits' :
-                  activeFilter === 'kakkisattai' ? '🚔 Kaaki Sattai Complete Album' :
                   'Library Songs'}
               </h1>
               <p className="text-sm text-zinc-400">
