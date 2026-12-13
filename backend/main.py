@@ -223,3 +223,24 @@ def delete_song(
     db.delete(song)
     db.commit()
     return {"message": "Song deleted successfully", "id": song_id}
+
+
+@app.post("/api/admin/bulk-audio-urls")
+def bulk_update_audio_urls(
+    payload: dict = Body(...),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    _require_admin(x_admin_token, authorization)
+
+    try:
+        updated, total = song_service.bulk_apply_audio_urls(
+            db,
+            base_url=payload.get("base_url") or "",
+            mappings=payload.get("mappings"),
+            overwrite=bool(payload.get("overwrite", False)),
+        )
+        return {"message": "Bulk audio URLs updated", "updated": updated, "total": total}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))

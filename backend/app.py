@@ -262,30 +262,17 @@ def bulk_update_audio_urls():
         return auth_error
 
     data = request.get_json(silent=True) or {}
-    base_url = (data.get("base_url") or "").strip().rstrip("/")
-    mappings = data.get("mappings") or {}
-    overwrite = bool(data.get("overwrite", False))
-
-    if not base_url and not isinstance(mappings, dict):
-        return jsonify({"detail": "Provide base_url or mappings dict"}), 400
-    if base_url and not song_service.is_valid_http_url(base_url):
-        return jsonify({"detail": "Invalid base_url; must start with http:// or https://"}), 400
-
     db = SessionLocal()
     try:
-        songs = db.query(models.Song).all()
-        updated = 0
-        for song in songs:
-            if song.file_path in mappings:
-                target_url = str(mappings[song.file_path]).strip()
-                if song_service.is_valid_http_url(target_url):
-                    song.audio_url = target_url
-                    updated += 1
-            elif base_url and (overwrite or not song.audio_url):
-                song.audio_url = f"{base_url}/{quote(song.file_path.lstrip('/'), safe='/')}"
-                updated += 1
-        db.commit()
-        return jsonify({"message": "Bulk audio URLs updated", "updated": updated, "total": len(songs)})
+        updated, total = song_service.bulk_apply_audio_urls(
+            db,
+            base_url=data.get("base_url") or "",
+            mappings=data.get("mappings"),
+            overwrite=bool(data.get("overwrite", False)),
+        )
+        return jsonify({"message": "Bulk audio URLs updated", "updated": updated, "total": total})
+    except ValueError as exc:
+        return jsonify({"detail": str(exc)}), 400
     finally:
         db.close()
 

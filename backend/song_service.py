@@ -134,6 +134,30 @@ def create_external_song(db, title: str, artist: Optional[str], audio_url: str, 
     return new_song
 
 
+def bulk_apply_audio_urls(db, base_url: str = "", mappings: Optional[dict] = None, overwrite: bool = False) -> tuple[int, int]:
+    """Assign external audio_url values in bulk without deleting or overwriting existing track rows."""
+    clean_base = (base_url or "").strip().rstrip("/")
+    mapping_dict = mappings or {}
+    if not clean_base and not isinstance(mapping_dict, dict):
+        raise ValueError("Provide base_url or mappings dict")
+    if clean_base and not is_valid_http_url(clean_base):
+        raise ValueError("Invalid base_url; must start with http:// or https://")
+
+    songs = db.query(models.Song).all()
+    updated = 0
+    for song in songs:
+        if song.file_path in mapping_dict:
+            target_url = str(mapping_dict[song.file_path]).strip()
+            if is_valid_http_url(target_url):
+                song.audio_url = target_url
+                updated += 1
+        elif clean_base and (overwrite or not song.audio_url):
+            song.audio_url = f"{clean_base}/{quote(song.file_path.lstrip('/'), safe='/')}"
+            updated += 1
+    db.commit()
+    return updated, len(songs)
+
+
 def save_local_upload(file_storage, db, title: Optional[str] = None, artist: Optional[str] = None) -> models.Song:
     filename = Path(file_storage.filename or "").name
     if not filename.lower().endswith(ALLOWED_EXTENSIONS):
@@ -154,3 +178,27 @@ def save_local_upload(file_storage, db, title: Optional[str] = None, artist: Opt
     db.commit()
     db.refresh(new_song)
     return new_song
+
+
+def bulk_apply_audio_urls(db, base_url: str = "", mappings: Optional[dict] = None, overwrite: bool = False) -> tuple[int, int]:
+    """Assign external audio_url values in bulk without deleting or overwriting existing track rows."""
+    clean_base = (base_url or "").strip().rstrip("/")
+    mapping_dict = mappings or {}
+    if not clean_base and not isinstance(mapping_dict, dict):
+        raise ValueError("Provide base_url or mappings dict")
+    if clean_base and not is_valid_http_url(clean_base):
+        raise ValueError("Invalid base_url; must start with http:// or https://")
+
+    songs = db.query(models.Song).all()
+    updated = 0
+    for song in songs:
+        if song.file_path in mapping_dict:
+            target_url = str(mapping_dict[song.file_path]).strip()
+            if is_valid_http_url(target_url):
+                song.audio_url = target_url
+                updated += 1
+        elif clean_base and (overwrite or not song.audio_url):
+            song.audio_url = f"{clean_base}/{quote(song.file_path.lstrip('/'), safe='/')}"
+            updated += 1
+    db.commit()
+    return updated, len(songs)
