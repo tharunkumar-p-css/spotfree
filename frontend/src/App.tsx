@@ -57,6 +57,7 @@ export default function App() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // Admin & Add/Edit modal states
@@ -474,9 +475,70 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan') => {
+    setActiveFilter(filterKey);
+    setMobileMenuOpen(false);
+  };
+
+  const renderMenuNav = () => (
+    <nav className="space-y-1">
+      <button
+        onClick={() => selectFilter('all')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'all'
+            ? 'bg-zinc-800/90 text-emerald-400 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516M9 19c0-1.105 1.343-2 3-2s3 .895 3 2-.895 2-3 2c-.767 0-1.464-.195-2-.516M21 16c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516" />
+        </svg>
+        <span>All Tracks ({songs.length})</span>
+      </button>
+
+      <button
+        onClick={() => selectFilter('anirudh')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'anirudh'
+            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <span className="text-base shrink-0">⚡</span>
+        <span>Anirudh Collection ({anirudhCount})</span>
+      </button>
+
+      <button
+        onClick={() => selectFilter('yuvan')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'yuvan'
+            ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <span className="text-base shrink-0">🎸</span>
+        <span>Yuvan Shankar Raja ({yuvanCount})</span>
+      </button>
+
+      <button
+        onClick={() => selectFilter('favorites')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'favorites'
+            ? 'bg-zinc-800/90 text-emerald-400 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <svg className={`w-5 h-5 shrink-0 ${activeFilter === 'favorites' ? 'fill-emerald-400' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </svg>
+        <span>Favorites ({favorites.length})</span>
+      </button>
+    </nav>
+  );
+
   return (
     <div
-      className="flex flex-col h-screen w-screen bg-[#09090b] text-zinc-100 select-none overflow-hidden"
+      className="flex flex-col h-[100dvh] w-full bg-[#09090b] text-zinc-100 select-none overflow-hidden"
       onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
       onDragLeave={(e) => { if (e.currentTarget.contains(e.relatedTarget as Node)) return; setIsDragOver(false); }}
       onDrop={(e) => {
@@ -508,20 +570,30 @@ export default function App() {
       />
 
       {/* Top Navbar */}
-      <header className="h-16 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md px-4 md:px-6 flex items-center justify-between gap-3 z-20">
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-300 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <svg className="w-6 h-6 text-black fill-current" viewBox="0 0 24 24">
+      <header className="h-14 sm:h-16 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur-md px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-3 z-20 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="lg:hidden p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-900 border border-zinc-800 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-300 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <svg className="w-5 h-5 sm:w-6 sm:h-6 text-black fill-current" viewBox="0 0 24 24">
               <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
             </svg>
           </div>
-          <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+          <span className="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
             SpotFree
           </span>
         </div>
 
-        {/* Search Bar */}
-        <div className="relative flex-1 max-w-md">
+        {/* Search Bar (Tablet/Desktop) */}
+        <div className="relative flex-1 max-w-md hidden sm:block">
           <svg className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
@@ -543,13 +615,13 @@ export default function App() {
         </div>
 
         {/* Admin & Add Music Buttons */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={() => {
               setAdminTokenInput(adminToken);
               setShowAdminModal(true);
             }}
-            className={`px-3 py-2 rounded-full text-xs font-semibold border transition-all ${
+            className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs font-semibold border transition-all ${
               adminStatus.admin_required && !adminStatus.authorized
                 ? 'bg-amber-500/10 border-amber-500/40 text-amber-300 hover:bg-amber-500/20'
                 : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:text-white'
@@ -565,7 +637,7 @@ export default function App() {
               setShowAddModal(true);
             }}
             disabled={isUploading}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm transition-all duration-200 shadow-lg shadow-emerald-500/20 ${
+            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold text-xs sm:text-sm transition-all duration-200 shadow-lg shadow-emerald-500/20 ${
               isUploading ? 'bg-zinc-800 text-zinc-400 cursor-not-allowed' : 'bg-emerald-500 hover:bg-emerald-400 text-black active:scale-95'
             }`}
           >
@@ -590,6 +662,74 @@ export default function App() {
         </div>
       </header>
 
+      {/* Mobile Search Bar */}
+      <div className="sm:hidden px-3 py-2 border-b border-zinc-800/80 bg-[#09090b]/95 shrink-0">
+        <div className="relative w-full">
+          <svg className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search songs or artists..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-9 py-2 bg-zinc-900/90 border border-zinc-800 rounded-full text-sm placeholder-zinc-500 text-zinc-100 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Three-Line Menu Drawer */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 lg:hidden flex"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-72 max-w-[82vw] h-full bg-[#09090b] border-r border-zinc-800 p-5 flex flex-col justify-between shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-emerald-300 flex items-center justify-center">
+                    <svg className="w-4 h-4 text-black fill-current" viewBox="0 0 24 24">
+                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                  </div>
+                  <span className="text-lg font-bold text-white">SpotFree</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900"
+                  aria-label="Close menu"
+                >
+                  ✕
+                </button>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-zinc-500 tracking-wider uppercase mb-3">Menu</p>
+                {renderMenuNav()}
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-950 border border-zinc-800/80">
+              <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">SpotFree Cloud</h4>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Music streaming powered by SQLite, Flask/FastAPI, and external audio storage.
+              </p>
+            </div>
+          </aside>
+        </div>
+      )}
+
       {/* Upload Drag Overlay Banner */}
       {isDragOver && (
         <div className="absolute inset-0 bg-emerald-500/20 backdrop-blur-md border-4 border-dashed border-emerald-500 z-50 flex flex-col items-center justify-center pointer-events-none transition-all">
@@ -610,59 +750,7 @@ export default function App() {
           <div className="space-y-6">
             <div>
               <p className="text-xs font-bold text-zinc-500 tracking-wider uppercase mb-3">Menu</p>
-              <nav className="space-y-1">
-                <button
-                  onClick={() => setActiveFilter('all')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'all'
-                      ? 'bg-zinc-800/90 text-emerald-400 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516M9 19c0-1.105 1.343-2 3-2s3 .895 3 2-.895 2-3 2c-.767 0-1.464-.195-2-.516M21 16c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516" />
-                  </svg>
-                  <span>All Tracks ({songs.length})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveFilter('anirudh')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'anirudh'
-                      ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <span className="text-base">⚡</span>
-                  <span>Anirudh Collection ({anirudhCount})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveFilter('yuvan')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'yuvan'
-                      ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <span className="text-base">🎸</span>
-                  <span>Yuvan Shankar Raja ({yuvanCount})</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveFilter('favorites')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'favorites'
-                      ? 'bg-zinc-800/90 text-emerald-400 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <svg className={`w-5 h-5 ${activeFilter === 'favorites' ? 'fill-emerald-400' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                  </svg>
-                  <span>Favorites ({favorites.length})</span>
-                </button>
-              </nav>
+              {renderMenuNav()}
             </div>
           </div>
 
@@ -675,7 +763,7 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto pb-32">
+        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto pb-36 sm:pb-32">
           {uploadError && (
             <div className="mb-6 p-4 rounded-xl bg-red-950/50 border border-red-800/80 text-red-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -742,7 +830,7 @@ export default function App() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
               {filteredSongs.map((song) => {
                 const isSelected = currentSong?.id === song.id;
                 const isFav = favorites.includes(song.id);
@@ -792,7 +880,7 @@ export default function App() {
                       <button
                         onClick={(e) => toggleFavorite(song.id, e)}
                         className={`absolute top-2 right-2 p-1.5 rounded-full bg-black/50 backdrop-blur-sm transition-all ${
-                          isFav ? 'text-emerald-400 opacity-100' : 'text-zinc-400 opacity-0 group-hover:opacity-100 hover:text-white'
+                          isFav ? 'text-emerald-400 opacity-100' : 'text-zinc-300 opacity-90 lg:opacity-0 lg:group-hover:opacity-100 hover:text-white'
                         }`}
                       >
                         <svg className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -801,7 +889,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <div className="min-w-0 pr-10 relative">
+                    <div className="min-w-0 pr-11 relative">
                       <h4 className={`font-bold text-sm truncate leading-snug ${isSelected ? 'text-emerald-400' : 'text-zinc-100'}`}>
                         {song.title}
                       </h4>
@@ -809,7 +897,7 @@ export default function App() {
 
                       <button
                         onClick={(e) => openEditModal(song, e)}
-                        className="absolute top-0 right-5 text-zinc-500 hover:text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+                        className="absolute top-0 right-5 text-zinc-400 hover:text-emerald-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-0.5"
                         title="Edit track"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -819,7 +907,7 @@ export default function App() {
 
                       <button
                         onClick={(e) => { e.stopPropagation(); setConfirmDeleteId(song.id); }}
-                        className="absolute top-0 right-0 text-zinc-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity p-0.5"
+                        className="absolute top-0 right-0 text-zinc-400 hover:text-red-400 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity p-0.5"
                         title="Delete song"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1106,22 +1194,22 @@ export default function App() {
       )}
 
       {/* Persistent Bottom Player Bar */}
-      <footer className="h-24 bg-zinc-950/95 border-t border-zinc-800/80 px-4 md:px-8 flex items-center justify-between relative z-40 backdrop-blur-xl">
-        <div className="flex items-center gap-4 w-1/4 min-w-[200px]">
+      <footer className="h-auto py-2.5 px-3 md:h-24 md:py-0 md:px-8 bg-zinc-950/95 border-t border-zinc-800/80 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 md:gap-4 relative z-40 backdrop-blur-xl shrink-0">
+        <div className="flex items-center gap-3 w-full md:w-1/4 md:min-w-[200px]">
           {currentSong ? (
             <>
-              <div className="w-14 h-14 rounded-lg bg-zinc-800 border border-zinc-700/50 flex items-center justify-center text-emerald-400 shadow-md shrink-0 relative overflow-hidden">
-                <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+              <div className="w-10 h-10 md:w-14 md:h-14 rounded-lg bg-zinc-800 border border-zinc-700/50 flex items-center justify-center text-emerald-400 shadow-md shrink-0 relative overflow-hidden">
+                <svg className="w-5 h-5 md:w-7 md:h-7" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
                 </svg>
               </div>
-              <div className="min-w-0">
-                <h4 className="font-semibold text-sm text-white truncate">{currentSong.title}</h4>
-                <p className="text-xs text-zinc-400 truncate mt-0.5">{currentSong.artist}</p>
+              <div className="min-w-0 flex-1">
+                <h4 className="font-semibold text-xs sm:text-sm text-white truncate">{currentSong.title}</h4>
+                <p className="text-[11px] sm:text-xs text-zinc-400 truncate mt-0.5">{currentSong.artist}</p>
               </div>
               <button
                 onClick={(e) => toggleFavorite(currentSong.id, e)}
-                className={`ml-2 p-1.5 transition-colors hidden sm:block ${
+                className={`ml-1 p-1.5 transition-colors shrink-0 ${
                   favorites.includes(currentSong.id) ? 'text-emerald-400' : 'text-zinc-500 hover:text-white'
                 }`}
               >
@@ -1132,7 +1220,7 @@ export default function App() {
             </>
           ) : (
             <div className="flex items-center gap-3 text-zinc-500">
-              <div className="w-12 h-12 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+              <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
                 ♪
               </div>
               <span className="text-xs font-medium">Select a song to start playing</span>
@@ -1140,7 +1228,7 @@ export default function App() {
           )}
         </div>
 
-        <div className="flex-1 max-w-2xl px-4 flex flex-col items-center gap-2">
+        <div className="w-full md:flex-1 md:max-w-2xl px-0 md:px-4 flex flex-col items-center gap-1.5 md:gap-2">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsShuffle(!isShuffle)}
@@ -1218,7 +1306,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="w-1/4 min-w-[140px] flex justify-end items-center gap-3">
+        <div className="hidden md:flex md:w-1/4 md:min-w-[140px] justify-end items-center gap-3">
           <button
             onClick={() => setIsMuted(!isMuted)}
             className="text-zinc-400 hover:text-white transition-colors"
