@@ -53,6 +53,14 @@ export default function App() {
       return [];
     }
   });
+  const [ashuIds, setAshuIds] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('spotfree_ashu_ids');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -140,6 +148,10 @@ export default function App() {
   }, [favorites]);
 
   useEffect(() => {
+    localStorage.setItem('spotfree_ashu_ids', JSON.stringify(ashuIds));
+  }, [ashuIds]);
+
+  useEffect(() => {
     if (currentSong && audioRef.current) {
       const streamUrl = currentSong.audio_url || `${API_BASE_URL}/songs/${currentSong.id}/stream`;
       audioRef.current.src = streamUrl;
@@ -163,6 +175,59 @@ export default function App() {
     setFavorites(prev =>
       prev.includes(songId) ? prev.filter(id => id !== songId) : [...prev, songId]
     );
+  };
+
+  const isSongInAshu = (song: Song | null): boolean => {
+    if (!song) return false;
+    return (
+      (song.artist || '').toLowerCase().includes('ashu') ||
+      (song.title || '').toLowerCase().includes('ashu') ||
+      ashuIds.includes(song.id)
+    );
+  };
+
+  const toggleAshuCollection = async (song: Song | null, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!song) return;
+    const currentlyInAshu = isSongInAshu(song);
+
+    setAshuIds(prev =>
+      currentlyInAshu ? prev.filter(id => id !== song.id) : (prev.includes(song.id) ? prev : [...prev, song.id])
+    );
+
+    if (!adminStatus.admin_required || adminStatus.authorized) {
+      const hasAshuText = (song.artist || '').toLowerCase().includes('ashu');
+      let nextArtist = song.artist || 'Unknown Artist';
+      if (!currentlyInAshu && !hasAshuText) {
+        nextArtist = nextArtist && nextArtist !== 'Unknown Artist' ? `Ashu - ${nextArtist}` : 'Ashu';
+      } else if (currentlyInAshu && hasAshuText) {
+        nextArtist = song.artist.replace(/^Ashu\s*[-•:]\s*/i, '').trim() || 'Unknown Artist';
+      } else {
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/songs/${song.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...adminHeaders(),
+          },
+          body: JSON.stringify({ artist: nextArtist }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.song) {
+            setSongs(prev => prev.map(item => (item.id === song.id ? data.song : item)));
+            if (currentSong?.id === song.id) {
+              setCurrentSong(data.song);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not sync Ashu Collection update to server:', err);
+      }
+    }
   };
 
   const playSong = (song: Song) => {
@@ -195,8 +260,12 @@ export default function App() {
   }, [songs]);
 
   const ashuCount = useMemo(() => {
-    return songs.filter(s => s.artist.toLowerCase().includes('ashu') || s.title.toLowerCase().includes('ashu')).length;
-  }, [songs]);
+    return songs.filter(s =>
+      (s.artist || '').toLowerCase().includes('ashu') ||
+      (s.title || '').toLowerCase().includes('ashu') ||
+      ashuIds.includes(s.id)
+    ).length;
+  }, [songs, ashuIds]);
 
   const filteredSongs = useMemo(() => {
     return songs.filter(song => {
@@ -211,12 +280,12 @@ export default function App() {
       } else if (activeFilter === 'yuvan') {
         matchesFilter = song.artist.toLowerCase().includes('yuvan') || song.title.toLowerCase().includes('yuvan');
       } else if (activeFilter === 'ashu') {
-        matchesFilter = song.artist.toLowerCase().includes('ashu') || song.title.toLowerCase().includes('ashu');
+        matchesFilter = isSongInAshu(song);
       }
 
       return matchesSearch && matchesFilter;
     });
-  }, [songs, searchQuery, activeFilter, favorites]);
+  }, [songs, searchQuery, activeFilter, favorites, ashuIds]);
 
   const handleNextTrack = () => {
     if (songs.length === 0) return;
@@ -857,6 +926,7 @@ export default function App() {
               {filteredSongs.map((song) => {
                 const isSelected = currentSong?.id === song.id;
                 const isFav = favorites.includes(song.id);
+                const inAshu = isSongInAshu(song);
 
                 return (
                   <div
@@ -901,8 +971,24 @@ export default function App() {
                       </div>
 
                       <button
+                        type="button"
+                        onClick={(e) => toggleAshuCollection(song, e)}
+                        aria-label={inAshu ? 'Remove from Ashu Collection' : 'Add to Ashu Collection'}
+                        title={inAshu ? 'In Ashu Collection (click to remove)' : 'Add to Ashu Collection'}
+                        className={`absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all ${
+                          inAshu
+                            ? 'bg-cyan-400 border-cyan-200 text-black opacity-100 shadow-md shadow-cyan-500/40'
+                            : 'bg-black/55 border-white/25 text-zinc-300 opacity-95 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400 hover:text-cyan-300'
+                        }`}
+                      >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={inAshu ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.5">
+                          <circle cx="12" cy="12" r="7" />
+                        </svg>
+                      </button>
+
+                      <button
                         onClick={(e) => toggleFavorite(song.id, e)}
-                        className={`absolute top-2 right-2 p-1.5 rounded-full bg-black/50 backdrop-blur-sm transition-all ${
+                        className={`absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/50 backdrop-blur-sm transition-all ${
                           isFav ? 'text-emerald-400 opacity-100' : 'text-zinc-300 opacity-90 lg:opacity-0 lg:group-hover:opacity-100 hover:text-white'
                         }`}
                       >
@@ -1231,8 +1317,23 @@ export default function App() {
                 <p className="text-[11px] sm:text-xs text-zinc-400 truncate mt-0.5">{currentSong.artist}</p>
               </div>
               <button
+                type="button"
+                onClick={(e) => toggleAshuCollection(currentSong, e)}
+                aria-label={isSongInAshu(currentSong) ? 'Remove from Ashu Collection' : 'Add to Ashu Collection'}
+                title={isSongInAshu(currentSong) ? 'In Ashu Collection (click to remove)' : 'Add to Ashu Collection'}
+                className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all shrink-0 ${
+                  isSongInAshu(currentSong)
+                    ? 'bg-cyan-400 border-cyan-200 text-black shadow-md shadow-cyan-500/30'
+                    : 'border-zinc-600 text-zinc-400 hover:border-cyan-400 hover:text-cyan-300'
+                }`}
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={isSongInAshu(currentSong) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.5">
+                  <circle cx="12" cy="12" r="7" />
+                </svg>
+              </button>
+              <button
                 onClick={(e) => toggleFavorite(currentSong.id, e)}
-                className={`ml-1 p-1.5 transition-colors shrink-0 ${
+                className={`ml-0.5 p-1.5 transition-colors shrink-0 ${
                   favorites.includes(currentSong.id) ? 'text-emerald-400' : 'text-zinc-500 hover:text-white'
                 }`}
               >
