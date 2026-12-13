@@ -2,7 +2,7 @@ import yt_dlp
 import os
 from pathlib import Path
 
-STORAGE_DIR = Path(r"g:\My Drive\spotfree\storage\music")
+STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage" / "music"
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
 
 test_target = STORAGE_DIR / "test_kolaveri.mp3"

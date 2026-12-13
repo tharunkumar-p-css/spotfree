@@ -2,7 +2,7 @@ import sqlite3
 import os
 from pathlib import Path
 
-DB_FILE = Path(r"g:\My Drive\spotfree\backend\musicapp.db")
+DB_FILE = Path(__file__).resolve().parent / "musicapp.db"
 
 def recreate():
     if DB_FILE.exists():

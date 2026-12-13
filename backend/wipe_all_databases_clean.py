@@ -2,7 +2,7 @@ import sqlite3
 import os
 from pathlib import Path
 
-ROOT_DIR = Path(r"g:\My Drive\spotfree")
+ROOT_DIR = Path(__file__).resolve().parent.parent
 BACKEND_DIR = ROOT_DIR / "backend"
 STORAGE_DIR = ROOT_DIR / "storage" / "music"
 
