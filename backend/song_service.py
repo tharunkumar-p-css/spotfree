@@ -44,6 +44,8 @@ def infer_artist(source_name: str, song_title: str, explicit_artist: Optional[st
         return "Anirudh Ravichander"
     if "yuvan" in combined:
         return "Yuvan Shankar Raja"
+    if "ashu" in combined:
+        return "Ashu"
     return "Unknown Artist"
 
 

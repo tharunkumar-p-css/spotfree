@@ -44,7 +44,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -194,6 +194,10 @@ export default function App() {
     return songs.filter(s => s.artist.toLowerCase().includes('yuvan') || s.title.toLowerCase().includes('yuvan')).length;
   }, [songs]);
 
+  const ashuCount = useMemo(() => {
+    return songs.filter(s => s.artist.toLowerCase().includes('ashu') || s.title.toLowerCase().includes('ashu')).length;
+  }, [songs]);
+
   const filteredSongs = useMemo(() => {
     return songs.filter(song => {
       const matchesSearch = song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -206,6 +210,8 @@ export default function App() {
         matchesFilter = song.artist.toLowerCase().includes('anirudh') || song.title.toLowerCase().includes('anirudh');
       } else if (activeFilter === 'yuvan') {
         matchesFilter = song.artist.toLowerCase().includes('yuvan') || song.title.toLowerCase().includes('yuvan');
+      } else if (activeFilter === 'ashu') {
+        matchesFilter = song.artist.toLowerCase().includes('ashu') || song.title.toLowerCase().includes('ashu');
       }
 
       return matchesSearch && matchesFilter;
@@ -475,7 +481,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -518,6 +524,18 @@ export default function App() {
       >
         <span className="text-base shrink-0">🎸</span>
         <span>Yuvan Shankar Raja ({yuvanCount})</span>
+      </button>
+
+      <button
+        onClick={() => selectFilter('ashu')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'ashu'
+            ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <span className="text-base shrink-0">✨</span>
+        <span>Ashu Collection ({ashuCount})</span>
       </button>
 
       <button
@@ -634,6 +652,7 @@ export default function App() {
           <button
             onClick={() => {
               setUploadError(null);
+              if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
               setShowAddModal(true);
             }}
             disabled={isUploading}
@@ -797,6 +816,7 @@ export default function App() {
                 {activeFilter === 'favorites' ? 'Your Favorite Songs' :
                   activeFilter === 'anirudh' ? '⚡ Anirudh Ravichander Hits' :
                   activeFilter === 'yuvan' ? '🎸 Yuvan Shankar Raja Hits' :
+                  activeFilter === 'ashu' ? '✨ Ashu Collection' :
                   'Library Songs'}
               </h1>
               <p className="text-sm text-zinc-400">
@@ -822,7 +842,10 @@ export default function App() {
               </p>
               {!searchQuery && (
                 <button
-                  onClick={() => setShowAddModal(true)}
+                  onClick={() => {
+                    if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
+                    setShowAddModal(true);
+                  }}
                   className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20"
                 >
                   Add First Song
