@@ -970,21 +970,21 @@ export default function App() {
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => toggleAshuCollection(song, e)}
-                        aria-label={inAshu ? 'Remove from Ashu Collection' : 'Add to Ashu Collection'}
-                        title={inAshu ? 'In Ashu Collection (click to remove)' : 'Add to Ashu Collection'}
-                        className={`absolute top-2 left-2 z-10 w-7 h-7 rounded-full flex items-center justify-center backdrop-blur-sm border transition-all ${
-                          inAshu
-                            ? 'bg-cyan-400 border-cyan-200 text-black opacity-100 shadow-md shadow-cyan-500/40'
-                            : 'bg-black/55 border-white/25 text-zinc-300 opacity-95 lg:opacity-0 lg:group-hover:opacity-100 hover:border-cyan-400 hover:text-cyan-300'
-                        }`}
-                      >
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={inAshu ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.5">
-                          <circle cx="12" cy="12" r="7" />
-                        </svg>
-                      </button>
+                      {isSelected && (
+                        <button
+                          type="button"
+                          onClick={(e) => toggleAshuCollection(song, e)}
+                          aria-label={inAshu ? 'Remove from Ashu Collection' : 'Add to Ashu Collection'}
+                          title={inAshu ? 'In Ashu Collection (click to remove)' : 'Add to Ashu Collection'}
+                          className={`absolute top-2 left-2 z-10 p-1.5 rounded-full bg-black/50 backdrop-blur-sm transition-all ${
+                            inAshu ? 'text-cyan-400' : 'text-zinc-300 hover:text-white'
+                          }`}
+                        >
+                          <svg className={`w-4 h-4 ${inAshu ? 'fill-current' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <circle cx="12" cy="12" r="8" />
+                          </svg>
+                        </button>
+                      )}
 
                       <button
                         onClick={(e) => toggleFavorite(song.id, e)}
@@ -1321,14 +1321,12 @@ export default function App() {
                 onClick={(e) => toggleAshuCollection(currentSong, e)}
                 aria-label={isSongInAshu(currentSong) ? 'Remove from Ashu Collection' : 'Add to Ashu Collection'}
                 title={isSongInAshu(currentSong) ? 'In Ashu Collection (click to remove)' : 'Add to Ashu Collection'}
-                className={`w-7 h-7 rounded-full flex items-center justify-center border transition-all shrink-0 ${
-                  isSongInAshu(currentSong)
-                    ? 'bg-cyan-400 border-cyan-200 text-black shadow-md shadow-cyan-500/30'
-                    : 'border-zinc-600 text-zinc-400 hover:border-cyan-400 hover:text-cyan-300'
+                className={`ml-1 p-1.5 transition-colors shrink-0 ${
+                  isSongInAshu(currentSong) ? 'text-cyan-400' : 'text-zinc-500 hover:text-white'
                 }`}
               >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill={isSongInAshu(currentSong) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.5">
-                  <circle cx="12" cy="12" r="7" />
+                <svg className={`w-5 h-5 ${isSongInAshu(currentSong) ? 'fill-current' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="8" />
                 </svg>
               </button>
               <button
