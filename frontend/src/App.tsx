@@ -667,17 +667,19 @@ export default function App() {
                   <span>Anirudh Collection ({anirudhCount})</span>
                 </button>
 
-                <button
-                  onClick={() => setActiveFilter('ilaiyaraaja')}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                    activeFilter === 'ilaiyaraaja'
-                      ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-sm'
-                      : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
-                  }`}
-                >
-                  <span className="text-base">🎼</span>
-                  <span>Ilaiyaraaja Classics ({ilaiyaraajaCount})</span>
-                </button>
+                {ilaiyaraajaCount > 0 && (
+                  <button
+                    onClick={() => setActiveFilter('ilaiyaraaja')}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                      activeFilter === 'ilaiyaraaja'
+                        ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-sm'
+                        : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+                    }`}
+                  >
+                    <span className="text-base">🎼</span>
+                    <span>Ilaiyaraaja Classics ({ilaiyaraajaCount})</span>
+                  </button>
+                )}
 
                 <button
                   onClick={() => setActiveFilter('yuvan')}
