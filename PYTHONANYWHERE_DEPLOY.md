@@ -28,8 +28,9 @@ mkvirtualenv --python=/usr/bin/python3.11 spotfree-env || workon spotfree-env
 pip install -r backend/requirements.txt
 ```
 
-## 3. Upload `backend/musicapp.db` (preserves all 248 songs)
-Because `.gitignore` excludes `*.db`, upload `backend/musicapp.db` manually via PythonAnywhere **Files** tab (or `scp`) into `~/spotfree/backend/musicapp.db`.
+## 3. Initial 248 songs (automatic seeding or `musicapp.db` upload)
+On startup, `database.py` automatically seeds all **248** initial song records from `backend/seed_songs.json` if the hosted database is empty (without overwriting any existing records).
+- You can also upload `backend/musicapp.db` manually via PythonAnywhere **Files** tab into `~/spotfree/backend/musicapp.db` if needed.
 - Do **not** upload `storage/music/` (1.2 GB will exceed the 512 MiB quota).
 
 ## 4. Configure `backend/.env` on PythonAnywhere
