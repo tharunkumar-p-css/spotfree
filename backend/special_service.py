@@ -27,10 +27,6 @@ SPECIAL_SECTIONS: Dict[str, dict] = {
             "Two days before your birthday, Angry Bird 💗 Every heartbeat of this countdown "
             "starts with you. Tap play whenever you miss me — this first surprise is yours."
         ),
-        "clues": [
-            "Our two names blended together into one little secret tag.",
-            "First 3 letters of yours + '_' + first 4 letters of mine, all lowercase.",
-        ],
         "password": os.getenv("SPECIAL_PASS_JAN8", "ash_thar"),
     },
     "jan9": {
@@ -44,10 +40,6 @@ SPECIAL_SECTIONS: Dict[str, dict] = {
             "Just one sleep left until your day, my Angry Bird 💞 Thank you for making every "
             "ordinary moment feel softer, brighter, and endlessly special."
         ),
-        "clues": [
-            "What I always call discovering you — something pleasing to the eyes & rare to find.",
-            "Joined into one lowercase word: aesthetic__ + find (no spaces).",
-        ],
         "password": os.getenv("SPECIAL_PASS_JAN9", "aestheticalfind"),
     },
     "jan10": {
@@ -61,10 +53,6 @@ SPECIAL_SECTIONS: Dict[str, dict] = {
             "Happy Birthday, my Angry Bird ❤️🎂 You are my favourite person, my calmest place, "
             "and my everything — today and every day after."
         ),
-        "clues": [
-            "Two sweet English words telling you what you mean to my life.",
-            "Starts with 'my ' followed by what you are to me — all lowercase with one space.",
-        ],
         "password": os.getenv("SPECIAL_PASS_JAN10", "my everything"),
     },
 }
@@ -229,7 +217,6 @@ def build_status_payload(
             "max_attempts": MAX_DAILY_ATTEMPTS,
             "locked_out": locked_out,
             "lockout_message": LOCKOUT_MESSAGE if locked_out else None,
-            "clues": cfg["clues"] if not unlocked else [],
             "letter": cfg["letter"] if unlocked else None,
         }
         sections_payload.append(section_entry)
