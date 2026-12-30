@@ -218,6 +218,46 @@ def special_lock(
     return resp
 
 
+@app.get("/api/special/hearts/status")
+def special_hearts_status(
+    x_special_hearts: Optional[str] = Header(default=None),
+    spotfree_special_hearts: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    return special_service.build_hearts_status_payload(db, x_special_hearts, spotfree_special_hearts)
+
+
+@app.post("/api/special/hearts/unlock")
+def special_hearts_unlock(
+    payload: dict = Body(...),
+    x_special_hearts: Optional[str] = Header(default=None),
+    spotfree_special_hearts: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    try:
+        heart_id = int(payload.get("heart_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid heart_id")
+
+    status_code, body = special_service.unlock_hidden_heart(
+        db,
+        heart_id=heart_id,
+        raw_header=x_special_hearts,
+        raw_cookie=spotfree_special_hearts,
+    )
+    merged_cookie = body.pop("merged_cookie", None)
+    resp = JSONResponse(status_code=status_code, content=body)
+    if status_code == 200 and merged_cookie:
+        resp.set_cookie(
+            key=special_service.HEARTS_COOKIE_NAME,
+            value=merged_cookie,
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 90,
+        )
+    return resp
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),

@@ -75,6 +75,60 @@
       .special-envelope-flap { transform-origin: top center; transform-style: preserve-3d; animation: specialFlapOpen 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards; }
       .animate-letter-rise { opacity: 0; animation: specialLetterRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards; }
       .animate-burst-heart { animation: specialBurstHeart 2.4s ease-out var(--delay, 0s) forwards; }
+      .hidden-hearts-stage {
+        background:
+          radial-gradient(circle at 18% 12%, rgba(232, 168, 139, 0.16), transparent 38%),
+          radial-gradient(circle at 82% 22%, rgba(212, 212, 216, 0.12), transparent 36%),
+          radial-gradient(circle at 50% 88%, rgba(159, 18, 57, 0.34), transparent 52%),
+          linear-gradient(165deg, #16040a 0%, #2b0613 46%, #110207 100%);
+      }
+      .heart-orb-3d {
+        background:
+          radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), transparent 45%),
+          radial-gradient(circle at 75% 80%, rgba(136, 19, 55, 0.85), rgba(32, 5, 14, 0.96));
+        box-shadow:
+          inset 0 2px 6px rgba(255, 228, 230, 0.25),
+          inset 0 -6px 14px rgba(0, 0, 0, 0.65),
+          0 12px 28px rgba(0, 0, 0, 0.55),
+          0 0 18px rgba(244, 114, 182, 0.18);
+      }
+      .heart-orb-rosegold {
+        background:
+          radial-gradient(circle at 28% 22%, rgba(255, 241, 226, 0.42), transparent 45%),
+          radial-gradient(circle at 72% 78%, rgba(190, 96, 98, 0.72), rgba(76, 16, 36, 0.92));
+        box-shadow:
+          inset 0 2px 8px rgba(253, 224, 200, 0.55),
+          inset 0 -6px 14px rgba(45, 8, 20, 0.6),
+          0 12px 30px rgba(232, 168, 139, 0.28),
+          0 0 24px rgba(244, 180, 150, 0.32);
+      }
+      .heart-orb-final-3d {
+        background:
+          radial-gradient(circle at 30% 22%, rgba(255, 240, 225, 0.48), transparent 46%),
+          radial-gradient(circle at 70% 80%, rgba(190, 24, 93, 0.78), rgba(44, 6, 19, 0.96));
+        box-shadow:
+          inset 0 3px 10px rgba(253, 224, 200, 0.5),
+          inset 0 -8px 18px rgba(0, 0, 0, 0.65),
+          0 14px 36px rgba(244, 114, 182, 0.32),
+          0 0 36px rgba(232, 168, 139, 0.28);
+      }
+      @keyframes orbBobSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+      }
+      @keyframes arrowStrike {
+        0% { transform: translate(-42px, 28px) scale(0.85) rotate(-18deg); opacity: 0; }
+        45% { transform: translate(-6px, 4px) scale(1.15) rotate(-10deg); opacity: 1; }
+        75% { transform: translate(2px, -2px) scale(1.05) rotate(-8deg); opacity: 1; }
+        100% { transform: translate(10px, -8px) scale(0.95) rotate(-8deg); opacity: 0; }
+      }
+      @keyframes silverArrowPulse {
+        0%, 100% { filter: drop-shadow(0 0 6px rgba(228, 228, 231, 0.75)) drop-shadow(0 0 14px rgba(244, 180, 150, 0.45)); }
+        50% { filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 22px rgba(244, 180, 150, 0.8)); }
+      }
+      .animate-orb-bob { animation: orbBobSlow var(--dur, 4.4s) ease-in-out var(--delay, 0s) infinite; }
+      .animate-arrow-strike { animation: arrowStrike 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .animate-silver-arrow-glow { animation: silverArrowPulse 2.2s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-emerald-500 selection:text-black font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden">
@@ -119,6 +173,22 @@
         { char: '💞', tx: '-105px', ty: '-135px', rot: '16deg', delay: '0.4s' },
         { char: '❤️', tx: '85px', ty: '-155px', rot: '-20deg', delay: '0.45s' },
       ];
+      const HIDDEN_HEART_DECORATIONS = [
+        { char: '💝', left: '8%', dur: '13s', delay: '0s', size: 'text-lg sm:text-xl' },
+        { char: '✨', left: '22%', dur: '11s', delay: '2.5s', size: 'text-sm sm:text-base' },
+        { char: '💝', left: '38%', dur: '15s', delay: '1.2s', size: 'text-xl sm:text-2xl' },
+        { char: '✨', left: '54%', dur: '12s', delay: '3.8s', size: 'text-base' },
+        { char: '💝', left: '72%', dur: '14s', delay: '0.8s', size: 'text-lg sm:text-xl' },
+        { char: '💝', left: '88%', dur: '12.5s', delay: '4.2s', size: 'text-xl' },
+      ];
+      const FALLBACK_HEARTS = Array.from({ length: 10 }, (_, idx) => ({
+        id: idx + 1,
+        number: String(idx + 1).padStart(2, '0'),
+        is_final: idx + 1 === 10,
+        unlocked: false,
+        message: null,
+        final_signature: null,
+      }));
 
       function App() {
         const [songs, setSongs] = useState([]);
@@ -200,9 +270,26 @@
         const [specialFeedback, setSpecialFeedback] = useState({});
         const [revealingSection, setRevealingSection] = useState(null);
 
+        const [heartTokens, setHeartTokens] = useState(() => {
+          try {
+            const saved = localStorage.getItem('spotfree_heart_tokens');
+            return saved ? JSON.parse(saved) : {};
+          } catch {
+            return {};
+          }
+        });
+        const [heartsStatus, setHeartsStatus] = useState(null);
+        const [arrowFound, setArrowFound] = useState(false);
+        const [arrowArmed, setArrowArmed] = useState(false);
+        const [arrowDrag, setArrowDrag] = useState({ active: false, x: 0, y: 0, hoverHeartId: null });
+        const [strikingHeartId, setStrikingHeartId] = useState(null);
+        const [heartHint, setHeartHint] = useState(null);
+        const [activeHeartModal, setActiveHeartModal] = useState(null);
+
         const audioRef = useRef(null);
         const fileInputRef = useRef(null);
         const birthdayRefetchedRef = useRef(false);
+        const dragStartRef = useRef(null);
 
         const adminHeaders = (tokenOverride) => {
           const token = (tokenOverride !== undefined ? tokenOverride : adminToken).trim();
@@ -213,6 +300,12 @@
           const map = tokensOverride !== undefined ? tokensOverride : specialTokens;
           const joined = Object.values(map).filter(Boolean).join(',');
           return joined ? { 'X-Special-Tokens': joined } : {};
+        };
+
+        const heartsHeaders = (tokensOverride) => {
+          const map = tokensOverride !== undefined ? tokensOverride : heartTokens;
+          const joined = Object.values(map).filter(Boolean).join(',');
+          return joined ? { 'X-Special-Hearts': joined } : {};
         };
 
         const fetchSongs = async (tokensOverride) => {
@@ -250,6 +343,20 @@
           }
         };
 
+        const fetchHeartsStatus = async (tokensOverride) => {
+          try {
+            const res = await fetch(`${API_BASE_URL}/special/hearts/status`, {
+              headers: heartsHeaders(tokensOverride),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              setHeartsStatus(data);
+            }
+          } catch (err) {
+            console.warn("Could not fetch hidden hearts status:", err);
+          }
+        };
+
         const fetchAdminStatus = async (tokenOverride) => {
           try {
             const res = await fetch(`${API_BASE_URL}/admin/status`, {
@@ -271,6 +378,7 @@
           fetchSongs();
           fetchAdminStatus();
           fetchSpecialStatus();
+          fetchHeartsStatus();
         }, []);
 
         useEffect(() => {
@@ -278,8 +386,13 @@
         }, [specialTokens]);
 
         useEffect(() => {
+          localStorage.setItem('spotfree_heart_tokens', JSON.stringify(heartTokens));
+        }, [heartTokens]);
+
+        useEffect(() => {
           if (activeFilter === 'special') {
             fetchSpecialStatus();
+            fetchHeartsStatus();
           }
         }, [activeFilter]);
 
@@ -445,6 +558,111 @@
           }
           await fetchSongs(nextTokens);
         };
+
+        const findHeartIdAtPoint = (clientX, clientY) => {
+          const elems = document.elementsFromPoint(clientX, clientY);
+          for (const el of elems) {
+            const target = el.closest && el.closest('[data-hidden-heart-id]');
+            if (target) {
+              const parsed = parseInt(target.getAttribute('data-hidden-heart-id') || '', 10);
+              if (!Number.isNaN(parsed)) return parsed;
+            }
+          }
+          return null;
+        };
+
+        const triggerHeartUnlock = async (heartId) => {
+          const heartsList = heartsStatus?.hearts || FALLBACK_HEARTS;
+          const targetHeart = heartsList.find(h => h.id === heartId);
+          if (targetHeart?.unlocked) {
+            setActiveHeartModal(targetHeart);
+            return;
+          }
+
+          setHeartHint(null);
+          setArrowArmed(false);
+          setStrikingHeartId(heartId);
+
+          try {
+            const res = await fetch(`${API_BASE_URL}/special/hearts/unlock`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...heartsHeaders(),
+              },
+              body: JSON.stringify({ heart_id: heartId }),
+            });
+            const data = await res.json();
+            setTimeout(() => {
+              setStrikingHeartId(null);
+              if (res.ok && data.unlocked) {
+                if (data.token) {
+                  setHeartTokens(prev => ({ ...prev, [String(heartId)]: data.token }));
+                }
+                if (data.status) {
+                  setHeartsStatus(data.status);
+                }
+                if (data.heart) {
+                  setActiveHeartModal(data.heart);
+                }
+              }
+            }, 650);
+          } catch {
+            setTimeout(() => {
+              setStrikingHeartId(null);
+              setHeartHint('Could not unlock right now. Please check your connection and try again.');
+            }, 400);
+          }
+        };
+
+        const handleHeartClick = (heart) => {
+          if (heart.unlocked) {
+            setHeartHint(null);
+            setActiveHeartModal(heart);
+            return;
+          }
+          if (!arrowFound) {
+            setHeartHint('This 💝 lock is sealed… explore the dark burgundy sky to discover the hidden silver Cupid arrow first.');
+            return;
+          }
+          if (arrowArmed) {
+            triggerHeartUnlock(heart.id);
+          } else {
+            setHeartHint('Drag the glowing silver Cupid arrow onto any locked 💝 heart — or tap the arrow first to aim and tap a heart.');
+          }
+        };
+
+        useEffect(() => {
+          if (!arrowDrag.active) return;
+
+          const handleMove = (e) => {
+            const hovered = findHeartIdAtPoint(e.clientX, e.clientY);
+            setArrowDrag({ active: true, x: e.clientX, y: e.clientY, hoverHeartId: hovered });
+          };
+
+          const handleUp = (e) => {
+            const droppedId = findHeartIdAtPoint(e.clientX, e.clientY);
+            const start = dragStartRef.current;
+            const movedDist = start ? Math.hypot(e.clientX - start.x, e.clientY - start.y) : 999;
+            dragStartRef.current = null;
+            setArrowDrag({ active: false, x: 0, y: 0, hoverHeartId: null });
+
+            if (droppedId !== null) {
+              triggerHeartUnlock(droppedId);
+            } else if (movedDist < 10) {
+              setArrowArmed(prev => !prev);
+            }
+          };
+
+          window.addEventListener('pointermove', handleMove);
+          window.addEventListener('pointerup', handleUp);
+          window.addEventListener('pointercancel', handleUp);
+          return () => {
+            window.removeEventListener('pointermove', handleMove);
+            window.removeEventListener('pointerup', handleUp);
+            window.removeEventListener('pointercancel', handleUp);
+          };
+        }, [arrowDrag.active, heartsStatus, heartTokens]);
 
         const isSongInAshu = (song) => {
           if (!song) return false;
@@ -1451,7 +1669,325 @@
                           );
                         })}
                       </section>
+
+                      <section className="hidden-hearts-stage relative rounded-3xl border border-rose-300/25 p-5 sm:p-8 md:p-10 shadow-[0_18px_60px_rgba(0,0,0,0.55)] overflow-hidden">
+                        <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+                          {HIDDEN_HEART_DECORATIONS.map((p, idx) => (
+                            <span
+                              key={idx}
+                              className={`absolute bottom-[-8%] opacity-0 animate-special-heart ${p.size}`}
+                              style={{ left: p.left, '--dur': p.dur, '--delay': p.delay }}
+                            >
+                              {p.char}
+                            </span>
+                          ))}
+                          <div className="absolute top-12 left-[14%] w-1.5 h-1.5 rounded-full bg-amber-100/70 shadow-[0_0_10px_rgba(253,224,200,0.8)] animate-special-sparkle" style={{ '--dur': '2.6s' }} />
+                          <div className="absolute top-28 right-[18%] w-2 h-2 rounded-full bg-zinc-200/60 shadow-[0_0_12px_rgba(228,228,231,0.7)] animate-special-sparkle" style={{ '--dur': '3.2s', '--delay': '1.1s' }} />
+                          <div className="absolute bottom-24 left-[26%] w-1.5 h-1.5 rounded-full bg-pink-200/60 shadow-[0_0_10px_rgba(244,180,150,0.75)] animate-special-sparkle" style={{ '--dur': '2.9s', '--delay': '0.6s' }} />
+                        </div>
+
+                        {!arrowFound && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setArrowFound(true);
+                              setArrowArmed(true);
+                              setHeartHint('You found the Silver Cupid Arrow 🏹 Drag it onto any locked 💝 heart — or tap a heart to unlock!');
+                            }}
+                            aria-label="Discover hidden silver Cupid arrow"
+                            className="absolute bottom-3 right-3 sm:bottom-5 sm:right-6 z-20 w-12 h-12 rounded-full flex items-center justify-center opacity-25 hover:opacity-85 active:opacity-100 transition-opacity duration-300 focus:outline-none touch-manipulation"
+                          >
+                            <svg className="w-8 h-4 text-zinc-200 drop-shadow-[0_0_6px_rgba(228,228,231,0.6)] -rotate-12" viewBox="0 0 64 20" fill="none">
+                              <path d="M4 10H54" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                              <path d="M46 4L58 10L46 16L49 10L46 4Z" fill="currentColor" />
+                              <path d="M2 5L9 10L2 15M8 6L14 10L8 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </button>
+                        )}
+
+                        <div className="relative z-10 max-w-4xl mx-auto">
+                          <div className="text-center space-y-2.5 sm:space-y-3 mb-6 sm:mb-8">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-950/80 border border-amber-200/30 text-amber-100/90 text-[11px] sm:text-xs font-semibold tracking-wide shadow">
+                              <span>💝</span>
+                              <span>Ennodaiya Angry Bird</span>
+                              <span>•</span>
+                              <span>{(heartsStatus?.unlocked_count ?? 0)}/10 Hearts Unlocked</span>
+                            </div>
+
+                            <h2 className="special-serif text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-pink-100 to-zinc-200 leading-tight px-1">
+                              10 Little Memories, One Beautiful Journey 💝
+                            </h2>
+
+                            <p className="special-serif italic text-xs sm:text-base text-pink-200/85 max-w-xl mx-auto px-2">
+                              Every heart holds a memory. Every memory holds a piece of my heart.
+                            </p>
+
+                            <div className="max-w-xs mx-auto pt-1">
+                              <div className="h-1.5 w-full rounded-full bg-black/45 border border-rose-300/20 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-rose-400 via-amber-200 to-pink-300 transition-all duration-500"
+                                  style={{ width: `${((heartsStatus?.unlocked_count ?? 0) / 10) * 100}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mb-6 sm:mb-8 flex flex-col items-center justify-center gap-2.5 text-center">
+                            {!arrowFound ? (
+                              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-black/35 border border-zinc-400/20 text-zinc-300/90 text-xs sm:text-sm max-w-md">
+                                <span>✨</span>
+                                <span className="italic">
+                                  Explore the dark shadows carefully… a hidden silver Cupid arrow is waiting to unlock these 💝 hearts.
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col sm:flex-row items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-black/50 via-rose-950/60 to-black/50 border border-amber-200/35 shadow-[0_0_24px_rgba(232,168,139,0.2)]">
+                                <button
+                                  type="button"
+                                  onPointerDown={(e) => {
+                                    e.preventDefault();
+                                    dragStartRef.current = { x: e.clientX, y: e.clientY };
+                                    setArrowDrag({ active: true, x: e.clientX, y: e.clientY, hoverHeartId: null });
+                                  }}
+                                  className={`touch-none select-none cursor-grab active:cursor-grabbing flex items-center gap-2.5 px-4 py-2.5 rounded-xl border transition-all min-h-[44px] ${
+                                    arrowArmed
+                                      ? 'bg-gradient-to-r from-zinc-200/25 to-amber-200/25 border-amber-200/70 shadow-[0_0_20px_rgba(253,224,200,0.4)] scale-[1.03]'
+                                      : 'bg-white/10 border-zinc-300/35 hover:border-amber-200/60'
+                                  }`}
+                                >
+                                  <svg className="w-9 h-5 text-zinc-100 animate-silver-arrow-glow -rotate-6 shrink-0" viewBox="0 0 64 20" fill="none">
+                                    <path d="M4 10H54" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                                    <path d="M46 4L59 10L46 16L49.5 10L46 4Z" fill="#fde68a" />
+                                    <path d="M2 5L9 10L2 15M8 6L14 10L8 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                  <span className="text-xs sm:text-sm font-semibold text-amber-100 whitespace-nowrap">
+                                    {arrowArmed ? '🏹 Arrow Ready (Tap or Drag)' : '🏹 Key to My Heart'}
+                                  </span>
+                                </button>
+                                <p className="text-[11px] sm:text-xs text-pink-200/85 max-w-xs">
+                                  Drag onto any locked 💝 heart, or tap the arrow and tap a heart (reusable for all 10).
+                                </p>
+                              </div>
+                            )}
+
+                            {heartHint && (
+                              <p className="text-xs sm:text-sm text-amber-100/95 bg-rose-950/80 border border-amber-200/30 rounded-xl px-4 py-2 max-w-md shadow">
+                                {heartHint}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-7 sm:gap-x-8 sm:gap-y-10 max-w-3xl mx-auto py-2">
+                            {(heartsStatus?.hearts || FALLBACK_HEARTS).slice(0, 9).map((heart, idx) => {
+                              const isHoveredTarget = arrowDrag.active && arrowDrag.hoverHeartId === heart.id && !heart.unlocked;
+                              const isStriking = strikingHeartId === heart.id;
+                              const offsetClass =
+                                idx % 2 === 1
+                                  ? 'translate-y-4 sm:translate-y-0' + (idx % 3 === 1 ? ' sm:translate-y-5' : '')
+                                  : idx % 3 === 1
+                                  ? 'sm:translate-y-5'
+                                  : '';
+
+                              return (
+                                <div key={heart.id} className={`flex flex-col items-center ${offsetClass}`}>
+                                  <button
+                                    type="button"
+                                    data-hidden-heart-id={heart.id}
+                                    onClick={() => handleHeartClick(heart)}
+                                    className={`group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center transition-all duration-300 touch-manipulation animate-orb-bob ${
+                                      heart.unlocked
+                                        ? 'heart-orb-rosegold border border-amber-200/60 hover:scale-105'
+                                        : isHoveredTarget
+                                        ? 'heart-orb-rosegold border-2 border-amber-100 scale-110 shadow-[0_0_30px_rgba(253,224,200,0.65)]'
+                                        : arrowFound && arrowArmed
+                                        ? 'heart-orb-3d border border-amber-200/45 hover:scale-105 hover:border-amber-100'
+                                        : 'heart-orb-3d border border-pink-300/25 hover:scale-105'
+                                    }`}
+                                    style={{ '--dur': `${4.0 + (idx % 4) * 0.45}s`, '--delay': `${idx * 0.25}s` }}
+                                  >
+                                    <span className="text-3xl sm:text-4xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-110">
+                                      💝
+                                    </span>
+                                    <span className={`mt-1 text-[11px] font-bold tracking-widest px-2 py-0.5 rounded-full border ${
+                                      heart.unlocked
+                                        ? 'bg-amber-200/20 border-amber-200/50 text-amber-100'
+                                        : 'bg-black/45 border-zinc-300/25 text-zinc-200'
+                                    }`}>
+                                      {heart.number} {heart.unlocked ? '✨' : '🔒'}
+                                    </span>
+
+                                    {isStriking && (
+                                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-30">
+                                        <svg className="w-12 h-6 text-zinc-100 animate-arrow-strike drop-shadow-[0_0_10px_#fde68a]" viewBox="0 0 64 20" fill="none">
+                                          <path d="M4 10H54" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                                          <path d="M46 4L59 10L46 16L49.5 10L46 4Z" fill="#fde68a" />
+                                        </svg>
+                                      </div>
+                                    )}
+                                  </button>
+                                  <span className="mt-2.5 text-[11px] font-medium text-pink-200/80">
+                                    {heart.unlocked ? 'Tap to read 💝' : `Memory ${heart.number}`}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {(() => {
+                            const finalHeart = (heartsStatus?.hearts || FALLBACK_HEARTS)[9];
+                            const isHoveredFinal = arrowDrag.active && arrowDrag.hoverHeartId === 10 && !finalHeart.unlocked;
+                            const isStrikingFinal = strikingHeartId === 10;
+
+                            return (
+                              <div className="mt-10 sm:mt-12 pt-6 border-t border-rose-300/20 flex flex-col items-center text-center">
+                                <span className="text-[11px] uppercase tracking-[0.22em] text-amber-200/85 font-bold mb-3">
+                                  ✨ Final Chapter ✨
+                                </span>
+                                <button
+                                  type="button"
+                                  data-hidden-heart-id={10}
+                                  onClick={() => handleHeartClick(finalHeart)}
+                                  className={`group relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center transition-all duration-300 touch-manipulation animate-orb-bob ${
+                                    finalHeart.unlocked
+                                      ? 'heart-orb-rosegold border-2 border-amber-200/80 hover:scale-105'
+                                      : isHoveredFinal
+                                      ? 'heart-orb-rosegold border-2 border-amber-100 scale-110 shadow-[0_0_40px_rgba(253,224,200,0.75)]'
+                                      : 'heart-orb-final-3d border-2 border-amber-200/45 hover:scale-105'
+                                  }`}
+                                  style={{ '--dur': '4.8s', '--delay': '0.3s' }}
+                                >
+                                  <span className="text-5xl sm:text-6xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:scale-110">
+                                    💝
+                                  </span>
+                                  <span className={`mt-1.5 text-xs font-extrabold tracking-widest px-3 py-0.5 rounded-full border ${
+                                    finalHeart.unlocked
+                                      ? 'bg-amber-200/25 border-amber-200/60 text-amber-100'
+                                      : 'bg-black/50 border-amber-200/35 text-amber-100'
+                                  }`}>
+                                    10 {finalHeart.unlocked ? '✨' : '🔒'}
+                                  </span>
+
+                                  {isStrikingFinal && (
+                                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-30">
+                                      <svg className="w-14 h-7 text-zinc-100 animate-arrow-strike drop-shadow-[0_0_12px_#fde68a]" viewBox="0 0 64 20" fill="none">
+                                        <path d="M4 10H54" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                                        <path d="M46 4L59 10L46 16L49.5 10L46 4Z" fill="#fde68a" />
+                                      </svg>
+                                    </div>
+                                  )}
+                                </button>
+                                <p className="mt-3 text-xs sm:text-sm font-semibold text-amber-100/90">
+                                  {finalHeart.unlocked ? 'Heart 10 Unlocked • Tap to open finale 💝' : 'Heart 10 • The Final Surprise 💝'}
+                                </p>
+                              </div>
+                            );
+                          })()}
+                        </div>
+
+                        {arrowDrag.active && (
+                          <div
+                            className="pointer-events-none fixed z-50"
+                            style={{
+                              left: arrowDrag.x,
+                              top: arrowDrag.y,
+                              transform: 'translate(-50%, -50%) rotate(-18deg)',
+                            }}
+                          >
+                            <svg className="w-14 h-7 text-zinc-100 animate-silver-arrow-glow" viewBox="0 0 64 20" fill="none">
+                              <path d="M4 10H54" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                              <path d="M46 4L59 10L46 16L49.5 10L46 4Z" fill="#fde68a" />
+                              <path d="M2 5L9 10L2 15M8 6L14 10L8 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </div>
+                        )}
+                      </section>
                     </div>
+
+                    {activeHeartModal && (
+                      <div
+                        className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center overflow-hidden p-3 sm:p-4"
+                        onClick={() => setActiveHeartModal(null)}
+                      >
+                        <div
+                          className={`relative w-full animate-envelope-pop flex flex-col max-h-[88dvh] overflow-hidden rounded-3xl border shadow-[0_0_65px_rgba(232,168,139,0.38)] ${
+                            activeHeartModal.is_final
+                              ? 'max-w-lg border-amber-200/50 bg-gradient-to-b from-[#2c0512] via-[#3f091b] to-[#1a030b]'
+                              : 'max-w-md border-rose-300/40 bg-gradient-to-b from-[#280612] via-[#340917] to-[#1b040c]'
+                          }`}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {activeHeartModal.is_final && (
+                            <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+                              {SPECIAL_BURST_HEARTS.map((h, i) => (
+                                <span
+                                  key={i}
+                                  className="absolute left-1/2 top-1/3 text-2xl sm:text-3xl animate-burst-heart"
+                                  style={{ '--tx': h.tx, '--ty': h.ty, '--rot': h.rot, '--delay': h.delay }}
+                                >
+                                  💝
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="relative z-10 flex flex-col max-h-[88dvh] p-5 sm:p-8 text-center">
+                            {activeHeartModal.is_final ? (
+                              <div className="special-envelope-flap mx-auto mb-3 w-24 h-16 rounded-2xl bg-gradient-to-b from-amber-200/25 to-rose-500/35 border border-amber-200/50 flex items-center justify-center shadow-lg shrink-0">
+                                <span className="text-4xl sm:text-5xl">💝</span>
+                              </div>
+                            ) : (
+                              <div className="mx-auto mb-3 w-16 h-16 rounded-full heart-orb-rosegold border border-amber-200/50 flex items-center justify-center shadow-lg shrink-0">
+                                <span className="text-3xl">💝</span>
+                              </div>
+                            )}
+
+                            <div className="inline-flex items-center justify-center gap-2 mx-auto px-3 py-1 rounded-full bg-amber-200/15 border border-amber-200/35 text-amber-100 text-xs font-semibold mb-3 shrink-0">
+                              <span>Memory {activeHeartModal.number} of 10</span>
+                              <span>💝</span>
+                            </div>
+
+                            <div className={`overflow-y-auto px-1 space-y-4 flex-1 ${activeHeartModal.is_final ? 'animate-letter-rise' : ''}`}>
+                              <div className="rounded-2xl bg-white/10 border border-rose-200/25 p-4 sm:p-5 text-left sm:text-center">
+                                <p className="special-serif text-base sm:text-lg text-rose-50 leading-relaxed whitespace-pre-line">
+                                  {activeHeartModal.message}
+                                </p>
+                              </div>
+
+                              {activeHeartModal.is_final && activeHeartModal.final_signature && (
+                                <div className="pt-2 pb-1">
+                                  <p className="special-script text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-pink-200 to-rose-200 drop-shadow-[0_2px_12px_rgba(244,114,182,0.45)] leading-snug">
+                                    {activeHeartModal.final_signature}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="mt-5 pt-3 border-t border-rose-300/20 flex flex-wrap gap-2.5 justify-center shrink-0">
+                              {(() => {
+                                const heartsList = heartsStatus?.hearts || [];
+                                const nextHeart = heartsList.find(h => h.id === activeHeartModal.id + 1 && h.unlocked);
+                                return nextHeart ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveHeartModal(nextHeart)}
+                                    className="flex-1 min-w-[130px] min-h-[44px] py-2.5 px-4 rounded-xl bg-amber-200/20 hover:bg-amber-200/30 border border-amber-200/45 text-amber-100 font-semibold text-sm transition-all touch-manipulation"
+                                  >
+                                    Heart {nextHeart.number} →
+                                  </button>
+                                ) : null;
+                              })()}
+                              <button
+                                type="button"
+                                onClick={() => setActiveHeartModal(null)}
+                                className="flex-1 min-w-[130px] min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500/90 hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-rose-500/30 transition-all touch-manipulation"
+                              >
+                                Close 💝
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {revealingSection && (
                       <div

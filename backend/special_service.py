@@ -324,3 +324,175 @@ def lock_section(
         "merged_cookie": merged_cookie,
         "status": build_status_payload(db, merged_cookie, None),
     }
+
+
+HEARTS_COOKIE_NAME = "spotfree_special_hearts"
+
+HIDDEN_HEARTS: List[dict] = [
+    {
+        "id": 1,
+        "number": "01",
+        "is_final": False,
+        "message": (
+            "First day technical class-la, naan kekkaamale enakku help panna vandhaai. "
+            "Appo enakku puriyala, oru naal nee enakku ivvalavu favourite person-ah maaruvaai endru."
+        ),
+    },
+    {
+        "id": 2,
+        "number": "02",
+        "is_final": False,
+        "message": (
+            "Andha naal nee ennidam oru vaarthai kooda pesala. Appo enakku oru ennam thondriyadhu. "
+            "Nee ennidam pesa maattaai pola endru."
+        ),
+    },
+    {
+        "id": 3,
+        "number": "03",
+        "is_final": False,
+        "message": (
+            "Naanum appuram silent-ah irundhu vitten. Aanaal andha naale unnidam pesa vendum endru "
+            "en manasu aasai pattadhu. Aanaal ennaal pesa mudiyala."
+        ),
+    },
+    {
+        "id": 4,
+        "number": "04",
+        "is_final": False,
+        "message": (
+            "Adutha technical class-la first bench-la enakku place koduthaai. Naan ketta kelvigalukkellaam "
+            "porumaiyaaga badhil sonnaai. Appodhum enakku puriyala, oru naal nee enakku ivvalavu important-ah maaruvaai endru."
+        ),
+    },
+    {
+        "id": 5,
+        "number": "05",
+        "is_final": False,
+        "message": (
+            "Konjam naatkal kadandhu ponadhu. Oru naal thideerendru WhatsApp message vandhadhu. "
+            "Yaar endru theriyama yosithen. Piragudhaan adhu nee endru therindhadhu."
+        ),
+    },
+    {
+        "id": 6,
+        "number": "06",
+        "is_final": False,
+        "message": (
+            "Appuram konjam konjamaaga nam chat aarambithadhu. Andha chinna chinna conversations eppadi "
+            "namakku oru nalla pazhakkamaaga maariduchu endre theriyala."
+        ),
+    },
+    {
+        "id": 7,
+        "number": "07",
+        "is_final": False,
+        "message": (
+            "Oru naal thideerendru Guide-ah search pannalaam endru aarambithom. Aanaal andha guide-ah "
+            "thediya payanam, enakku marakka mudiyadha oru azhagiya payanamaaga maariduchu."
+        ),
+    },
+    {
+        "id": 8,
+        "number": "08",
+        "is_final": False,
+        "message": (
+            "Guide-ah thediya andha naatkalil, unnodu niraiya neram spend panna mudindhadhu. "
+            "Appadiye naatkal nagara nagara, unnodu irukkum nerangal enakku romba special-ah maariduchu."
+        ),
+    },
+    {
+        "id": 9,
+        "number": "09",
+        "is_final": False,
+        "message": (
+            "Unnodu pazhaga aarambithadhukku piragudhaan en college life enakku pidikka aarambithadhu. "
+            "Unmaiya sollanumna, en college life-ah pudikka vachadhu nee mattum dhaan."
+        ),
+    },
+    {
+        "id": 10,
+        "number": "10",
+        "is_final": True,
+        "message": (
+            "Ippo idhellaam thirumbi ninaikkumbodhu, nadandhadhu ellaame en Easan enakku kodutha oru azhagiya "
+            "varam endru ninaikkiren. Andha varamae neethaan. En college life-la enakku kidaitha azhagiya uravu nee. "
+            "Adhanaal dhaan indru unnai anbudan azhaikkiren…"
+        ),
+        "final_signature": "Ennodaiya Angry Bird! ❤️",
+    },
+]
+
+
+def sign_heart_token(db: Session, heart_id: int) -> str:
+    secret = _get_hmac_secret(db)
+    sig = hmac.new(secret, f"heart:{heart_id}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"h{heart_id}.{sig}"
+
+
+def verified_heart_ids(db: Session, tokens: Iterable[str]) -> Set[int]:
+    secret = _get_hmac_secret(db)
+    unlocked: Set[int] = set()
+    for tok in tokens:
+        if not tok.startswith("h") or "." not in tok:
+            continue
+        left, sig = tok.split(".", 1)
+        try:
+            hid = int(left[1:])
+        except ValueError:
+            continue
+        if hid < 1 or hid > 10:
+            continue
+        expected = hmac.new(secret, f"heart:{hid}".encode("utf-8"), hashlib.sha256).hexdigest()
+        if hmac.compare_digest(sig, expected):
+            unlocked.add(hid)
+    return unlocked
+
+
+def build_hearts_status_payload(
+    db: Session,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+) -> dict:
+    tokens = parse_token_list(raw_header, raw_cookie)
+    unlocked_ids = verified_heart_ids(db, tokens)
+    hearts = []
+    for item in HIDDEN_HEARTS:
+        is_unlocked = item["id"] in unlocked_ids
+        hearts.append({
+            "id": item["id"],
+            "number": item["number"],
+            "is_final": item["is_final"],
+            "unlocked": is_unlocked,
+            "message": item["message"] if is_unlocked else None,
+            "final_signature": item.get("final_signature") if is_unlocked else None,
+        })
+    return {
+        "unlocked_count": len(unlocked_ids),
+        "total_count": len(HIDDEN_HEARTS),
+        "hearts": hearts,
+    }
+
+
+def unlock_hidden_heart(
+    db: Session,
+    heart_id: int,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+) -> Tuple[int, dict]:
+    if heart_id < 1 or heart_id > len(HIDDEN_HEARTS):
+        return 400, {"unlocked": False, "message": "Invalid heart number."}
+    tok = sign_heart_token(db, heart_id)
+    existing = parse_token_list(raw_header, raw_cookie)
+    if tok not in existing:
+        existing.append(tok)
+    merged_cookie = ",".join(existing)
+    status = build_hearts_status_payload(db, merged_cookie, None)
+    unlocked_heart = next(h for h in status["hearts"] if h["id"] == heart_id)
+    return 200, {
+        "unlocked": True,
+        "token": tok,
+        "merged_cookie": merged_cookie,
+        "heart": unlocked_heart,
+        "status": status,
+    }

@@ -16,7 +16,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={r"/api/*": {"origins": config.CORS_ORIGINS}},
-    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens"],
+    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens", "X-Special-Hearts"],
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 )
 
@@ -165,6 +165,52 @@ def special_lock():
                 )
             else:
                 resp.delete_cookie(special_service.SPECIAL_COOKIE_NAME, path="/")
+        return resp
+    finally:
+        db.close()
+
+
+@app.get("/api/special/hearts/status")
+def special_hearts_status():
+    db = SessionLocal()
+    try:
+        payload = special_service.build_hearts_status_payload(
+            db,
+            request.headers.get("X-Special-Hearts"),
+            request.cookies.get(special_service.HEARTS_COOKIE_NAME),
+        )
+        return jsonify(payload)
+    finally:
+        db.close()
+
+
+@app.post("/api/special/hearts/unlock")
+def special_hearts_unlock():
+    data = request.get_json(silent=True) or {}
+    try:
+        heart_id = int(data.get("heart_id"))
+    except (TypeError, ValueError):
+        return jsonify({"unlocked": False, "message": "Invalid heart_id"}), 400
+
+    db = SessionLocal()
+    try:
+        status_code, body = special_service.unlock_hidden_heart(
+            db,
+            heart_id=heart_id,
+            raw_header=request.headers.get("X-Special-Hearts"),
+            raw_cookie=request.cookies.get(special_service.HEARTS_COOKIE_NAME),
+        )
+        merged_cookie = body.pop("merged_cookie", None)
+        resp = jsonify(body)
+        resp.status_code = status_code
+        if status_code == 200 and merged_cookie:
+            resp.set_cookie(
+                special_service.HEARTS_COOKIE_NAME,
+                merged_cookie,
+                httponly=True,
+                samesite="Lax",
+                max_age=60 * 60 * 24 * 90,
+            )
         return resp
     finally:
         db.close()
