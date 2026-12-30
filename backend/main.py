@@ -5,14 +5,15 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
-from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi import Body, Cookie, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 import config
 import models
 import song_service
+import special_service
 from database import ensure_schema, get_db
 
 ensure_schema()
@@ -143,9 +144,59 @@ async def upload_song(
     }
 
 
+@app.get("/api/special/status")
+def special_status(
+    x_special_tokens: Optional[str] = Header(default=None),
+    spotfree_special_tokens: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    return special_service.build_status_payload(db, x_special_tokens, spotfree_special_tokens)
+
+
+@app.post("/api/special/unlock")
+def special_unlock(
+    payload: dict = Body(...),
+    x_special_tokens: Optional[str] = Header(default=None),
+    spotfree_special_tokens: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    section = str(payload.get("section") or "").strip().lower()
+    password = str(payload.get("password") or "")
+    status_code, body = special_service.attempt_unlock(
+        db,
+        section=section,
+        password=password,
+        raw_header=x_special_tokens,
+        raw_cookie=spotfree_special_tokens,
+    )
+    merged_cookie = body.pop("merged_cookie", None)
+    resp = JSONResponse(status_code=status_code, content=body)
+    if status_code == 200 and merged_cookie:
+        resp.set_cookie(
+            key=special_service.SPECIAL_COOKIE_NAME,
+            value=merged_cookie,
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 45,
+        )
+    return resp
+
+
 @app.get("/api/songs")
-def get_songs(q: Optional[str] = Query(default=None), db: Session = Depends(get_db)):
+def get_songs(
+    q: Optional[str] = Query(default=None),
+    x_special_tokens: Optional[str] = Header(default=None),
+    spotfree_special_tokens: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    unlocked_special, _ = special_service.unlocked_sections_for_request(
+        db, x_special_tokens, spotfree_special_tokens
+    )
     songs = db.query(models.Song).order_by(models.Song.id.asc()).all()
+    songs = [
+        s for s in songs
+        if (sec := special_service.song_special_section(s)) is None or sec in unlocked_special
+    ]
     if q and q.strip():
         needle = q.strip().lower()
         songs = [s for s in songs if needle in (s.title or "").lower() or needle in (s.artist or "").lower()]
@@ -153,10 +204,24 @@ def get_songs(q: Optional[str] = Query(default=None), db: Session = Depends(get_
 
 
 @app.get("/api/songs/{song_id}/stream")
-def stream_song(song_id: int, db: Session = Depends(get_db)):
+def stream_song(
+    song_id: int,
+    st: Optional[str] = Query(default=None),
+    x_special_tokens: Optional[str] = Header(default=None),
+    spotfree_special_tokens: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
     song = db.query(models.Song).filter(models.Song.id == song_id).first()
     if not song:
         raise HTTPException(status_code=404, detail="Song not found")
+
+    special_sec = special_service.song_special_section(song)
+    if special_sec is not None:
+        unlocked_special, _ = special_service.unlocked_sections_for_request(
+            db, x_special_tokens, spotfree_special_tokens, st
+        )
+        if special_sec not in unlocked_special:
+            raise HTTPException(status_code=403, detail="This Birthday Surprise song is still locked.")
 
     external_url = song_service.resolve_external_url(song)
     if external_url:

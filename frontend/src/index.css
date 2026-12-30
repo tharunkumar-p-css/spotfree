@@ -85,3 +85,139 @@ input[type="range"]:hover::-webkit-slider-thumb {
   transform: scale(1.3);
   background-color: #34d399;
 }
+
+/* =========================================================
+   Special Collection - Birthday Surprise Theme (Scoped)
+   ========================================================= */
+.special-birthday-theme {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.28), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(251, 113, 133, 0.24), transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(244, 63, 94, 0.22), transparent 50%),
+    linear-gradient(155deg, #2b0918 0%, #3d0f24 42%, #240817 100%);
+}
+
+.special-script {
+  font-family: 'Dancing Script', 'Playfair Display', Georgia, cursive;
+}
+
+.special-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+@keyframes specialFloatHeart {
+  0% {
+    transform: translateY(15vh) translateX(0) scale(0.75) rotate(-8deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(-35vh) translateX(18px) scale(1.05) rotate(8deg);
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-90vh) translateX(-14px) scale(0.9) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes specialBalloonBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+@keyframes specialSparkleTwinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes specialEnvelopePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes specialFlapOpen {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(180deg);
+  }
+}
+
+@keyframes specialLetterRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes specialBurstHeart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 20px) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, -160px)) scale(1.35) rotate(var(--rot, 12deg));
+  }
+}
+
+.animate-special-heart {
+  animation: specialFloatHeart var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.animate-special-balloon {
+  animation: specialBalloonBob var(--dur, 5s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.animate-special-sparkle {
+  animation: specialSparkleTwinkle var(--dur, 2.8s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.animate-envelope-pop {
+  animation: specialEnvelopePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.special-envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  animation: specialFlapOpen 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+}
+
+.animate-letter-rise {
+  opacity: 0;
+  animation: specialLetterRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+}
+
+.animate-burst-heart {
+  animation: specialBurstHeart 2.4s ease-out var(--delay, 0s) forwards;
+}

@@ -16,6 +16,56 @@ interface AdminStatus {
   audio_base_url_configured: boolean;
 }
 
+interface SpecialSectionStatus {
+  id: 'jan8' | 'jan9' | 'jan10';
+  label: string;
+  emoji: string;
+  tagline: string;
+  open_date: string;
+  date_unlocked: boolean;
+  early_unlocked: boolean;
+  unlocked: boolean;
+  attempts_used: number;
+  attempts_remaining: number;
+  max_attempts: number;
+  locked_out: boolean;
+  lockout_message?: string | null;
+  letter?: string | null;
+}
+
+interface SpecialStatusPayload {
+  ist_now: string;
+  ist_date: string;
+  birthday_year: number;
+  birthday_target_iso: string;
+  countdown_ms: number;
+  is_birthday: boolean;
+  birthday_message?: string | null;
+  sections: SpecialSectionStatus[];
+}
+
+const BIRTHDAY_CELEBRATION_MSG = "Finally, it's your special day, my Angry Bird! ❤️🎂";
+const SPECIAL_HEART_PARTICLES = [
+  { char: '💗', left: '6%', dur: '11s', delay: '0s', size: 'text-xl' },
+  { char: '💞', left: '16%', dur: '14s', delay: '2s', size: 'text-2xl' },
+  { char: '🫰🏻', left: '28%', dur: '13s', delay: '4s', size: 'text-xl' },
+  { char: '❤️', left: '42%', dur: '10s', delay: '1s', size: 'text-lg' },
+  { char: '🫶🏻', left: '56%', dur: '15s', delay: '3s', size: 'text-2xl' },
+  { char: '💗', left: '68%', dur: '12s', delay: '5s', size: 'text-xl' },
+  { char: '💞', left: '80%', dur: '13s', delay: '1.5s', size: 'text-2xl' },
+  { char: '❤️', left: '91%', dur: '11s', delay: '3.5s', size: 'text-xl' },
+];
+const SPECIAL_BURST_HEARTS = [
+  { char: '💗', tx: '-130px', ty: '-180px', rot: '-18deg', delay: '0.15s' },
+  { char: '💞', tx: '-75px', ty: '-220px', rot: '12deg', delay: '0.25s' },
+  { char: '❤️', tx: '-15px', ty: '-240px', rot: '-8deg', delay: '0.2s' },
+  { char: '🫶🏻', tx: '45px', ty: '-225px', rot: '15deg', delay: '0.3s' },
+  { char: '🫰🏻', tx: '105px', ty: '-195px', rot: '22deg', delay: '0.18s' },
+  { char: '💗', tx: '145px', ty: '-145px', rot: '-14deg', delay: '0.35s' },
+  { char: '💞', tx: '-105px', ty: '-135px', rot: '16deg', delay: '0.4s' },
+  { char: '❤️', tx: '85px', ty: '-155px', rot: '-20deg', delay: '0.45s' },
+];
+
 const PRODUCTION_API_URL = 'https://spotfree.pythonanywhere.com/api';
 
 function resolveApiBaseUrl(): string {
@@ -98,17 +148,49 @@ export default function App() {
   const [editArtist, setEditArtist] = useState<string>('');
   const [editAudioUrl, setEditAudioUrl] = useState<string>('');
 
+  // Special Collection (Birthday Surprise) state
+  const [specialTokens, setSpecialTokens] = useState<Record<string, string>>(() => {
+    try {
+      const saved = localStorage.getItem('spotfree_special_tokens');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [specialStatus, setSpecialStatus] = useState<SpecialStatusPayload | null>(null);
+  const [specialOffsetMs, setSpecialOffsetMs] = useState<number>(0);
+  const [countdown, setCountdown] = useState<{ days: number; hours: number; minutes: number; seconds: number; reachedZero: boolean }>({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+    reachedZero: false,
+  });
+  const [specialPasswords, setSpecialPasswords] = useState<Record<string, string>>({ jan8: '', jan9: '', jan10: '' });
+  const [showSpecialPassword, setShowSpecialPassword] = useState<Record<string, boolean>>({});
+  const [specialFeedback, setSpecialFeedback] = useState<Record<string, { error?: string; loading?: boolean }>>({});
+  const [revealingSection, setRevealingSection] = useState<SpecialSectionStatus | null>(null);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const birthdayRefetchedRef = useRef<boolean>(false);
 
   const adminHeaders = (tokenOverride?: string): Record<string, string> => {
     const token = (tokenOverride !== undefined ? tokenOverride : adminToken).trim();
     return token ? { 'X-Admin-Token': token } : {};
   };
 
-  const fetchSongs = async () => {
+  const specialHeaders = (tokensOverride?: Record<string, string>): Record<string, string> => {
+    const map = tokensOverride !== undefined ? tokensOverride : specialTokens;
+    const joined = Object.values(map).filter(Boolean).join(',');
+    return joined ? { 'X-Special-Tokens': joined } : {};
+  };
+
+  const fetchSongs = async (tokensOverride?: Record<string, string>) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/songs`);
+      const res = await fetch(`${API_BASE_URL}/songs`, {
+        headers: specialHeaders(tokensOverride),
+      });
       if (res.ok) {
         const data = await res.json();
         setSongs(data);
@@ -118,6 +200,24 @@ export default function App() {
     } catch (err) {
       console.error('Failed to fetch songs:', err);
       setUploadError('Unable to reach the SpotFree backend API.');
+    }
+  };
+
+  const fetchSpecialStatus = async (tokensOverride?: Record<string, string>) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/special/status`, {
+        headers: specialHeaders(tokensOverride),
+      });
+      if (res.ok) {
+        const data: SpecialStatusPayload = await res.json();
+        setSpecialStatus(data);
+        const serverNow = Date.parse(data.ist_now);
+        if (!Number.isNaN(serverNow)) {
+          setSpecialOffsetMs(serverNow - Date.now());
+        }
+      }
+    } catch (err) {
+      console.warn('Could not fetch special status:', err);
     }
   };
 
@@ -141,7 +241,56 @@ export default function App() {
   useEffect(() => {
     fetchSongs();
     fetchAdminStatus();
+    fetchSpecialStatus();
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem('spotfree_special_tokens', JSON.stringify(specialTokens));
+  }, [specialTokens]);
+
+  useEffect(() => {
+    if (activeFilter === 'special') {
+      fetchSpecialStatus();
+    }
+  }, [activeFilter]);
+
+  useEffect(() => {
+    const computeFallbackTargetMs = (): number => {
+      const istMs = Date.now() + 5.5 * 3600 * 1000;
+      const istDate = new Date(istMs);
+      const yr = istDate.getUTCMonth() === 11 ? istDate.getUTCFullYear() + 1 : istDate.getUTCFullYear();
+      return Date.UTC(yr, 0, 10, 0, 0, 0) - 5.5 * 3600 * 1000;
+    };
+
+    const tick = () => {
+      const targetMs = specialStatus?.birthday_target_iso
+        ? Date.parse(specialStatus.birthday_target_iso)
+        : computeFallbackTargetMs();
+      const istNowMs = Date.now() + specialOffsetMs;
+      const diff = targetMs - istNowMs;
+      if (diff <= 0 || specialStatus?.is_birthday) {
+        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0, reachedZero: true });
+        if (!birthdayRefetchedRef.current && specialStatus && !specialStatus.is_birthday) {
+          birthdayRefetchedRef.current = true;
+          fetchSpecialStatus();
+          fetchSongs();
+        }
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      setCountdown({
+        days: Math.floor(totalSec / 86400),
+        hours: Math.floor((totalSec % 86400) / 3600),
+        minutes: Math.floor((totalSec % 3600) / 60),
+        seconds: totalSec % 60,
+        reachedZero: false,
+      });
+    };
+
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [specialStatus, specialOffsetMs]);
 
   useEffect(() => {
     localStorage.setItem('spotfree_favorites', JSON.stringify(favorites));
@@ -153,7 +302,13 @@ export default function App() {
 
   useEffect(() => {
     if (currentSong && audioRef.current) {
-      const streamUrl = currentSong.audio_url || `${API_BASE_URL}/songs/${currentSong.id}/stream`;
+      let streamUrl = currentSong.audio_url || `${API_BASE_URL}/songs/${currentSong.id}/stream`;
+      if (!currentSong.audio_url && songSpecialSection(currentSong)) {
+        const joined = Object.values(specialTokens).filter(Boolean).join(',');
+        if (joined) {
+          streamUrl += `?st=${encodeURIComponent(joined)}`;
+        }
+      }
       audioRef.current.src = streamUrl;
       audioRef.current.play().then(() => {
         setIsPlaying(true);
@@ -175,6 +330,60 @@ export default function App() {
     setFavorites(prev =>
       prev.includes(songId) ? prev.filter(id => id !== songId) : [...prev, songId]
     );
+  };
+
+  const songSpecialSection = (song: Song): 'jan8' | 'jan9' | 'jan10' | null => {
+    const text = `${song.artist || ''} ${song.title || ''}`.toLowerCase();
+    if (!text.includes('special')) return null;
+    if (text.includes('jan 10') || text.includes('jan10') || text.includes('january 10')) return 'jan10';
+    if (text.includes('jan 9') || text.includes('jan9') || text.includes('january 9')) return 'jan9';
+    if (text.includes('jan 8') || text.includes('jan8') || text.includes('january 8')) return 'jan8';
+    return 'jan8';
+  };
+
+  const handleSpecialUnlock = async (sectionId: 'jan8' | 'jan9' | 'jan10', e: React.FormEvent) => {
+    e.preventDefault();
+    const pwd = specialPasswords[sectionId] || '';
+    if (!pwd.trim()) {
+      setSpecialFeedback(prev => ({ ...prev, [sectionId]: { error: 'Please enter your secret password 💗', loading: false } }));
+      return;
+    }
+    setSpecialFeedback(prev => ({ ...prev, [sectionId]: { loading: true } }));
+    try {
+      const res = await fetch(`${API_BASE_URL}/special/unlock`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...specialHeaders(),
+        },
+        body: JSON.stringify({ section: sectionId, password: pwd }),
+      });
+      const data = await res.json();
+      if (data.status) {
+        setSpecialStatus(data.status);
+      }
+      if (res.ok && data.unlocked) {
+        const nextTokens = data.token ? { ...specialTokens, [sectionId]: data.token } : specialTokens;
+        setSpecialTokens(nextTokens);
+        setSpecialPasswords(prev => ({ ...prev, [sectionId]: '' }));
+        setSpecialFeedback(prev => ({ ...prev, [sectionId]: {} }));
+        await fetchSongs(nextTokens);
+        const unlockedSec = (data.status?.sections || []).find((s: SpecialSectionStatus) => s.id === sectionId) || null;
+        if (unlockedSec) {
+          setRevealingSection(unlockedSec);
+        }
+      } else {
+        setSpecialFeedback(prev => ({
+          ...prev,
+          [sectionId]: { error: data.message || 'Incorrect password', loading: false },
+        }));
+      }
+    } catch {
+      setSpecialFeedback(prev => ({
+        ...prev,
+        [sectionId]: { error: 'Network error while unlocking. Please try again.', loading: false },
+      }));
+    }
   };
 
   const isSongInAshu = (song: Song | null): boolean => {
@@ -625,7 +834,7 @@ export default function App() {
         }`}
       >
         <span className="text-base shrink-0">🌟</span>
-        <span>Special Collection ({specialCount})</span>
+        <span>Special Collection{specialCount > 0 ? ` (${specialCount})` : ''}</span>
       </button>
 
       <button
@@ -873,7 +1082,315 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto pb-36 sm:pb-32">
+        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto pb-36 sm:pb-32 relative special-birthday-theme' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto pb-36 sm:pb-32'}>
+          {activeFilter === 'special' ? (
+            <div className="relative min-h-full overflow-hidden px-4 py-6 sm:px-8 sm:py-8">
+              {/* Floating Romantic Hearts Layer */}
+              <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+                {SPECIAL_HEART_PARTICLES.map((p, idx) => (
+                  <span
+                    key={idx}
+                    className={`absolute bottom-[-10%] opacity-0 animate-special-heart ${p.size}`}
+                    style={{
+                      left: p.left,
+                      ['--dur' as string]: p.dur,
+                      ['--delay' as string]: p.delay,
+                    }}
+                  >
+                    {p.char}
+                  </span>
+                ))}
+              </div>
+
+              {/* Sparkles & Birthday Balloons */}
+              <div className="pointer-events-none absolute top-4 left-4 sm:left-8 flex gap-3 z-0 opacity-85">
+                <span className="text-3xl sm:text-4xl animate-special-balloon" style={{ ['--dur' as string]: '4.8s', ['--delay' as string]: '0s' }}>🎈</span>
+                <span className="text-2xl sm:text-3xl animate-special-balloon" style={{ ['--dur' as string]: '5.6s', ['--delay' as string]: '0.8s' }}>🩷</span>
+              </div>
+              <div className="pointer-events-none absolute top-4 right-4 sm:right-8 flex gap-3 z-0 opacity-85">
+                <span className="text-2xl sm:text-3xl animate-special-balloon" style={{ ['--dur' as string]: '5.2s', ['--delay' as string]: '0.4s' }}>✨</span>
+                <span className="text-3xl sm:text-4xl animate-special-balloon" style={{ ['--dur' as string]: '4.6s', ['--delay' as string]: '1.2s' }}>🎈</span>
+              </div>
+              <div className="pointer-events-none absolute top-24 left-1/4 w-2 h-2 rounded-full bg-pink-200 shadow-[0_0_12px_#f9a8d4] animate-special-sparkle" style={{ ['--dur' as string]: '2.4s' }} />
+              <div className="pointer-events-none absolute top-32 right-1/4 w-2.5 h-2.5 rounded-full bg-rose-200 shadow-[0_0_14px_#fda4af] animate-special-sparkle" style={{ ['--dur' as string]: '3.1s', ['--delay' as string]: '0.9s' }} />
+
+              <div className="relative z-10 max-w-6xl mx-auto space-y-8">
+                {/* Romantic Hero + Live Birthday Countdown */}
+                <section className="rounded-3xl border border-pink-300/25 bg-gradient-to-br from-rose-950/75 via-pink-950/65 to-fuchsia-950/70 backdrop-blur-xl p-6 sm:p-8 text-center shadow-[0_0_55px_rgba(244,114,182,0.2)]">
+                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-300/30 text-pink-200 text-xs sm:text-sm font-semibold mb-4 shadow-sm">
+                    <span>💞</span>
+                    <span>Dedicated to My Angry Bird</span>
+                    <span>🫶🏻</span>
+                  </div>
+                  <h1 className="special-script text-4xl sm:text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-rose-100 to-amber-100 drop-shadow-sm mb-2">
+                    Birthday Surprise 🎂
+                  </h1>
+                  <p className="special-serif italic text-sm sm:text-base text-pink-200/90 max-w-xl mx-auto mb-6">
+                    Three magical days leading up to January 10 — made with all my love 💗🫰🏻
+                  </p>
+
+                  {countdown.reachedZero || specialStatus?.is_birthday ? (
+                    <div className="max-w-2xl mx-auto rounded-2xl border border-rose-300/40 bg-gradient-to-r from-rose-500/25 via-pink-500/25 to-red-500/25 p-5 sm:p-6 shadow-[0_0_35px_rgba(251,113,133,0.35)]">
+                      <p className="special-serif text-xl sm:text-2xl md:text-3xl font-bold text-rose-50">
+                        {BIRTHDAY_CELEBRATION_MSG}
+                      </p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.22em] text-pink-300/80 font-semibold mb-3">
+                        Countdown to January 10 (IST) ⏳💞
+                      </p>
+                      <div className="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-xl mx-auto">
+                        {[
+                          { label: 'Days', value: countdown.days },
+                          { label: 'Hours', value: countdown.hours },
+                          { label: 'Minutes', value: countdown.minutes },
+                          { label: 'Seconds', value: countdown.seconds },
+                        ].map((unit) => (
+                          <div
+                            key={unit.label}
+                            className="rounded-2xl border border-pink-300/25 bg-white/10 backdrop-blur-md py-3 sm:py-4 px-2 shadow-inner"
+                          >
+                            <div className="text-2xl sm:text-4xl font-extrabold text-pink-50 tabular-nums">
+                              {String(unit.value).padStart(2, '0')}
+                            </div>
+                            <div className="text-[11px] sm:text-xs uppercase tracking-wider text-pink-200/80 mt-1 font-medium">
+                              {unit.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </section>
+
+                {/* Three Date-Based Sections */}
+                <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+                  {(specialStatus?.sections || [
+                    { id: 'jan8' as const, label: 'January 8', emoji: '💗', tagline: 'Chapter 1 • The First Spark', open_date: '', date_unlocked: false, early_unlocked: false, unlocked: false, attempts_used: 0, attempts_remaining: 3, max_attempts: 3, locked_out: false },
+                    { id: 'jan9' as const, label: 'January 9', emoji: '💞', tagline: 'Chapter 2 • Birthday Eve Magic', open_date: '', date_unlocked: false, early_unlocked: false, unlocked: false, attempts_used: 0, attempts_remaining: 3, max_attempts: 3, locked_out: false },
+                    { id: 'jan10' as const, label: 'January 10', emoji: '❤️', tagline: 'Chapter 3 • Happy Birthday ❤️🎂', open_date: '', date_unlocked: false, early_unlocked: false, unlocked: false, attempts_used: 0, attempts_remaining: 3, max_attempts: 3, locked_out: false },
+                  ]).map((sec) => {
+                    const secSongs = songs.filter(s => songSpecialSection(s) === sec.id);
+                    const fb = specialFeedback[sec.id] || {};
+                    const cardGradient =
+                      sec.id === 'jan8'
+                        ? 'from-pink-950/75 via-rose-950/65 to-pink-900/55 border-pink-300/30'
+                        : sec.id === 'jan9'
+                        ? 'from-rose-950/80 via-fuchsia-950/60 to-pink-950/70 border-rose-300/30'
+                        : 'from-red-950/80 via-rose-950/75 to-pink-950/75 border-red-300/35';
+
+                    return (
+                      <div
+                        key={sec.id}
+                        className={`rounded-3xl border bg-gradient-to-br ${cardGradient} backdrop-blur-xl p-5 sm:p-6 flex flex-col justify-between shadow-[0_12px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:border-pink-200/45`}
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-3 mb-4">
+                            <div>
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-pink-400/15 border border-pink-300/25 text-pink-200 mb-2">
+                                {sec.unlocked ? (sec.date_unlocked ? '🌸 Date Unlocked' : '🔓 Early Access') : '💌 Sealed Surprise'}
+                              </span>
+                              <h2 className="special-serif text-2xl font-bold text-rose-50 flex items-center gap-2">
+                                <span>{sec.label}</span>
+                                <span>{sec.emoji}</span>
+                              </h2>
+                              <p className="text-xs text-pink-200/80 mt-0.5">{sec.tagline}</p>
+                            </div>
+                            {sec.unlocked && (
+                              <button
+                                type="button"
+                                onClick={() => setRevealingSection(sec)}
+                                className="shrink-0 px-3 py-1.5 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-pink-100 text-xs font-semibold transition-all"
+                                title="Replay Envelope Reveal"
+                              >
+                                💌 Open
+                              </button>
+                            )}
+                          </div>
+
+                          {!sec.unlocked ? (
+                            <div className="mt-3 rounded-2xl bg-black/25 border border-pink-300/20 p-4 sm:p-5">
+                              <div className="flex flex-col items-center text-center mb-4">
+                                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-400/30 to-rose-500/30 border border-pink-200/30 flex items-center justify-center text-2xl shadow-lg mb-2">
+                                  💌
+                                </div>
+                                <p className="text-xs text-pink-200/90">
+                                  Automatically opens on <span className="font-semibold text-pink-100">{sec.label}</span> (IST)
+                                </p>
+                              </div>
+
+                              {sec.locked_out ? (
+                                <div className="rounded-xl bg-rose-500/20 border border-rose-300/40 p-4 text-center space-y-2">
+                                  <p className="text-sm font-semibold text-rose-100 leading-relaxed">
+                                    {sec.lockout_message || "ennodaiya Angry Bird inniku limit over nallaiku try pannu 🫶🏻"}
+                                  </p>
+                                  <p className="text-[11px] text-pink-200/75">
+                                    Resets at midnight (12:00 AM IST)
+                                  </p>
+                                </div>
+                              ) : (
+                                <form onSubmit={(e) => handleSpecialUnlock(sec.id, e)} className="space-y-3">
+                                  <div className="relative">
+                                    <input
+                                      type={showSpecialPassword[sec.id] ? 'text' : 'password'}
+                                      value={specialPasswords[sec.id] || ''}
+                                      onChange={(e) => setSpecialPasswords(prev => ({ ...prev, [sec.id]: e.target.value }))}
+                                      placeholder="Enter early-access password..."
+                                      disabled={fb.loading}
+                                      className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-rose-950/70 border border-pink-300/30 text-sm text-pink-50 placeholder-pink-300/50 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 transition-all"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setShowSpecialPassword(prev => ({ ...prev, [sec.id]: !prev[sec.id] }))}
+                                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-pink-200/75 hover:text-white"
+                                      aria-label={showSpecialPassword[sec.id] ? 'Hide password' : 'Show password'}
+                                    >
+                                      {showSpecialPassword[sec.id] ? '🙈' : '👁️'}
+                                    </button>
+                                  </div>
+
+                                  {fb.error && (
+                                    <p className="text-xs font-medium text-rose-200 bg-rose-500/20 border border-rose-400/30 rounded-lg px-3 py-2">
+                                      {fb.error}
+                                    </p>
+                                  )}
+
+                                  <div className="flex items-center justify-between text-[11px] text-pink-200/80 px-0.5">
+                                    <span>Daily attempts left:</span>
+                                    <span className="font-bold text-pink-100">
+                                      {sec.attempts_remaining} / {sec.max_attempts}
+                                    </span>
+                                  </div>
+
+                                  <button
+                                    type="submit"
+                                    disabled={fb.loading}
+                                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 hover:from-pink-400 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-rose-500/30 transition-all active:scale-[0.98] disabled:opacity-60"
+                                  >
+                                    {fb.loading ? 'Unlocking... 💗' : 'Unlock Surprise 💞'}
+                                  </button>
+                                </form>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="space-y-4 mt-2">
+                              {sec.letter && (
+                                <div className="rounded-2xl bg-pink-100/10 border border-pink-200/25 p-4 text-sm text-pink-100/95 leading-relaxed special-serif italic">
+                                  “{sec.letter}”
+                                </div>
+                              )}
+
+                              <div className="space-y-2">
+                                <p className="text-[11px] uppercase tracking-wider font-bold text-pink-200/75">
+                                  Dedicated Song{secSongs.length === 1 ? '' : 's'} ({secSongs.length})
+                                </p>
+                                {secSongs.length === 0 ? (
+                                  <div className="rounded-2xl border border-dashed border-pink-300/25 bg-black/20 p-4 text-center">
+                                    <p className="text-xs text-pink-200/85">
+                                      Special song for {sec.label} will be added here soon 🎀
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
+                                    {secSongs.map((song) => {
+                                      const isSelected = currentSong?.id === song.id;
+                                      return (
+                                        <button
+                                          key={song.id}
+                                          type="button"
+                                          onClick={() => playSong(song)}
+                                          className={`w-full text-left flex items-center gap-3 p-3 rounded-2xl border transition-all ${
+                                            isSelected
+                                              ? 'bg-pink-500/25 border-pink-300/60 shadow-md shadow-pink-500/20'
+                                              : 'bg-black/25 border-pink-300/20 hover:bg-pink-500/15 hover:border-pink-300/40'
+                                          }`}
+                                        >
+                                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-400 to-rose-500 text-white flex items-center justify-center shrink-0 shadow">
+                                            {isSelected && isPlaying ? '⏸' : '▶'}
+                                          </div>
+                                          <div className="min-w-0 flex-1">
+                                            <p className="text-sm font-bold text-pink-50 truncate">{song.title}</p>
+                                            <p className="text-xs text-pink-200/80 truncate">{song.artist}</p>
+                                          </div>
+                                          <span className="text-base shrink-0">{sec.emoji}</span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </section>
+              </div>
+
+              {/* Romantic Envelope-Opening Animation Modal */}
+              {revealingSection && (
+                <div
+                  className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+                  onClick={() => setRevealingSection(null)}
+                >
+                  <div
+                    className="relative max-w-md w-full animate-envelope-pop"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {/* Floating burst hearts */}
+                    <div className="pointer-events-none absolute left-1/2 top-1/2 z-20">
+                      {SPECIAL_BURST_HEARTS.map((h, i) => (
+                        <span
+                          key={i}
+                          className="absolute text-2xl sm:text-3xl animate-burst-heart"
+                          style={{
+                            ['--tx' as string]: h.tx,
+                            ['--ty' as string]: h.ty,
+                            ['--rot' as string]: h.rot,
+                            ['--delay' as string]: h.delay,
+                          }}
+                        >
+                          {h.char}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Envelope Graphic + Emerging Letter */}
+                    <div className="relative rounded-3xl border border-pink-300/40 bg-gradient-to-b from-rose-950 via-pink-950 to-rose-900 p-6 sm:p-8 shadow-[0_0_60px_rgba(244,114,182,0.4)] overflow-hidden text-center">
+                      <div
+                        className="special-envelope-flap mx-auto mb-4 w-24 h-14 rounded-t-2xl bg-gradient-to-b from-pink-400/40 to-rose-500/40 border border-pink-200/40 flex items-center justify-center shadow-inner"
+                      >
+                        <span className="text-3xl">{revealingSection.emoji}</span>
+                      </div>
+
+                      <div className="animate-letter-rise space-y-4">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-400/20 border border-pink-200/30 text-pink-100 text-xs font-semibold">
+                          <span>💌</span>
+                          <span>{revealingSection.label} Surprise Unlocked</span>
+                        </div>
+                        <h3 className="special-script text-3xl sm:text-4xl font-bold text-pink-100">
+                          For My Angry Bird {revealingSection.emoji}
+                        </h3>
+                        <p className="special-serif italic text-sm sm:text-base text-pink-100/95 leading-relaxed bg-white/10 rounded-2xl p-4 border border-pink-200/25">
+                          “{revealingSection.letter || revealingSection.tagline}”
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setRevealingSection(null)}
+                          className="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-sm shadow-lg shadow-rose-500/30 transition-all"
+                        >
+                          Open Today’s Surprise ✨
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+          <>
           {uploadError && (
             <div className="mb-6 p-4 rounded-xl bg-red-950/50 border border-red-800/80 text-red-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -1052,6 +1569,8 @@ export default function App() {
                 );
               })}
             </div>
+          )}
+          </>
           )}
         </main>
       </div>

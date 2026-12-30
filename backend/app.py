@@ -7,6 +7,7 @@ from flask_cors import CORS
 import config
 import models
 import song_service
+import special_service
 from database import SessionLocal, ensure_schema
 
 ensure_schema()
@@ -15,7 +16,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={r"/api/*": {"origins": config.CORS_ORIGINS}},
-    allow_headers=["Content-Type", "Authorization", "X-Admin-Token"],
+    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens"],
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 )
 
@@ -91,12 +92,65 @@ def admin_verify():
     return jsonify({"authorized": True, "admin_required": bool(config.ADMIN_TOKEN)})
 
 
+@app.get("/api/special/status")
+def special_status():
+    db = SessionLocal()
+    try:
+        payload = special_service.build_status_payload(
+            db,
+            request.headers.get("X-Special-Tokens"),
+            request.cookies.get(special_service.SPECIAL_COOKIE_NAME),
+        )
+        return jsonify(payload)
+    finally:
+        db.close()
+
+
+@app.post("/api/special/unlock")
+def special_unlock():
+    data = request.get_json(silent=True) or {}
+    section = str(data.get("section") or "").strip().lower()
+    password = str(data.get("password") or "")
+    db = SessionLocal()
+    try:
+        status_code, body = special_service.attempt_unlock(
+            db,
+            section=section,
+            password=password,
+            raw_header=request.headers.get("X-Special-Tokens"),
+            raw_cookie=request.cookies.get(special_service.SPECIAL_COOKIE_NAME),
+        )
+        merged_cookie = body.pop("merged_cookie", None)
+        resp = jsonify(body)
+        resp.status_code = status_code
+        if status_code == 200 and merged_cookie:
+            resp.set_cookie(
+                special_service.SPECIAL_COOKIE_NAME,
+                merged_cookie,
+                httponly=True,
+                samesite="Lax",
+                max_age=60 * 60 * 24 * 45,
+            )
+        return resp
+    finally:
+        db.close()
+
+
 @app.get("/api/songs")
 def get_songs():
     query_text = (request.args.get("q") or "").strip().lower()
     db = SessionLocal()
     try:
+        unlocked_special, _ = special_service.unlocked_sections_for_request(
+            db,
+            request.headers.get("X-Special-Tokens"),
+            request.cookies.get(special_service.SPECIAL_COOKIE_NAME),
+        )
         songs = db.query(models.Song).order_by(models.Song.id.asc()).all()
+        songs = [
+            s for s in songs
+            if (sec := special_service.song_special_section(s)) is None or sec in unlocked_special
+        ]
         if query_text:
             songs = [
                 s for s in songs
@@ -114,6 +168,17 @@ def stream_song(song_id: int):
         song = db.query(models.Song).filter(models.Song.id == song_id).first()
         if not song:
             return jsonify({"detail": "Song not found"}), 404
+
+        special_sec = special_service.song_special_section(song)
+        if special_sec is not None:
+            unlocked_special, _ = special_service.unlocked_sections_for_request(
+                db,
+                request.headers.get("X-Special-Tokens"),
+                request.cookies.get(special_service.SPECIAL_COOKIE_NAME),
+                request.args.get("st"),
+            )
+            if special_sec not in unlocked_special:
+                return jsonify({"detail": "This Birthday Surprise song is still locked."}), 403
 
         external_url = song_service.resolve_external_url(song)
         if external_url:
