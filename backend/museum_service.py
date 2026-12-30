@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -152,7 +153,45 @@ def _serialize_artwork(row: models.MuseumArtwork, explored_set: Set[int], max_un
     }
 
 
-def build_museum_state(db: Session, raw_header: Optional[str] = None, raw_cookie: Optional[str] = None) -> dict:
+def is_museum_visible(request_host: Optional[str] = None) -> bool:
+    """Only expose Secret Love Museum on localhost unless explicitly enabled for live."""
+    if os.getenv("MUSEUM_LIVE_ENABLED", "false").strip().lower() == "true":
+        return True
+    if os.getenv("PYTHONANYWHERE_DOMAIN") or os.getenv("PYTHONANYWHERE_SITE"):
+        return False
+    if request_host is not None:
+        raw = request_host.strip().lower()
+        if raw.startswith("["):
+            host_only = raw.split("]")[0] + "]"
+        else:
+            host_only = raw.split(":")[0]
+        return host_only in ("127.0.0.1", "localhost", "::1", "[::1]", "testserver")
+    return True
+
+
+def build_museum_state(
+    db: Session,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+    request_host: Optional[str] = None,
+) -> dict:
+    if not is_museum_visible(request_host):
+        return {
+            "visible": False,
+            "stage": 0,
+            "symbol_found": False,
+            "riddle_solved": False,
+            "key_found": False,
+            "door_unlocked": False,
+            "explored": [],
+            "explored_count": 0,
+            "total_artworks": 0,
+            "final_room_unlocked": False,
+            "riddle_question": None,
+            "riddle_hints": [],
+            "artworks": [],
+            "final_letter": None,
+        }
     cfg = _get_config_map(db)
     progress = parse_progress_token(db, raw_header, raw_cookie)
     stage = progress["stage"]
@@ -168,6 +207,7 @@ def build_museum_state(db: Session, raw_header: Optional[str] = None, raw_cookie
     all_explored = stage >= 5 and len(explored_set) >= total_artworks
 
     payload = {
+        "visible": True,
         "stage": stage,
         "symbol_found": stage >= 2,
         "riddle_solved": stage >= 3,
@@ -192,7 +232,10 @@ def advance_stage(
     exhibit_id: Optional[int] = None,
     raw_header: Optional[str] = None,
     raw_cookie: Optional[str] = None,
+    request_host: Optional[str] = None,
 ) -> Tuple[int, dict]:
+    if not is_museum_visible(request_host):
+        return 404, {"ok": False, "message": "Not found."}
     ensure_museum_seeded(db)
     progress = parse_progress_token(db, raw_header, raw_cookie)
     stage = progress["stage"]
@@ -239,7 +282,10 @@ def check_riddle_answer(
     answer: str,
     raw_header: Optional[str] = None,
     raw_cookie: Optional[str] = None,
+    request_host: Optional[str] = None,
 ) -> Tuple[int, dict]:
+    if not is_museum_visible(request_host):
+        return 404, {"solved": False, "message": "Not found."}
     cfg = _get_config_map(db)
     progress = parse_progress_token(db, raw_header, raw_cookie)
     if progress["stage"] < 2:
@@ -278,7 +324,10 @@ def resolve_museum_image(
     raw_header: Optional[str] = None,
     raw_cookie: Optional[str] = None,
     raw_query: Optional[str] = None,
+    request_host: Optional[str] = None,
 ) -> Tuple[int, Optional[Path]]:
+    if not is_museum_visible(request_host):
+        return 404, None
     clean_name = Path(filename).name
     if clean_name not in ALLOWED_IMAGES:
         return 404, None

@@ -179,6 +179,7 @@ def museum_state():
             db,
             request.headers.get("X-Museum-Token"),
             request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+            request_host=request.headers.get("Host"),
         )
         return jsonify(payload)
     finally:
@@ -203,6 +204,7 @@ def museum_stage():
             exhibit_id=exhibit_id,
             raw_header=request.headers.get("X-Museum-Token"),
             raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+            request_host=request.headers.get("Host"),
         )
         resp = jsonify(body)
         resp.status_code = status_code
@@ -233,6 +235,7 @@ def museum_riddle():
             answer=answer,
             raw_header=request.headers.get("X-Museum-Token"),
             raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+            request_host=request.headers.get("Host"),
         )
         resp = jsonify(body)
         resp.status_code = status_code
@@ -259,6 +262,7 @@ def museum_artwork_file(filename: str):
             raw_header=request.headers.get("X-Museum-Token"),
             raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
             raw_query=request.args.get("mt"),
+            request_host=request.headers.get("Host"),
         )
         if status_code == 403:
             return jsonify({"detail": "Secret museum artwork is still locked."}), 403
@@ -271,6 +275,8 @@ def museum_artwork_file(filename: str):
 
 @app.put("/api/special/museum/config")
 def update_museum_cfg():
+    if not museum_service.is_museum_visible(request.headers.get("Host")):
+        return jsonify({"detail": "Not found"}), 404
     auth_error = _require_admin()
     if auth_error:
         return auth_error
@@ -285,6 +291,8 @@ def update_museum_cfg():
 
 @app.put("/api/special/museum/artworks/<int:artwork_id>")
 def update_museum_art(artwork_id: int):
+    if not museum_service.is_museum_visible(request.headers.get("Host")):
+        return jsonify({"detail": "Not found"}), 404
     auth_error = _require_admin()
     if auth_error:
         return auth_error

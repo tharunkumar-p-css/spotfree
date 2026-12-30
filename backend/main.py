@@ -261,15 +261,19 @@ def special_hearts_unlock(
 
 @app.get("/api/special/museum/state")
 def museum_state(
+    request: Request,
     x_museum_token: Optional[str] = Header(default=None),
     spotfree_museum_progress: Optional[str] = Cookie(default=None),
     db: Session = Depends(get_db),
 ):
-    return museum_service.build_museum_state(db, x_museum_token, spotfree_museum_progress)
+    return museum_service.build_museum_state(
+        db, x_museum_token, spotfree_museum_progress, request_host=request.headers.get("host")
+    )
 
 
 @app.post("/api/special/museum/stage")
 def museum_stage(
+    request: Request,
     payload: dict = Body(...),
     x_museum_token: Optional[str] = Header(default=None),
     spotfree_museum_progress: Optional[str] = Cookie(default=None),
@@ -288,6 +292,7 @@ def museum_stage(
         exhibit_id=exhibit_id,
         raw_header=x_museum_token,
         raw_cookie=spotfree_museum_progress,
+        request_host=request.headers.get("host"),
     )
     resp = JSONResponse(status_code=status_code, content=body)
     if status_code == 200:
@@ -306,6 +311,7 @@ def museum_stage(
 
 @app.post("/api/special/museum/riddle")
 def museum_riddle(
+    request: Request,
     payload: dict = Body(...),
     x_museum_token: Optional[str] = Header(default=None),
     spotfree_museum_progress: Optional[str] = Cookie(default=None),
@@ -317,6 +323,7 @@ def museum_riddle(
         answer=answer,
         raw_header=x_museum_token,
         raw_cookie=spotfree_museum_progress,
+        request_host=request.headers.get("host"),
     )
     resp = JSONResponse(status_code=status_code, content=body)
     if status_code == 200 and body.get("token"):
@@ -333,13 +340,19 @@ def museum_riddle(
 @app.get("/api/special/museum/artworks/{filename}")
 def museum_artwork_file(
     filename: str,
+    request: Request,
     mt: Optional[str] = Query(default=None),
     x_museum_token: Optional[str] = Header(default=None),
     spotfree_museum_progress: Optional[str] = Cookie(default=None),
     db: Session = Depends(get_db),
 ):
     status_code, file_path = museum_service.resolve_museum_image(
-        db, filename=filename, raw_header=x_museum_token, raw_cookie=spotfree_museum_progress, raw_query=mt
+        db,
+        filename=filename,
+        raw_header=x_museum_token,
+        raw_cookie=spotfree_museum_progress,
+        raw_query=mt,
+        request_host=request.headers.get("host"),
     )
     if status_code == 403:
         raise HTTPException(status_code=403, detail="Secret museum artwork is still locked.")
@@ -350,11 +363,14 @@ def museum_artwork_file(
 
 @app.put("/api/special/museum/config")
 def update_museum_cfg(
+    request: Request,
     payload: dict = Body(...),
     x_admin_token: Optional[str] = Header(default=None),
     authorization: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    if not museum_service.is_museum_visible(request.headers.get("host")):
+        raise HTTPException(status_code=404, detail="Not found")
     _require_admin(x_admin_token, authorization)
     cfg = museum_service.update_museum_config(db, payload)
     return {"message": "Museum configuration updated", "config": cfg}
@@ -363,11 +379,14 @@ def update_museum_cfg(
 @app.put("/api/special/museum/artworks/{artwork_id}")
 def update_museum_art(
     artwork_id: int,
+    request: Request,
     payload: dict = Body(...),
     x_admin_token: Optional[str] = Header(default=None),
     authorization: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
 ):
+    if not museum_service.is_museum_visible(request.headers.get("host")):
+        raise HTTPException(status_code=404, detail="Not found")
     _require_admin(x_admin_token, authorization)
     updated = museum_service.update_artwork(db, artwork_id, payload)
     if not updated:

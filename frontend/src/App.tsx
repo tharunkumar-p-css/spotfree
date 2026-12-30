@@ -72,6 +72,7 @@ interface MuseumArtworkItem {
 }
 
 interface MuseumStatePayload {
+  visible?: boolean;
   stage: number;
   symbol_found: boolean;
   riddle_solved: boolean;
@@ -2246,8 +2247,9 @@ export default function App() {
                 </section>
 
                 {/* =====================================================
-                    Secret Love Museum – The Hidden World of My Angry Bird 💝
+                    Secret Love Museum – The Hidden World of My Angry Bird 💝 (Localhost Preview Only unless live enabled)
                    ===================================================== */}
+                {museumState?.visible === true && (
                 <section className="museum-sanctuary relative rounded-3xl border border-amber-200/25 p-5 sm:p-8 md:p-10 shadow-[0_20px_70px_rgba(0,0,0,0.65)] overflow-hidden">
                   {/* Ambient particles & 💝 */}
                   <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
@@ -2744,10 +2746,11 @@ export default function App() {
                     )}
                   </div>
                 </section>
+                )}
               </div>
 
               {/* Interactive Artwork Viewer Modal (Zoom, Pinch, Swipe & Story Behind Drawing) */}
-              {activeMuseumArtwork && (
+              {museumState?.visible === true && activeMuseumArtwork && (
                 <div
                   className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-hidden"
                   onClick={() => setActiveMuseumArtwork(null)}
@@ -2896,7 +2899,7 @@ export default function App() {
               )}
 
               {/* Final Emotional Letter Modal */}
-              {showFinalMuseumLetter && (
+              {museumState?.visible === true && showFinalMuseumLetter && (
                 <div
                   className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-hidden"
                   onClick={() => setShowFinalMuseumLetter(false)}
@@ -2930,7 +2933,7 @@ export default function App() {
               )}
 
               {/* Curator Edit Artwork Modal */}
-              {curatorEditArt && (
+              {museumState?.visible === true && curatorEditArt && (
                 <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setCuratorEditArt(null)}>
                   <div className="bg-zinc-900 border border-amber-200/35 rounded-2xl p-5 max-w-md w-full space-y-3" onClick={(e) => e.stopPropagation()}>
                     <h4 className="text-base font-bold text-amber-100">Edit Exhibit {curatorEditArt.number}</h4>
@@ -2972,7 +2975,7 @@ export default function App() {
               )}
 
               {/* Curator Edit Riddle & Final Letter Modal */}
-              {showCuratorConfig && (
+              {museumState?.visible === true && showCuratorConfig && (
                 <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowCuratorConfig(false)}>
                   <div className="bg-zinc-900 border border-amber-200/35 rounded-2xl p-5 max-w-md w-full space-y-3" onClick={(e) => e.stopPropagation()}>
                     <h4 className="text-base font-bold text-amber-100">Edit Museum Riddle & Final Letter</h4>
