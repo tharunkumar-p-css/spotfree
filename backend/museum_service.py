@@ -31,34 +31,154 @@ DEFAULT_RIDDLE_HINTS = [
     "Think back to Day 1 — before WhatsApp, before the guide search…",
     "It's where you gave me a seat on the first bench and patiently answered every question.",
 ]
-DEFAULT_FINAL_LETTER = (
+LEGACY_FINAL_LETTER = (
     "Some people create beautiful paintings. I created these little drawings, "
     "but every one of them carries a little piece of my feelings for you.\n\n"
     "Welcome to my little world, Ennodaiya Angry Bird! 💝"
 )
+DEFAULT_FINAL_LETTER = (
+    "Some people express their feelings through beautiful words, some through songs, and some through little drawings. "
+    "I may not be perfect at expressing everything, but every song, every drawing, and every little memory here carries a piece of my heart.\n\n"
+    "From our first meeting to all our silly conversations, cute fights, endless chats, and unforgettable moments, "
+    "everything has become special to me.\n\n"
+    "Welcome to my little world, where every little thing reminds me of you.\n\n"
+    "Ennodaiya Angry Bird! ❤️🫂"
+)
 
 DEFAULT_ARTWORKS: List[dict] = [
-    {"id": 1, "number": "01", "title": "Angry Bird", "description": "", "why_drew": "", "images": ["drawing_01.jpg"], "is_paired": False},
-    {"id": 2, "number": "02", "title": "Sorry Angry Bird", "description": "", "why_drew": "", "images": ["drawing_02.jpg"], "is_paired": False},
-    {"id": 3, "number": "03", "title": "Bamboo Panda", "description": "", "why_drew": "", "images": ["drawing_03.jpg"], "is_paired": False},
-    {"id": 4, "number": "04", "title": "Sorry Penguin", "description": "", "why_drew": "", "images": ["drawing_04.jpg"], "is_paired": False},
-    {"id": 5, "number": "05", "title": "Soaring Eagle", "description": "", "why_drew": "", "images": ["drawing_05.jpg"], "is_paired": False},
-    {"id": 6, "number": "06", "title": "Little Elephant", "description": "", "why_drew": "", "images": ["drawing_06.jpg"], "is_paired": False},
-    {"id": 7, "number": "07", "title": "Traditional Doll", "description": "", "why_drew": "", "images": ["drawing_07.jpg"], "is_paired": False},
-    {"id": 8, "number": "08", "title": "Crown Princess", "description": "", "why_drew": "", "images": ["drawing_08.jpg"], "is_paired": False},
-    {"id": 9, "number": "09", "title": "Rare Pearl / P Queen", "description": "", "why_drew": "", "images": ["drawing_09.jpg"], "is_paired": False},
-    {"id": 10, "number": "10", "title": "Lighthouse by the Sea", "description": "", "why_drew": "", "images": ["drawing_10.jpg"], "is_paired": False},
-    {"id": 11, "number": "11", "title": "Pearl in the Shell", "description": "", "why_drew": "", "images": ["drawing_11.jpg"], "is_paired": False},
-    {"id": 12, "number": "12", "title": "Cute Little Pug", "description": "", "why_drew": "", "images": ["drawing_12.jpg"], "is_paired": False},
-    {"id": 13, "number": "13", "title": "Imagine As Pug", "description": "", "why_drew": "", "images": ["drawing_13.jpg"], "is_paired": False},
-    {"id": 14, "number": "14", "title": "Dairy Milk Silk Ganache", "description": "", "why_drew": "", "images": ["drawing_14.jpg", "drawing_15.jpg"], "is_paired": True},
+    {
+        "id": 1,
+        "number": "01",
+        "title": "Angry Bird",
+        "description": "Fierce on the outside, unforgettable in my heart — the very spark behind my favorite name for you.",
+        "why_drew": "I sketched this first Angry Bird thinking of your cute little expressions — even when you get angry, you are the prettiest sight in my day 💝",
+        "images": ["drawing_01.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 2,
+        "number": "02",
+        "title": "Sorry Angry Bird",
+        "description": "Teardrops under furrowed brows — even a stubborn little bird softens when saying an honest sorry.",
+        "why_drew": "Whenever I hurt you even by mistake, my heart looks just like this crying Angry Bird waiting for your smile back 🥺💝",
+        "images": ["drawing_02.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 3,
+        "number": "03",
+        "title": "Bamboo Panda",
+        "description": "Soft, peaceful, and holding tight to its bamboo — a calm little sketch meant to bring an instant smile.",
+        "why_drew": "Soft, chubby, and quietly holding onto what matters most — I drew this gentle panda hoping it makes you smile on tired days 🎋💝",
+        "images": ["drawing_03.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 4,
+        "number": "04",
+        "title": "Sorry Penguin",
+        "description": "Wrapped in soft pencil shade with a quiet SORRY written across its heart.",
+        "why_drew": "Some sorrys feel too heavy for plain text messages, so I shaded this shy penguin holding my apology right over its chest 🐧💝",
+        "images": ["drawing_04.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 5,
+        "number": "05",
+        "title": "Soaring Eagle",
+        "description": "Fearless wings in full flight — capturing your bold confidence when you set your mind on something.",
+        "why_drew": "Beyond all our cute moments, I deeply admire how fearless and focused you are — like an eagle rising above everything 🦅💝",
+        "images": ["drawing_05.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 6,
+        "number": "06",
+        "title": "Little Elephant",
+        "description": "Sweet innocent footsteps with a temple tilak — gentle, warm, and carrying quiet blessings.",
+        "why_drew": "Every line of this baby elephant felt like wishing peace, happiness, and gentle blessings around your every step 🐘💝",
+        "images": ["drawing_06.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 7,
+        "number": "07",
+        "title": "Traditional Doll",
+        "description": "Classic grace, tiny jhumkas, and simple charm drawn slowly line by delicate line.",
+        "why_drew": "Watching you look effortlessly graceful is my favorite kind of magic — this little traditional bommai reminded me of your sweet charm ✨💝",
+        "images": ["drawing_07.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 8,
+        "number": "08",
+        "title": "Crown Princess",
+        "description": "Folded arms, playful smirk, and a diamond crown — royalty with a bit of cute attitude.",
+        "why_drew": "That playful folded-arm attitude with a crown on top could only belong to one queen — my own bossy, adorable princess 👑💝",
+        "images": ["drawing_08.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 9,
+        "number": "09",
+        "title": "Rare Pearl / P Queen",
+        "description": "Cradled beneath a starry crescent moon — dedicated to my Rare Pearl & P_Queen.",
+        "why_drew": "Because among millions of people in this world, finding someone like you truly felt like discovering a Rare Pearl beneath the stars 🌙💝",
+        "images": ["drawing_09.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 10,
+        "number": "10",
+        "title": "Lighthouse by the Sea",
+        "description": "Palm leaves, drifting birds, sunset horizon, and a steady lighthouse standing through calm waves.",
+        "why_drew": "No matter how busy or noisy life gets, talking to you always feels like that steady lighthouse guiding my heart back to calm 🌊💝",
+        "images": ["drawing_10.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 11,
+        "number": "11",
+        "title": "Pearl in the Shell",
+        "description": "Guarded inside a shaded seashell — precious things are kept close and protected from the world.",
+        "why_drew": "Just like a pearl hidden safely inside its shell, you are something rare and priceless that I always want to protect and cherish 🐚💝",
+        "images": ["drawing_11.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 12,
+        "number": "12",
+        "title": "Cute Little Pug",
+        "description": "Bright eyes, tiny tongue out, and pure innocence waiting to greet you with happiness.",
+        "why_drew": "Just a bundle of pure loyalty and goofy joy — sketched solely to bring that bright little laugh to your face 🐾💝",
+        "images": ["drawing_12.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 13,
+        "number": "13",
+        "title": "Imagine As Pug",
+        "description": "Holding a tiny 'Sorry for hurting you' note — an imperfect pencil try made just for my Angry Bird.",
+        "why_drew": "Pug maari irukaa theriyala… aana idhu unga kovatha koraika en Angry Bird-kaaga potta chinna sincere try ❤️💝",
+        "images": ["drawing_13.jpg"],
+        "is_paired": False,
+    },
+    {
+        "id": 14,
+        "number": "14",
+        "title": "Dairy Milk Silk Ganache",
+        "description": "Nee first time en kitta ketta chocolate, apram adha namma share panni saapta moment romba special.",
+        "why_drew": "Nee first time en kitta ketta chocolate, apram adha namma share panni saapta moment romba special. 🍫💝",
+        "images": ["drawing_14.jpg", "drawing_15.jpg"],
+        "is_paired": True,
+    },
 ]
 
 ALLOWED_IMAGES: Set[str] = {f"drawing_{i:02d}.jpg" for i in range(1, 16)}
 
 
 def ensure_museum_seeded(db: Session) -> None:
-    """Seed museum artworks and editable config if empty without modifying existing rows."""
+    """Seed museum artworks and editable config if empty and fill default copy when still unedited."""
     if db.query(models.MuseumArtwork).count() == 0:
         for item in DEFAULT_ARTWORKS:
             db.add(
@@ -73,6 +193,21 @@ def ensure_museum_seeded(db: Session) -> None:
                 )
             )
         db.commit()
+    else:
+        art_dirty = False
+        defaults_by_id = {item["id"]: item for item in DEFAULT_ARTWORKS}
+        for row in db.query(models.MuseumArtwork).all():
+            item = defaults_by_id.get(row.id)
+            if not item:
+                continue
+            if not (row.description or "").strip():
+                row.description = item["description"]
+                art_dirty = True
+            if not (row.why_drew or "").strip():
+                row.why_drew = item["why_drew"]
+                art_dirty = True
+        if art_dirty:
+            db.commit()
 
     defaults = {
         "riddle_question": DEFAULT_RIDDLE_QUESTION,
@@ -82,8 +217,12 @@ def ensure_museum_seeded(db: Session) -> None:
     }
     changed = False
     for k, v in defaults.items():
-        if not db.query(models.MuseumConfig).filter(models.MuseumConfig.key == k).first():
+        existing = db.query(models.MuseumConfig).filter(models.MuseumConfig.key == k).first()
+        if not existing:
             db.add(models.MuseumConfig(key=k, value=v))
+            changed = True
+        elif k == "final_letter" and existing.value.strip() == LEGACY_FINAL_LETTER.strip():
+            existing.value = v
             changed = True
     if changed:
         db.commit()
