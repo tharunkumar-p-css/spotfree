@@ -39,7 +39,13 @@ def _require_admin(x_admin_token: Optional[str], authorization: Optional[str]):
 def read_root():
     index_file = song_service.get_frontend_index()
     if index_file is not None:
-        return FileResponse(index_file)
+        return FileResponse(
+            index_file,
+            headers={
+                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma": "no-cache",
+            },
+        )
     return {"status": "success", "message": "SpotFree API is running with SQLite!"}
 
 

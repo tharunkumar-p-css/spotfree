@@ -40,7 +40,10 @@ def _require_admin():
 def read_root():
     index_file = song_service.get_frontend_index()
     if index_file is not None:
-        return send_file(str(index_file))
+        resp = send_file(str(index_file))
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        return resp
     return jsonify({"status": "success", "message": "SpotFree Flask API is running!"})
 
 
