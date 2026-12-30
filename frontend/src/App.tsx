@@ -44,7 +44,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -267,6 +267,13 @@ export default function App() {
     ).length;
   }, [songs, ashuIds]);
 
+  const specialCount = useMemo(() => {
+    return songs.filter(s =>
+      (s.artist || '').toLowerCase().includes('special') ||
+      (s.title || '').toLowerCase().includes('special')
+    ).length;
+  }, [songs]);
+
   const filteredSongs = useMemo(() => {
     return songs.filter(song => {
       const matchesSearch = song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -281,6 +288,8 @@ export default function App() {
         matchesFilter = song.artist.toLowerCase().includes('yuvan') || song.title.toLowerCase().includes('yuvan');
       } else if (activeFilter === 'ashu') {
         matchesFilter = isSongInAshu(song);
+      } else if (activeFilter === 'special') {
+        matchesFilter = (song.artist || '').toLowerCase().includes('special') || (song.title || '').toLowerCase().includes('special');
       }
 
       return matchesSearch && matchesFilter;
@@ -550,7 +559,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -605,6 +614,18 @@ export default function App() {
       >
         <span className="text-base shrink-0">✨</span>
         <span>Ashu Collection ({ashuCount})</span>
+      </button>
+
+      <button
+        onClick={() => selectFilter('special')}
+        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          activeFilter === 'special'
+            ? 'bg-violet-500/20 text-violet-400 border border-violet-500/30 shadow-sm'
+            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+        }`}
+      >
+        <span className="text-base shrink-0">🌟</span>
+        <span>Special Collection ({specialCount})</span>
       </button>
 
       <button
@@ -722,6 +743,7 @@ export default function App() {
             onClick={() => {
               setUploadError(null);
               if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
+              if (activeFilter === 'special' && !newArtist) setNewArtist('Special');
               setShowAddModal(true);
             }}
             disabled={isUploading}
@@ -886,6 +908,7 @@ export default function App() {
                   activeFilter === 'anirudh' ? '⚡ Anirudh Ravichander Hits' :
                   activeFilter === 'yuvan' ? '🎸 Yuvan Shankar Raja Hits' :
                   activeFilter === 'ashu' ? '✨ Ashu Collection' :
+                  activeFilter === 'special' ? '🌟 Special Collection' :
                   'Library Songs'}
               </h1>
               <p className="text-sm text-zinc-400">
@@ -913,6 +936,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
+                    if (activeFilter === 'special' && !newArtist) setNewArtist('Special');
                     setShowAddModal(true);
                   }}
                   className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20"

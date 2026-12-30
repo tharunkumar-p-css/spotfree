@@ -284,6 +284,13 @@
           ).length;
         }, [songs, ashuIds]);
 
+        const specialCount = useMemo(() => {
+          return songs.filter(s =>
+            (s.artist || '').toLowerCase().includes('special') ||
+            (s.title || '').toLowerCase().includes('special')
+          ).length;
+        }, [songs]);
+
         const filteredSongs = useMemo(() => {
           return songs.filter(song => {
             const matchesSearch = song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -298,6 +305,8 @@
               matchesFilter = song.artist.toLowerCase().includes('yuvan') || song.title.toLowerCase().includes('yuvan');
             } else if (activeFilter === 'ashu') {
               matchesFilter = isSongInAshu(song);
+            } else if (activeFilter === 'special') {
+              matchesFilter = (song.artist || '').toLowerCase().includes('special') || (song.title || '').toLowerCase().includes('special');
             }
 
             return matchesSearch && matchesFilter;
@@ -625,6 +634,18 @@
             </button>
 
             <button
+              onClick={() => selectFilter('special')}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                activeFilter === 'special'
+                  ? 'bg-violet-500/20 text-violet-400 border border-violet-500/30 shadow-sm'
+                  : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/50'
+              }`}
+            >
+              <span className="text-base shrink-0">🌟</span>
+              <span>Special Collection ({specialCount})</span>
+            </button>
+
+            <button
               onClick={() => selectFilter('favorites')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
                 activeFilter === 'favorites'
@@ -735,6 +756,7 @@
                   onClick={() => {
                     setUploadError(null);
                     if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
+                    if (activeFilter === 'special' && !newArtist) setNewArtist('Special');
                     setShowAddModal(true);
                   }}
                   disabled={isUploading}
@@ -889,6 +911,7 @@
                        activeFilter === 'anirudh' ? '⚡ Anirudh Ravichander Hits' :
                        activeFilter === 'yuvan' ? '🎸 Yuvan Shankar Raja Hits' :
                        activeFilter === 'ashu' ? '✨ Ashu Collection' :
+                       activeFilter === 'special' ? '🌟 Special Collection' :
                        'Library Songs'}
                     </h1>
                     <p className="text-sm text-zinc-400">
@@ -914,6 +937,7 @@
                       <button
                         onClick={() => {
                           if (activeFilter === 'ashu' && !newArtist) setNewArtist('Ashu');
+                          if (activeFilter === 'special' && !newArtist) setNewArtist('Special');
                           setShowAddModal(true);
                         }}
                         className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm transition-all shadow-lg shadow-emerald-500/20"
