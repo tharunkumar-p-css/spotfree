@@ -302,3 +302,25 @@ def attempt_unlock(
         "message": LOCKOUT_MESSAGE if locked_out else f"Wrong password! {remaining} {'attempt' if remaining == 1 else 'attempts'} left today.",
         "status": build_status_payload(db, raw_header, raw_cookie),
     }
+
+
+def lock_section(
+    db: Session,
+    section: str,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+) -> Tuple[int, dict]:
+    """Remove early-access token(s) for a section so the user can re-seal it after testing."""
+    if section not in SPECIAL_SECTIONS:
+        return 400, {"locked": False, "message": "Invalid birthday section."}
+    remaining_tokens = [
+        tok for tok in parse_token_list(raw_header, raw_cookie)
+        if not tok.startswith(f"{section}.")
+    ]
+    merged_cookie = ",".join(remaining_tokens)
+    return 200, {
+        "locked": True,
+        "section": section,
+        "merged_cookie": merged_cookie,
+        "status": build_status_payload(db, merged_cookie, None),
+    }

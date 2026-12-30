@@ -386,6 +386,37 @@ export default function App() {
     }
   };
 
+  const handleSpecialLock = async (sectionId: 'jan8' | 'jan9' | 'jan10') => {
+    const nextTokens = { ...specialTokens };
+    delete nextTokens[sectionId];
+    setSpecialTokens(nextTokens);
+    if (revealingSection?.id === sectionId) {
+      setRevealingSection(null);
+    }
+    if (currentSong && songSpecialSection(currentSong) === sectionId) {
+      if (audioRef.current) audioRef.current.pause();
+      setIsPlaying(false);
+      setCurrentSong(null);
+    }
+    try {
+      const res = await fetch(`${API_BASE_URL}/special/lock`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...specialHeaders(nextTokens),
+        },
+        body: JSON.stringify({ section: sectionId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.status) setSpecialStatus(data.status);
+      }
+    } catch {
+      // Local token cleared even if offline
+    }
+    await fetchSongs(nextTokens);
+  };
+
   const isSongInAshu = (song: Song | null): boolean => {
     if (!song) return false;
     return (
@@ -1201,14 +1232,26 @@ export default function App() {
                               <p className="text-xs text-pink-200/80 mt-0.5">{sec.tagline}</p>
                             </div>
                             {sec.unlocked && (
-                              <button
-                                type="button"
-                                onClick={() => setRevealingSection(sec)}
-                                className="shrink-0 px-3 py-1.5 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-pink-100 text-xs font-semibold transition-all"
-                                title="Replay Envelope Reveal"
-                              >
-                                💌 Open
-                              </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setRevealingSection(sec)}
+                                  className="px-3 py-1.5 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-300/35 text-pink-100 text-xs font-semibold transition-all"
+                                  title="Replay Envelope Reveal"
+                                >
+                                  💌 Open
+                                </button>
+                                {sec.early_unlocked && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSpecialLock(sec.id)}
+                                    className="px-2.5 py-1.5 rounded-full bg-black/30 hover:bg-black/50 border border-pink-300/25 text-pink-200 text-xs font-semibold transition-all"
+                                    title="Seal & Lock Again"
+                                  >
+                                    🔒 Lock
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
 

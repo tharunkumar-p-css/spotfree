@@ -182,6 +182,36 @@ def special_unlock(
     return resp
 
 
+@app.post("/api/special/lock")
+def special_lock(
+    payload: dict = Body(...),
+    x_special_tokens: Optional[str] = Header(default=None),
+    spotfree_special_tokens: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    section = str(payload.get("section") or "").strip().lower()
+    status_code, body = special_service.lock_section(
+        db,
+        section=section,
+        raw_header=x_special_tokens,
+        raw_cookie=spotfree_special_tokens,
+    )
+    merged_cookie = body.pop("merged_cookie", "")
+    resp = JSONResponse(status_code=status_code, content=body)
+    if status_code == 200:
+        if merged_cookie:
+            resp.set_cookie(
+                key=special_service.SPECIAL_COOKIE_NAME,
+                value=merged_cookie,
+                httponly=True,
+                samesite="lax",
+                max_age=60 * 60 * 24 * 45,
+            )
+        else:
+            resp.delete_cookie(key=special_service.SPECIAL_COOKIE_NAME, path="/")
+    return resp
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),
