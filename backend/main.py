@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 import config
 import models
+import museum_service
 import song_service
 import special_service
 from database import ensure_schema, get_db
@@ -256,6 +257,122 @@ def special_hearts_unlock(
             max_age=60 * 60 * 24 * 90,
         )
     return resp
+
+
+@app.get("/api/special/museum/state")
+def museum_state(
+    x_museum_token: Optional[str] = Header(default=None),
+    spotfree_museum_progress: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    return museum_service.build_museum_state(db, x_museum_token, spotfree_museum_progress)
+
+
+@app.post("/api/special/museum/stage")
+def museum_stage(
+    payload: dict = Body(...),
+    x_museum_token: Optional[str] = Header(default=None),
+    spotfree_museum_progress: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    action = str(payload.get("action") or "").strip()
+    exhibit_id = payload.get("exhibit_id")
+    if exhibit_id is not None:
+        try:
+            exhibit_id = int(exhibit_id)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="Invalid exhibit_id")
+    status_code, body = museum_service.advance_stage(
+        db,
+        action=action,
+        exhibit_id=exhibit_id,
+        raw_header=x_museum_token,
+        raw_cookie=spotfree_museum_progress,
+    )
+    resp = JSONResponse(status_code=status_code, content=body)
+    if status_code == 200:
+        if action == "reset":
+            resp.delete_cookie(key=museum_service.MUSEUM_COOKIE_NAME, path="/")
+        elif body.get("token"):
+            resp.set_cookie(
+                key=museum_service.MUSEUM_COOKIE_NAME,
+                value=body["token"],
+                httponly=True,
+                samesite="lax",
+                max_age=60 * 60 * 24 * 90,
+            )
+    return resp
+
+
+@app.post("/api/special/museum/riddle")
+def museum_riddle(
+    payload: dict = Body(...),
+    x_museum_token: Optional[str] = Header(default=None),
+    spotfree_museum_progress: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    answer = str(payload.get("answer") or "")
+    status_code, body = museum_service.check_riddle_answer(
+        db,
+        answer=answer,
+        raw_header=x_museum_token,
+        raw_cookie=spotfree_museum_progress,
+    )
+    resp = JSONResponse(status_code=status_code, content=body)
+    if status_code == 200 and body.get("token"):
+        resp.set_cookie(
+            key=museum_service.MUSEUM_COOKIE_NAME,
+            value=body["token"],
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 90,
+        )
+    return resp
+
+
+@app.get("/api/special/museum/artworks/{filename}")
+def museum_artwork_file(
+    filename: str,
+    mt: Optional[str] = Query(default=None),
+    x_museum_token: Optional[str] = Header(default=None),
+    spotfree_museum_progress: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    status_code, file_path = museum_service.resolve_museum_image(
+        db, filename=filename, raw_header=x_museum_token, raw_cookie=spotfree_museum_progress, raw_query=mt
+    )
+    if status_code == 403:
+        raise HTTPException(status_code=403, detail="Secret museum artwork is still locked.")
+    if status_code == 404 or file_path is None:
+        raise HTTPException(status_code=404, detail="Artwork not found.")
+    return FileResponse(file_path, media_type="image/jpeg")
+
+
+@app.put("/api/special/museum/config")
+def update_museum_cfg(
+    payload: dict = Body(...),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    _require_admin(x_admin_token, authorization)
+    cfg = museum_service.update_museum_config(db, payload)
+    return {"message": "Museum configuration updated", "config": cfg}
+
+
+@app.put("/api/special/museum/artworks/{artwork_id}")
+def update_museum_art(
+    artwork_id: int,
+    payload: dict = Body(...),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    _require_admin(x_admin_token, authorization)
+    updated = museum_service.update_artwork(db, artwork_id, payload)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Artwork not found")
+    return {"message": "Artwork updated", "artwork": updated}
 
 
 @app.get("/api/songs")

@@ -6,6 +6,7 @@ from flask_cors import CORS
 
 import config
 import models
+import museum_service
 import song_service
 import special_service
 from database import SessionLocal, ensure_schema
@@ -16,7 +17,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={r"/api/*": {"origins": config.CORS_ORIGINS}},
-    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens", "X-Special-Hearts"],
+    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens", "X-Special-Hearts", "X-Museum-Token"],
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 )
 
@@ -166,6 +167,134 @@ def special_lock():
             else:
                 resp.delete_cookie(special_service.SPECIAL_COOKIE_NAME, path="/")
         return resp
+    finally:
+        db.close()
+
+
+@app.get("/api/special/museum/state")
+def museum_state():
+    db = SessionLocal()
+    try:
+        payload = museum_service.build_museum_state(
+            db,
+            request.headers.get("X-Museum-Token"),
+            request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+        )
+        return jsonify(payload)
+    finally:
+        db.close()
+
+
+@app.post("/api/special/museum/stage")
+def museum_stage():
+    data = request.get_json(silent=True) or {}
+    action = str(data.get("action") or "").strip()
+    exhibit_id = data.get("exhibit_id")
+    if exhibit_id is not None:
+        try:
+            exhibit_id = int(exhibit_id)
+        except (TypeError, ValueError):
+            return jsonify({"ok": False, "message": "Invalid exhibit_id"}), 400
+    db = SessionLocal()
+    try:
+        status_code, body = museum_service.advance_stage(
+            db,
+            action=action,
+            exhibit_id=exhibit_id,
+            raw_header=request.headers.get("X-Museum-Token"),
+            raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+        )
+        resp = jsonify(body)
+        resp.status_code = status_code
+        if status_code == 200:
+            if action == "reset":
+                resp.delete_cookie(museum_service.MUSEUM_COOKIE_NAME, path="/")
+            elif body.get("token"):
+                resp.set_cookie(
+                    museum_service.MUSEUM_COOKIE_NAME,
+                    body["token"],
+                    httponly=True,
+                    samesite="Lax",
+                    max_age=60 * 60 * 24 * 90,
+                )
+        return resp
+    finally:
+        db.close()
+
+
+@app.post("/api/special/museum/riddle")
+def museum_riddle():
+    data = request.get_json(silent=True) or {}
+    answer = str(data.get("answer") or "")
+    db = SessionLocal()
+    try:
+        status_code, body = museum_service.check_riddle_answer(
+            db,
+            answer=answer,
+            raw_header=request.headers.get("X-Museum-Token"),
+            raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+        )
+        resp = jsonify(body)
+        resp.status_code = status_code
+        if status_code == 200 and body.get("token"):
+            resp.set_cookie(
+                museum_service.MUSEUM_COOKIE_NAME,
+                body["token"],
+                httponly=True,
+                samesite="Lax",
+                max_age=60 * 60 * 24 * 90,
+            )
+        return resp
+    finally:
+        db.close()
+
+
+@app.get("/api/special/museum/artworks/<path:filename>")
+def museum_artwork_file(filename: str):
+    db = SessionLocal()
+    try:
+        status_code, file_path = museum_service.resolve_museum_image(
+            db,
+            filename=filename,
+            raw_header=request.headers.get("X-Museum-Token"),
+            raw_cookie=request.cookies.get(museum_service.MUSEUM_COOKIE_NAME),
+            raw_query=request.args.get("mt"),
+        )
+        if status_code == 403:
+            return jsonify({"detail": "Secret museum artwork is still locked."}), 403
+        if status_code == 404 or file_path is None:
+            return jsonify({"detail": "Artwork not found."}), 404
+        return send_file(str(file_path), mimetype="image/jpeg")
+    finally:
+        db.close()
+
+
+@app.put("/api/special/museum/config")
+def update_museum_cfg():
+    auth_error = _require_admin()
+    if auth_error:
+        return auth_error
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        cfg = museum_service.update_museum_config(db, data)
+        return jsonify({"message": "Museum configuration updated", "config": cfg})
+    finally:
+        db.close()
+
+
+@app.put("/api/special/museum/artworks/<int:artwork_id>")
+def update_museum_art(artwork_id: int):
+    auth_error = _require_admin()
+    if auth_error:
+        return auth_error
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        updated = museum_service.update_artwork(db, artwork_id, data)
+        if not updated:
+            return jsonify({"detail": "Artwork not found"}), 404
+        return jsonify({"message": "Artwork updated", "artwork": updated})
     finally:
         db.close()
 

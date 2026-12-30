@@ -294,3 +294,69 @@ input[type="range"]:hover::-webkit-slider-thumb {
 .animate-silver-arrow-glow {
   animation: silverArrowPulse 2.2s ease-in-out infinite;
 }
+
+/* =========================================================
+   Secret Love Museum - Antique Burgundy & Rose-Gold
+   ========================================================= */
+.museum-sanctuary {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(232, 168, 139, 0.14), transparent 44%),
+    radial-gradient(circle at 12% 78%, rgba(159, 18, 57, 0.28), transparent 48%),
+    radial-gradient(circle at 88% 72%, rgba(212, 212, 216, 0.08), transparent 42%),
+    linear-gradient(170deg, #110207 0%, #23040f 48%, #0e0206 100%);
+}
+
+.museum-spotlight {
+  background: linear-gradient(180deg, rgba(253, 224, 200, 0.28) 0%, rgba(244, 180, 150, 0.08) 55%, transparent 100%);
+}
+
+.museum-frame {
+  background: linear-gradient(145deg, #2a0a14, #17040b);
+  border: 2px solid rgba(232, 168, 139, 0.45);
+  box-shadow:
+    inset 0 0 0 4px rgba(18, 3, 9, 0.9),
+    inset 0 0 0 5px rgba(253, 224, 200, 0.22),
+    0 16px 38px rgba(0, 0, 0, 0.65);
+}
+
+.museum-door-wood {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 210, 190, 0.03) 0px, rgba(255, 210, 190, 0.03) 2px, transparent 2px, transparent 14px),
+    linear-gradient(160deg, #3c0c19 0%, #24050e 52%, #170309 100%);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+}
+
+@keyframes museumDoorLeft {
+  0% { transform: perspective(1000px) rotateY(0deg); }
+  100% { transform: perspective(1000px) rotateY(-82deg); opacity: 0.2; }
+}
+
+@keyframes museumDoorRight {
+  0% { transform: perspective(1000px) rotateY(0deg); }
+  100% { transform: perspective(1000px) rotateY(82deg); opacity: 0.2; }
+}
+
+@keyframes museumKeyTurn {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  45% { transform: scale(1.15) rotate(90deg); opacity: 1; }
+  100% { transform: scale(0.9) rotate(90deg); opacity: 0; }
+}
+
+.museum-door-left-open {
+  transform-origin: left center;
+  animation: museumDoorLeft 1.3s cubic-bezier(0.35, 0, 0.2, 1) 0.45s forwards;
+}
+
+.museum-door-right-open {
+  transform-origin: right center;
+  animation: museumDoorRight 1.3s cubic-bezier(0.35, 0, 0.2, 1) 0.45s forwards;
+}
+
+.museum-key-turn {
+  animation: museumKeyTurn 0.85s ease-in-out forwards;
+}
+
+.museum-parchment {
+  background: radial-gradient(circle at top, rgba(255, 237, 224, 0.14), rgba(45, 9, 20, 0.82));
+  box-shadow: inset 0 1px 12px rgba(253, 224, 200, 0.16), 0 10px 30px rgba(0, 0, 0, 0.45);
+}

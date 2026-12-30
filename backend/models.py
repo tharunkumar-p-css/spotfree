@@ -27,3 +27,22 @@ class SpecialMeta(Base):
 
     key = Column(String, primary_key=True)
     value = Column(String)
+
+
+class MuseumArtwork(Base):
+    __tablename__ = "museum_artworks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    number = Column(String, index=True)
+    title = Column(String)
+    description = Column(String, default="")
+    why_drew = Column(String, default="")
+    images_json = Column(String)
+    is_paired = Column(Integer, default=0)
+
+
+class MuseumConfig(Base):
+    __tablename__ = "museum_config"
+
+    key = Column(String, primary_key=True)
+    value = Column(String)
