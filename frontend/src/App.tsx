@@ -485,6 +485,9 @@ export default function App() {
 
   const filteredSongs = useMemo(() => {
     return songs.filter(song => {
+      if (activeFilter !== 'special' && songSpecialSection(song)) {
+        return false;
+      }
       const matchesSearch = song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         song.artist.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -786,7 +789,7 @@ export default function App() {
         <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516M9 19c0-1.105 1.343-2 3-2s3 .895 3 2-.895 2-3 2c-.767 0-1.464-.195-2-.516M21 16c0 1.105-1.343 2-3 2s-3-.895-3-2 .895-2 3-2c.767 0 1.464.195 2 .516" />
         </svg>
-        <span>All Tracks ({songs.length})</span>
+        <span>All Tracks ({songs.filter(s => !songSpecialSection(s)).length})</span>
       </button>
 
       <button
