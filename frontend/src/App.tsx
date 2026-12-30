@@ -30,6 +30,7 @@ interface SpecialSectionStatus {
   max_attempts: number;
   locked_out: boolean;
   lockout_message?: string | null;
+  clues?: string[];
   letter?: string | null;
 }
 
@@ -225,6 +226,7 @@ export default function App() {
   const [strikingHeartId, setStrikingHeartId] = useState<number | null>(null);
   const [heartHint, setHeartHint] = useState<string | null>(null);
   const [activeHeartModal, setActiveHeartModal] = useState<HiddenHeartItem | null>(null);
+  const [openClues, setOpenClues] = useState<Record<string, boolean>>({});
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -1575,6 +1577,27 @@ export default function App() {
                                   >
                                     {fb.loading ? 'Unlocking... 💗' : 'Unlock Surprise 💞'}
                                   </button>
+
+                                  {sec.clues && sec.clues.length > 0 && (
+                                    <div className="pt-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => setOpenClues(prev => ({ ...prev, [sec.id]: !prev[sec.id] }))}
+                                        className="w-full py-1.5 text-xs font-medium text-pink-200/85 hover:text-pink-100 underline underline-offset-4 touch-manipulation"
+                                      >
+                                        {openClues[sec.id] ? 'Hide Clues 💭' : '💭 Need a Hint? (2 Clues)'}
+                                      </button>
+                                      {openClues[sec.id] && (
+                                        <div className="mt-2 rounded-xl bg-rose-950/60 border border-pink-300/25 p-3 text-left space-y-1.5 text-xs text-pink-100/90">
+                                          {sec.clues.map((clue, ci) => (
+                                            <p key={ci}>
+                                              <span className="font-bold text-pink-300">Clue {ci + 1}:</span> {clue}
+                                            </p>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
                                 </form>
                               )}
                             </div>
@@ -1705,11 +1728,26 @@ export default function App() {
                     {/* Key to My Heart – Arrow Dock */}
                     <div className="mb-6 sm:mb-8 flex flex-col items-center justify-center gap-2.5 text-center">
                       {!arrowFound ? (
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-black/35 border border-zinc-400/20 text-zinc-300/90 text-xs sm:text-sm max-w-md">
-                          <span>✨</span>
-                          <span className="italic">
-                            Explore the dark shadows carefully… a hidden silver Cupid arrow is waiting to unlock these 💝 hearts.
-                          </span>
+                        <div className="flex flex-col items-center gap-2 max-w-md w-full">
+                          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-black/35 border border-zinc-400/20 text-zinc-300/90 text-xs sm:text-sm">
+                            <span>✨</span>
+                            <span className="italic">
+                              Explore the dark shadows carefully… a hidden silver Cupid arrow is waiting to unlock these 💝 hearts.
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setOpenClues(prev => ({ ...prev, arrow: !prev.arrow }))}
+                            className="text-xs font-medium text-amber-200/85 hover:text-amber-100 underline underline-offset-4 py-1 touch-manipulation"
+                          >
+                            {openClues.arrow ? 'Hide Arrow Clues 🏹' : '🏹 Need a Hint to Find the Key? (2 Clues)'}
+                          </button>
+                          {openClues.arrow && (
+                            <div className="w-full rounded-2xl bg-black/45 border border-amber-200/25 p-3.5 text-left space-y-1.5 text-xs text-amber-100/90">
+                              <p><span className="font-bold text-amber-200">Clue 1:</span> Look away from the glowing hearts in the center and scan the quiet shadows near the bottom edge.</p>
+                              <p><span className="font-bold text-amber-200">Clue 2:</span> Check the bottom-right corner of this burgundy box and tap the faint silver arrow glint 🏹</p>
+                            </div>
+                          )}
                         </div>
                       ) : (
                         <div className="flex flex-col sm:flex-row items-center gap-3 px-4 py-3 rounded-2xl bg-gradient-to-r from-black/50 via-rose-950/60 to-black/50 border border-amber-200/35 shadow-[0_0_24px_rgba(232,168,139,0.2)]">
