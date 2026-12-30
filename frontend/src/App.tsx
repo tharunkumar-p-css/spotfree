@@ -1039,6 +1039,78 @@ export default function App() {
         </div>
       </div>
 
+      {/* Mobile & Tablet Quick Collection Strip */}
+      <div className="lg:hidden px-3 py-2 border-b border-zinc-800/80 bg-[#09090b]/95 shrink-0 overflow-x-auto">
+        <div className="flex items-center gap-2 min-w-max">
+          <button
+            type="button"
+            onClick={() => selectFilter('all')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'all'
+                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }`}
+          >
+            All ({songs.filter(s => !songSpecialSection(s)).length})
+          </button>
+          <button
+            type="button"
+            onClick={() => selectFilter('special')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'special'
+                ? 'bg-pink-500/25 text-pink-200 border border-pink-400/50 shadow-sm'
+                : 'bg-pink-950/50 text-pink-200 border border-pink-500/30'
+            }`}
+          >
+            🌟 Special 🎂
+          </button>
+          <button
+            type="button"
+            onClick={() => selectFilter('ashu')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'ashu'
+                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40'
+                : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }`}
+          >
+            ✨ Ashu ({ashuCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => selectFilter('anirudh')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'anirudh'
+                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }`}
+          >
+            ⚡ Anirudh ({anirudhCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => selectFilter('yuvan')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'yuvan'
+                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+                : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }`}
+          >
+            🎸 Yuvan ({yuvanCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => selectFilter('favorites')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'favorites'
+                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                : 'bg-zinc-900 text-zinc-300 border border-zinc-800'
+            }`}
+          >
+            ❤️ Favorites ({favorites.length})
+          </button>
+        </div>
+      </div>
+
       {/* Mobile Three-Line Menu Drawer */}
       {mobileMenuOpen && (
         <div
@@ -1046,7 +1118,7 @@ export default function App() {
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[82vw] h-full bg-[#09090b] border-r border-zinc-800 p-5 flex flex-col justify-between shadow-2xl"
+            className="w-72 max-w-[82vw] h-full overflow-y-auto bg-[#09090b] border-r border-zinc-800 p-5 flex flex-col justify-between gap-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-6">
