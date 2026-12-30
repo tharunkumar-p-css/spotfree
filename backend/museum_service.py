@@ -293,18 +293,14 @@ def _serialize_artwork(row: models.MuseumArtwork, explored_set: Set[int], max_un
 
 
 def is_museum_visible(request_host: Optional[str] = None) -> bool:
-    """Only expose Secret Love Museum on localhost unless explicitly enabled for live."""
-    if os.getenv("MUSEUM_LIVE_ENABLED", "false").strip().lower() == "true":
-        return True
-    if os.getenv("PYTHONANYWHERE_DOMAIN") or os.getenv("PYTHONANYWHERE_SITE"):
-        return False
-    if request_host is not None:
-        raw = request_host.strip().lower()
-        if raw.startswith("["):
-            host_only = raw.split("]")[0] + "]"
-        else:
-            host_only = raw.split(":")[0]
-        return host_only in ("127.0.0.1", "localhost", "::1", "[::1]", "testserver")
+    """Expose Secret Love Museum on both localhost and live unless MUSEUM_LIVE_ENABLED=false."""
+    if os.getenv("MUSEUM_LIVE_ENABLED", "true").strip().lower() == "false":
+        if os.getenv("PYTHONANYWHERE_DOMAIN") or os.getenv("PYTHONANYWHERE_SITE"):
+            return False
+        if request_host is not None:
+            raw = request_host.strip().lower()
+            host_only = (raw.split("]")[0] + "]") if raw.startswith("[") else raw.split(":")[0]
+            return host_only in ("127.0.0.1", "localhost", "::1", "[::1]", "testserver")
     return True
 
 
