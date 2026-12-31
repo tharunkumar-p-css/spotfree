@@ -1345,14 +1345,13 @@
 
                 <div className="w-full max-w-3xl mt-4 pt-6 border-t border-rose-300/20 space-y-5">
                   <div className="space-y-1">
-                    <p className="text-[11px] uppercase tracking-[0.24em] text-amber-200/80 font-semibold">At Last • Three Little Hearts For You</p>
+                    <p className="text-[11px] uppercase tracking-[0.24em] text-amber-200/80 font-semibold">At Last • Two Little Hearts For You</p>
                     <p className="special-serif italic text-sm sm:text-lg text-rose-100/90">Tap each glowing heart one by one... 💝</p>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto">
+                  <div className="grid grid-cols-2 gap-6 sm:gap-10 max-w-sm mx-auto">
                     {[
-                      { id: 1, emoji: '💝', title: '1st Heart', subtitle: permSaved ? 'Answered ✓' : 'One Question', ring: 'from-pink-400/40 to-rose-600/40 border-pink-300/50' },
-                      { id: 2, emoji: '💖', title: '2nd Heart', subtitle: 'Tap to Blast', ring: 'from-amber-300/35 to-rose-500/45 border-amber-200/55' },
-                      { id: 3, emoji: '💗', title: '3rd Heart', subtitle: wishMessages.length > 0 ? `${wishMessages.length} Floating` : 'Leave a Wish', ring: 'from-fuchsia-400/35 to-pink-500/45 border-pink-200/55' },
+                      { id: 2, emoji: '💖', title: '1st Heart', subtitle: 'Tap to Blast', ring: 'from-amber-300/35 to-rose-500/45 border-amber-200/55' },
+                      { id: 3, emoji: '💗', title: '2nd Heart', subtitle: wishMessages.length > 0 ? `${wishMessages.length} Floating` : 'Leave a Wish', ring: 'from-fuchsia-400/35 to-pink-500/45 border-pink-200/55' },
                     ].map((h) => {
                       const active = activeFinalHeart === h.id;
                       const blastsForHeart = heartBlasts.filter((b) => b.target === h.id);
@@ -1375,40 +1374,6 @@
                       );
                     })}
                   </div>
-
-                  {activeFinalHeart === 1 && (
-                    <div className="hp-stage-enter rounded-3xl border border-pink-300/40 bg-[#230615]/90 backdrop-blur-xl p-5 sm:p-7 max-w-xl mx-auto text-center space-y-4 shadow-[0_0_48px_rgba(244,114,182,0.3)]">
-                      <span className="text-4xl inline-block hp-heartbeat">💝</span>
-                      <h3 className="special-serif text-lg sm:text-2xl font-bold text-rose-50 leading-snug">Can I use &ldquo;Ennodaiya&rdquo; before that word... with your permission? ❤️</h3>
-                      <form onSubmit={handleSavePermission} className="space-y-3.5 text-left">
-                        <div className="grid grid-cols-2 gap-3">
-                          <button type="button" onClick={() => { setPermChoice('yes'); autoSavePermission('yes', permCustom, true); }} className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${permChoice === 'yes' ? 'bg-gradient-to-r from-rose-500 to-pink-500 border-pink-200 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)] scale-[1.02]' : 'bg-white/5 border-pink-300/30 text-pink-100 hover:bg-white/10'}`}>Yes ❤️</button>
-                          <button type="button" onClick={() => { setPermChoice('no'); autoSavePermission('no', permCustom, true); }} className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${permChoice === 'no' ? 'bg-gradient-to-r from-zinc-600 to-rose-900 border-rose-300 text-white scale-[1.02]' : 'bg-white/5 border-pink-300/30 text-pink-100 hover:bg-white/10'}`}>No 🙈</button>
-                        </div>
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-[11px] uppercase tracking-wider text-pink-200/80 font-semibold">Your own answer (optional)</label>
-                            {permAutoState !== 'idle' && <span className="text-[11px] text-amber-200/90 font-medium">{permAutoState === 'saving' ? 'Saving...' : '✓ Saved automatically'}</span>}
-                          </div>
-                          <textarea rows={3} maxLength={500} value={permCustom} onChange={(e) => { const v = e.target.value; setPermCustom(v); autoSavePermission(permChoice, v, false); }} placeholder="Write your own answer here..." className="w-full rounded-2xl bg-black/45 border border-pink-300/30 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none" />
-                        </div>
-                        {permFeedback && <p className="text-xs sm:text-sm text-center text-amber-100 bg-rose-500/20 border border-rose-300/35 rounded-xl px-3.5 py-2">{permFeedback}</p>}
-                        {permSaved && (
-                          <div className="rounded-2xl bg-gradient-to-br from-rose-500/20 via-pink-500/15 to-amber-400/10 border border-pink-200/35 px-4 py-3.5 text-center space-y-1.5">
-                            <p className="text-xs text-pink-100/90">
-                              <span className="font-semibold text-amber-200">Saved Answer:</span>{' '}
-                              <span>{permSaved.choice === 'yes' ? 'Yes ❤️' : permSaved.choice === 'no' ? 'No 🙈' : ''}{permSaved.choice && permSaved.custom_answer ? ' • ' : ''}{permSaved.custom_answer}</span>
-                            </p>
-                            {hpPermReplyText(permSaved.choice, permSaved.custom_answer) && (
-                              <p className="special-script text-lg sm:text-xl text-rose-50 leading-snug pt-0.5">{hpPermReplyText(permSaved.choice, permSaved.custom_answer)}</p>
-                            )}
-                            {permSaved.saved_at && <p className="text-[10px] text-pink-200/65">{hpFormatKeepsakeTime(permSaved.saved_at)}</p>}
-                          </div>
-                        )}
-                        <button type="submit" disabled={permBusy} className="hp-btn-magic w-full min-h-[46px] rounded-full text-white font-bold text-sm tracking-wide transition-all disabled:opacity-50 touch-manipulation">{permBusy ? 'Saving...' : 'Save My Answer 💌'}</button>
-                      </form>
-                    </div>
-                  )}
 
                   {activeFinalHeart === 2 && (
                     <div className="hp-stage-enter relative overflow-hidden rounded-3xl border border-amber-200/45 bg-gradient-to-br from-[#2d0719] via-[#3c0a1f] to-[#1a0411] p-6 sm:p-8 max-w-xl mx-auto text-center space-y-4 shadow-[0_0_58px_rgba(251,113,133,0.4)]">
