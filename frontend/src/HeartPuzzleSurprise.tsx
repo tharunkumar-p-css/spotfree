@@ -140,160 +140,127 @@ function makePiecePath(start: Pt, segments: string[]): string {
 }
 
 /**
- * 10 balanced interlocking heart puzzle pieces arranged in a 4 + 3 + 2 + 1 grid:
- *   Row 0 (y 0..88):   4 upper lobe pieces (x cuts: 0, 108, 160, 212, 320)
- *   Row 1 (y 88..144): 3 middle band pieces (x cuts: 0, 108, 212, 320)
- *   Row 2 (y 144..198):2 lower wing pieces (x cuts: 0, 160, 320)
- *   Row 3 (y 198..290):1 iconic heart tip piece (x: 0..320)
+ * 16 balanced interlocking heart puzzle pieces arranged in a 4 + 4 + 4 + 3 + 1 grid:
+ *   Row 0 (y 0..76):    4 upper lobe pieces (x cuts: 0, 96, 160, 224, 320)
+ *   Row 1 (y 76..126):  4 upper-mid pieces  (x cuts: 0, 96, 160, 224, 320)
+ *   Row 2 (y 126..174): 4 lower-mid pieces  (x cuts: 0, 96, 160, 224, 320)
+ *   Row 3 (y 174..218): 3 lower taper pcs   (x cuts: 0, 128, 192, 320)
+ *   Row 4 (y 218..290): 1 iconic heart tip  (x: 0..320)
  */
 const PUZZLE_PIECES: PuzzlePieceDef[] = (() => {
   // Horizontal internal edges (left -> right)
-  const h1a = buildJigsawEdge({ x: 0, y: 88 }, { x: 108, y: 88 }, 1, 12, 0.62, 11);
-  const h1b = buildJigsawEdge({ x: 108, y: 88 }, { x: 160, y: 88 }, -1, 11, 0.5, 9);
-  const h1c = buildJigsawEdge({ x: 160, y: 88 }, { x: 212, y: 88 }, 1, 11, 0.5, 9);
-  const h1d = buildJigsawEdge({ x: 212, y: 88 }, { x: 320, y: 88 }, -1, 12, 0.38, 11);
+  const h01_0 = buildJigsawEdge({ x: 0, y: 76 }, { x: 96, y: 76 }, 1, 9, 0.62, 8);
+  const h01_1 = buildJigsawEdge({ x: 96, y: 76 }, { x: 160, y: 76 }, -1, 9, 0.5, 8);
+  const h01_2 = buildJigsawEdge({ x: 160, y: 76 }, { x: 224, y: 76 }, 1, 9, 0.5, 8);
+  const h01_3 = buildJigsawEdge({ x: 224, y: 76 }, { x: 320, y: 76 }, -1, 9, 0.38, 8);
 
-  const h2a = buildJigsawEdge({ x: 0, y: 144 }, { x: 108, y: 144 }, -1, 11, 0.68, 10);
-  const h2b = buildJigsawEdge({ x: 108, y: 144 }, { x: 160, y: 144 }, 1, 11, 0.5, 9);
-  const h2c = buildJigsawEdge({ x: 160, y: 144 }, { x: 212, y: 144 }, -1, 11, 0.5, 9);
-  const h2d = buildJigsawEdge({ x: 212, y: 144 }, { x: 320, y: 144 }, 1, 11, 0.32, 10);
+  const h12_0 = buildJigsawEdge({ x: 0, y: 126 }, { x: 96, y: 126 }, -1, 9, 0.64, 8);
+  const h12_1 = buildJigsawEdge({ x: 96, y: 126 }, { x: 160, y: 126 }, 1, 9, 0.5, 8);
+  const h12_2 = buildJigsawEdge({ x: 160, y: 126 }, { x: 224, y: 126 }, -1, 9, 0.5, 8);
+  const h12_3 = buildJigsawEdge({ x: 224, y: 126 }, { x: 320, y: 126 }, 1, 9, 0.36, 8);
 
-  const h3a = buildJigsawEdge({ x: 0, y: 198 }, { x: 160, y: 198 }, 1, 12, 0.76, 10);
-  const h3b = buildJigsawEdge({ x: 160, y: 198 }, { x: 320, y: 198 }, -1, 12, 0.24, 10);
+  const h23_0 = buildJigsawEdge({ x: 0, y: 174 }, { x: 96, y: 174 }, 1, 8, 0.80, 6);
+  const h23_1 = buildJigsawEdge({ x: 96, y: 174 }, { x: 128, y: 174 }, -1, 7, 0.5, 5);
+  const h23_2 = buildJigsawEdge({ x: 128, y: 174 }, { x: 160, y: 174 }, 1, 7, 0.5, 5);
+  const h23_3 = buildJigsawEdge({ x: 160, y: 174 }, { x: 192, y: 174 }, -1, 7, 0.5, 5);
+  const h23_4 = buildJigsawEdge({ x: 192, y: 174 }, { x: 224, y: 174 }, 1, 7, 0.5, 5);
+  const h23_5 = buildJigsawEdge({ x: 224, y: 174 }, { x: 320, y: 174 }, -1, 8, 0.20, 6);
+
+  const h34_0 = buildJigsawEdge({ x: 0, y: 218 }, { x: 128, y: 218 }, 1, 7, 0.89, 5);
+  const h34_1 = buildJigsawEdge({ x: 128, y: 218 }, { x: 192, y: 218 }, -1, 9, 0.5, 8);
+  const h34_2 = buildJigsawEdge({ x: 192, y: 218 }, { x: 320, y: 218 }, 1, 7, 0.11, 5);
 
   // Vertical internal edges (top -> bottom)
-  const v01 = buildJigsawEdge({ x: 108, y: 0 }, { x: 108, y: 88 }, 1, 11, 0.64, 10);
-  const v02 = buildJigsawEdge({ x: 160, y: 0 }, { x: 160, y: 88 }, -1, 9, 0.79, 8);
-  const v03 = buildJigsawEdge({ x: 212, y: 0 }, { x: 212, y: 88 }, 1, 11, 0.64, 10);
+  const v0_0 = buildJigsawEdge({ x: 96, y: 0 }, { x: 96, y: 76 }, 1, 9, 0.62, 8);
+  const v0_1 = buildJigsawEdge({ x: 160, y: 0 }, { x: 160, y: 76 }, -1, 6, 0.84, 5);
+  const v0_2 = buildJigsawEdge({ x: 224, y: 0 }, { x: 224, y: 76 }, 1, 9, 0.62, 8);
 
-  const v11 = buildJigsawEdge({ x: 108, y: 88 }, { x: 108, y: 144 }, -1, 11, 0.5, 9);
-  const v12 = buildJigsawEdge({ x: 212, y: 88 }, { x: 212, y: 144 }, 1, 11, 0.5, 9);
+  const v1_0 = buildJigsawEdge({ x: 96, y: 76 }, { x: 96, y: 126 }, -1, 9, 0.5, 8);
+  const v1_1 = buildJigsawEdge({ x: 160, y: 76 }, { x: 160, y: 126 }, 1, 9, 0.5, 8);
+  const v1_2 = buildJigsawEdge({ x: 224, y: 76 }, { x: 224, y: 126 }, -1, 9, 0.5, 8);
 
-  const v21 = buildJigsawEdge({ x: 160, y: 144 }, { x: 160, y: 198 }, -1, 11, 0.5, 9);
+  const v2_0 = buildJigsawEdge({ x: 96, y: 126 }, { x: 96, y: 174 }, 1, 9, 0.5, 8);
+  const v2_1 = buildJigsawEdge({ x: 160, y: 126 }, { x: 160, y: 174 }, -1, 9, 0.5, 8);
+  const v2_2 = buildJigsawEdge({ x: 224, y: 126 }, { x: 224, y: 174 }, 1, 9, 0.5, 8);
 
-  const pad = 18;
-  return [
-    {
-      id: 0,
-      row: 0,
-      col: 0,
-      path: makePiecePath({ x: 0, y: 0 }, ['L 108 0', v01.fwd, h1a.rev, 'L 0 0']),
-      bbox: { x: 0, y: 0, w: 108 + pad, h: 88 + pad },
-      center: { x: 64, y: 56 },
-      tint: '#f472b6',
-      tintOpacity: 0.22,
-      scatterDesktop: { nx: 0.14, ny: 0.19, rot: -13 },
-      scatterMobile: { nx: 0.12, ny: 0.67, rot: -12 },
-    },
-    {
-      id: 1,
-      row: 0,
-      col: 1,
-      path: makePiecePath({ x: 108, y: 0 }, ['L 160 0', v02.fwd, h1b.rev, v01.rev]),
-      bbox: { x: 108 - pad, y: 0, w: 52 + pad * 2, h: 88 + pad },
-      center: { x: 132, y: 56 },
-      tint: '#fb7185',
-      tintOpacity: 0.18,
-      scatterDesktop: { nx: 0.87, ny: 0.65, rot: 11 },
-      scatterMobile: { nx: 0.52, ny: 0.84, rot: 9 },
-    },
-    {
-      id: 2,
-      row: 0,
-      col: 2,
-      path: makePiecePath({ x: 160, y: 0 }, ['L 212 0', v03.fwd, h1c.rev, v02.rev]),
-      bbox: { x: 160 - pad, y: 0, w: 52 + pad * 2, h: 88 + pad },
-      center: { x: 188, y: 56 },
-      tint: '#f43f5e',
-      tintOpacity: 0.2,
-      scatterDesktop: { nx: 0.11, ny: 0.52, rot: 15 },
-      scatterMobile: { nx: 0.88, ny: 0.66, rot: -8 },
-    },
-    {
-      id: 3,
-      row: 0,
-      col: 3,
-      path: makePiecePath({ x: 212, y: 0 }, ['L 320 0', 'L 320 88', h1d.rev, v03.rev]),
-      bbox: { x: 212 - pad, y: 0, w: 108 + pad, h: 88 + pad },
-      center: { x: 256, y: 56 },
-      tint: '#ec4899',
-      tintOpacity: 0.22,
-      scatterDesktop: { nx: 0.85, ny: 0.21, rot: 14 },
-      scatterMobile: { nx: 0.31, ny: 0.68, rot: 10 },
-    },
-    {
-      id: 4,
-      row: 1,
-      col: 0,
-      path: makePiecePath({ x: 0, y: 88 }, [h1a.fwd, v11.fwd, h2a.rev, 'L 0 88']),
-      bbox: { x: 0, y: 88 - pad, w: 108 + pad, h: 56 + pad * 2 },
-      center: { x: 68, y: 116 },
-      tint: '#e11d48',
-      tintOpacity: 0.18,
-      scatterDesktop: { nx: 0.9, ny: 0.43, rot: -10 },
-      scatterMobile: { nx: 0.15, ny: 0.85, rot: 12 },
-    },
-    {
-      id: 5,
-      row: 1,
-      col: 1,
-      path: makePiecePath({ x: 108, y: 88 }, [h1b.fwd, h1c.fwd, v12.fwd, h2c.rev, h2b.rev, v11.rev]),
-      bbox: { x: 108 - pad, y: 88 - pad, w: 104 + pad * 2, h: 56 + pad * 2 },
-      center: { x: 160, y: 116 },
-      tint: '#fda4af',
-      tintOpacity: 0.22,
-      scatterDesktop: { nx: 0.18, ny: 0.81, rot: -9 },
-      scatterMobile: { nx: 0.69, ny: 0.68, rot: -13 },
-    },
-    {
-      id: 6,
-      row: 1,
-      col: 2,
-      path: makePiecePath({ x: 212, y: 88 }, [h1d.fwd, 'L 320 144', h2d.rev, v12.rev]),
-      bbox: { x: 212 - pad, y: 88 - pad, w: 108 + pad, h: 56 + pad * 2 },
-      center: { x: 252, y: 116 },
-      tint: '#f472b6',
-      tintOpacity: 0.2,
-      scatterDesktop: { nx: 0.24, ny: 0.35, rot: 9 },
-      scatterMobile: { nx: 0.86, ny: 0.85, rot: -11 },
-    },
-    {
-      id: 7,
-      row: 2,
-      col: 0,
-      path: makePiecePath({ x: 0, y: 144 }, [h2a.fwd, h2b.fwd, v21.fwd, h3a.rev, 'L 0 144']),
-      bbox: { x: 0, y: 144 - pad, w: 160 + pad, h: 54 + pad * 2 },
-      center: { x: 108, y: 171 },
-      tint: '#fb7185',
-      tintOpacity: 0.22,
-      scatterDesktop: { nx: 0.77, ny: 0.81, rot: -14 },
-      scatterMobile: { nx: 0.33, ny: 0.86, rot: -9 },
-    },
-    {
-      id: 8,
-      row: 2,
-      col: 1,
-      path: makePiecePath({ x: 160, y: 144 }, [h2c.fwd, h2d.fwd, 'L 320 198', h3b.rev, v21.rev]),
-      bbox: { x: 160 - pad, y: 144 - pad, w: 160 + pad, h: 54 + pad * 2 },
-      center: { x: 212, y: 171 },
-      tint: '#f43f5e',
-      tintOpacity: 0.2,
-      scatterDesktop: { nx: 0.13, ny: 0.69, rot: 12 },
-      scatterMobile: { nx: 0.5, ny: 0.67, rot: 7 },
-    },
-    {
-      id: 9,
-      row: 3,
-      col: 0,
-      path: makePiecePath({ x: 0, y: 198 }, [h3a.fwd, h3b.fwd, 'L 320 290', 'L 0 290']),
-      bbox: { x: 60, y: 198 - pad, w: 200, h: 92 + pad },
-      center: { x: 160, y: 230 },
-      tint: '#ec4899',
-      tintOpacity: 0.22,
-      scatterDesktop: { nx: 0.78, ny: 0.35, rot: -11 },
-      scatterMobile: { nx: 0.7, ny: 0.85, rot: 10 },
-    },
+  const v3_0 = buildJigsawEdge({ x: 128, y: 174 }, { x: 128, y: 218 }, -1, 9, 0.5, 8);
+  const v3_1 = buildJigsawEdge({ x: 192, y: 174 }, { x: 192, y: 218 }, 1, 9, 0.5, 8);
+
+  // Shuffled scatter slots (8 left + 8 right on desktop; 4x4 grid below heart on mobile)
+  const desktopSlots = [
+    { nx: 0.08, ny: 0.16, rot: -14 },
+    { nx: 0.22, ny: 0.24, rot: 11 },
+    { nx: 0.09, ny: 0.39, rot: 15 },
+    { nx: 0.23, ny: 0.48, rot: -10 },
+    { nx: 0.08, ny: 0.62, rot: -12 },
+    { nx: 0.22, ny: 0.72, rot: 13 },
+    { nx: 0.10, ny: 0.85, rot: 9 },
+    { nx: 0.24, ny: 0.90, rot: -15 },
+    { nx: 0.78, ny: 0.22, rot: 12 },
+    { nx: 0.92, ny: 0.16, rot: -11 },
+    { nx: 0.77, ny: 0.46, rot: -14 },
+    { nx: 0.91, ny: 0.39, rot: 10 },
+    { nx: 0.78, ny: 0.70, rot: 15 },
+    { nx: 0.92, ny: 0.62, rot: -13 },
+    { nx: 0.76, ny: 0.90, rot: -9 },
+    { nx: 0.90, ny: 0.85, rot: 12 },
   ];
+  const mobileSlots = [
+    { nx: 0.13, ny: 0.58, rot: -10 },
+    { nx: 0.38, ny: 0.59, rot: 8 },
+    { nx: 0.62, ny: 0.58, rot: -9 },
+    { nx: 0.87, ny: 0.59, rot: 11 },
+    { nx: 0.14, ny: 0.70, rot: 10 },
+    { nx: 0.38, ny: 0.69, rot: -11 },
+    { nx: 0.62, ny: 0.70, rot: 9 },
+    { nx: 0.86, ny: 0.69, rot: -8 },
+    { nx: 0.13, ny: 0.81, rot: -8 },
+    { nx: 0.38, ny: 0.82, rot: 12 },
+    { nx: 0.62, ny: 0.81, rot: -10 },
+    { nx: 0.87, ny: 0.82, rot: 9 },
+    { nx: 0.15, ny: 0.92, rot: 11 },
+    { nx: 0.38, ny: 0.93, rot: -9 },
+    { nx: 0.62, ny: 0.92, rot: 8 },
+    { nx: 0.86, ny: 0.93, rot: -12 },
+  ];
+  // Fixed romantic scramble order so neighbors stay separated
+  const dOrder = [11, 3, 14, 6, 0, 12, 5, 15, 2, 9, 13, 1, 7, 10, 4, 8];
+  const mOrder = [6, 13, 2, 9, 15, 4, 11, 1, 8, 14, 5, 12, 0, 10, 3, 7];
+
+  const tints = ['#f472b6', '#fb7185', '#f43f5e', '#ec4899', '#e11d48', '#fda4af'];
+  const pad = 14;
+
+  const raw: Array<Omit<PuzzlePieceDef, 'tint' | 'tintOpacity' | 'scatterDesktop' | 'scatterMobile'>> = [
+    // Row 0
+    { id: 0,  row: 0, col: 0, path: makePiecePath({ x: 0, y: 0 },     ['L 96 0', v0_0.fwd, h01_0.rev, 'L 0 0']), bbox: { x: 18, y: 14, w: 96 - 18 + pad, h: 76 - 14 + pad }, center: { x: 64, y: 50 } },
+    { id: 1,  row: 0, col: 1, path: makePiecePath({ x: 96, y: 0 },    ['L 160 0', v0_1.fwd, h01_1.rev, v0_0.rev]), bbox: { x: 96 - pad, y: 14, w: 64 + pad * 2, h: 76 - 14 + pad }, center: { x: 128, y: 50 } },
+    { id: 2,  row: 0, col: 2, path: makePiecePath({ x: 160, y: 0 },   ['L 224 0', v0_2.fwd, h01_2.rev, v0_1.rev]), bbox: { x: 160 - pad, y: 14, w: 64 + pad * 2, h: 76 - 14 + pad }, center: { x: 192, y: 50 } },
+    { id: 3,  row: 0, col: 3, path: makePiecePath({ x: 224, y: 0 },   ['L 320 0', 'L 320 76', h01_3.rev, v0_2.rev]), bbox: { x: 224 - pad, y: 14, w: 302 - 224 + pad, h: 76 - 14 + pad }, center: { x: 256, y: 50 } },
+    // Row 1
+    { id: 4,  row: 1, col: 0, path: makePiecePath({ x: 0, y: 76 },    [h01_0.fwd, v1_0.fwd, h12_0.rev, 'L 0 76']), bbox: { x: 18, y: 76 - pad, w: 96 - 18 + pad, h: 50 + pad * 2 }, center: { x: 62, y: 101 } },
+    { id: 5,  row: 1, col: 1, path: makePiecePath({ x: 96, y: 76 },   [h01_1.fwd, v1_1.fwd, h12_1.rev, v1_0.rev]), bbox: { x: 96 - pad, y: 76 - pad, w: 64 + pad * 2, h: 50 + pad * 2 }, center: { x: 128, y: 101 } },
+    { id: 6,  row: 1, col: 2, path: makePiecePath({ x: 160, y: 76 },  [h01_2.fwd, v1_2.fwd, h12_2.rev, v1_1.rev]), bbox: { x: 160 - pad, y: 76 - pad, w: 64 + pad * 2, h: 50 + pad * 2 }, center: { x: 192, y: 101 } },
+    { id: 7,  row: 1, col: 3, path: makePiecePath({ x: 224, y: 76 },  [h01_3.fwd, 'L 320 126', h12_3.rev, v1_2.rev]), bbox: { x: 224 - pad, y: 76 - pad, w: 302 - 224 + pad, h: 50 + pad * 2 }, center: { x: 258, y: 101 } },
+    // Row 2
+    { id: 8,  row: 2, col: 0, path: makePiecePath({ x: 0, y: 126 },   [h12_0.fwd, v2_0.fwd, h23_0.rev, 'L 0 126']), bbox: { x: 24, y: 126 - pad, w: 96 - 24 + pad, h: 48 + pad * 2 }, center: { x: 70, y: 150 } },
+    { id: 9,  row: 2, col: 1, path: makePiecePath({ x: 96, y: 126 },  [h12_1.fwd, v2_1.fwd, h23_2.rev, h23_1.rev, v2_0.rev]), bbox: { x: 96 - pad, y: 126 - pad, w: 64 + pad * 2, h: 48 + pad * 2 }, center: { x: 128, y: 150 } },
+    { id: 10, row: 2, col: 2, path: makePiecePath({ x: 160, y: 126 }, [h12_2.fwd, v2_2.fwd, h23_4.rev, h23_3.rev, v2_1.rev]), bbox: { x: 160 - pad, y: 126 - pad, w: 64 + pad * 2, h: 48 + pad * 2 }, center: { x: 192, y: 150 } },
+    { id: 11, row: 2, col: 3, path: makePiecePath({ x: 224, y: 126 }, [h12_3.fwd, 'L 320 174', h23_5.rev, v2_2.rev]), bbox: { x: 224 - pad, y: 126 - pad, w: 296 - 224 + pad, h: 48 + pad * 2 }, center: { x: 250, y: 150 } },
+    // Row 3
+    { id: 12, row: 3, col: 0, path: makePiecePath({ x: 0, y: 174 },   [h23_0.fwd, h23_1.fwd, v3_0.fwd, h34_0.rev, 'L 0 174']), bbox: { x: 52, y: 174 - pad, w: 128 - 52 + pad, h: 44 + pad * 2 }, center: { x: 102, y: 196 } },
+    { id: 13, row: 3, col: 1, path: makePiecePath({ x: 128, y: 174 }, [h23_2.fwd, h23_3.fwd, v3_1.fwd, h34_1.rev, v3_0.rev]), bbox: { x: 128 - pad, y: 174 - pad, w: 64 + pad * 2, h: 44 + pad * 2 }, center: { x: 160, y: 196 } },
+    { id: 14, row: 3, col: 2, path: makePiecePath({ x: 192, y: 174 }, [h23_4.fwd, h23_5.fwd, 'L 320 218', h34_2.rev, v3_1.rev]), bbox: { x: 192 - pad, y: 174 - pad, w: 268 - 192 + pad, h: 44 + pad * 2 }, center: { x: 218, y: 196 } },
+    // Row 4 (heart tip)
+    { id: 15, row: 4, col: 0, path: makePiecePath({ x: 0, y: 218 },   [h34_0.fwd, h34_1.fwd, h34_2.fwd, 'L 320 290', 'L 0 290']), bbox: { x: 94, y: 218 - pad, w: 132, h: 54 + pad }, center: { x: 160, y: 240 } },
+  ];
+
+  return raw.map((item, idx) => ({
+    ...item,
+    tint: tints[idx % tints.length],
+    tintOpacity: 0.18 + (idx % 3) * 0.03,
+    scatterDesktop: desktopSlots[dOrder[idx]],
+    scatterMobile: mobileSlots[mOrder[idx]],
+  }));
 })();
 
 const AMBIENT_PARTICLES = Array.from({ length: 28 }, (_, i) => {
@@ -612,14 +579,14 @@ export default function HeartPuzzleSurprise({
     const isMobile = w < 720;
 
     const boardW = isMobile
-      ? Math.min(w * 0.78, Math.max(220, h * 0.46), 310)
-      : Math.min(w * 0.42, h * 0.76, 400);
+      ? Math.min(w * 0.76, Math.max(210, h * 0.42), 300)
+      : Math.min(w * 0.38, h * 0.76, 380);
     const scale = boardW / VB_W;
     const boardH = VB_H * scale;
     const boardX = (w - boardW) / 2;
-    const boardY = isMobile ? Math.max(18, (h * 0.56 - boardH) / 2) : (h - boardH) / 2;
+    const boardY = isMobile ? Math.max(14, (h * 0.50 - boardH) / 2) : (h - boardH) / 2;
 
-    const snapRadius = Math.max(36, 50 * scale);
+    const snapRadius = Math.max(28, 38 * scale);
 
     const scatterById: Record<number, { cx: number; cy: number; rot: number }> = {};
     PUZZLE_PIECES.forEach((p) => {
@@ -1050,7 +1017,7 @@ export default function HeartPuzzleSurprise({
           {/* Interactive Puzzle Arena */}
           <div
             ref={arenaRef}
-            className="relative w-full h-[540px] sm:h-[560px] md:h-[580px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none"
+            className="relative w-full h-[610px] sm:h-[580px] md:h-[600px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none"
           >
             {/* Subtle Nearly-Complete Rising Glow behind Heart Board */}
             <div
@@ -1106,9 +1073,9 @@ export default function HeartPuzzleSurprise({
                       key={p.id}
                       d={p.path}
                       fill={isTargetGlow ? 'rgba(253, 224, 138, 0.28)' : 'rgba(255, 255, 255, 0.025)'}
-                      stroke={isTargetGlow ? 'rgba(253, 230, 138, 0.95)' : 'rgba(249, 168, 212, 0.28)'}
-                      strokeWidth={isTargetGlow ? 3.2 : 1.3}
-                      strokeDasharray={isTargetGlow ? undefined : '4 4'}
+                      stroke={isTargetGlow ? 'rgba(253, 230, 138, 0.95)' : 'rgba(249, 168, 212, 0.16)'}
+                      strokeWidth={isTargetGlow ? 3.2 : 1.1}
+                      strokeDasharray={isTargetGlow ? undefined : '3 5'}
                     />
                   );
                 })}
@@ -1145,7 +1112,7 @@ export default function HeartPuzzleSurprise({
             {layout.isMobile && (
               <div
                 className="pointer-events-none absolute left-3 right-3 border-t border-rose-300/15"
-                style={{ top: '57%' }}
+                style={{ top: '51%' }}
               />
             )}
 
