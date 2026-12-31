@@ -424,6 +424,60 @@ def special_finale_image(filename: str):
         db.close()
 
 
+def _puzzle_or_admin_allowed(db) -> bool:
+    if special_service.verify_puzzle_token(
+        db,
+        request.headers.get("X-Puzzle-Token"),
+        request.cookies.get(special_service.PUZZLE_COOKIE_NAME),
+        request.args.get("pt"),
+    ):
+        return True
+    if config.ADMIN_TOKEN and song_service.check_admin_token(_extract_admin_token()):
+        return True
+    return False
+
+
+@app.get("/api/special/final-hearts")
+def get_final_hearts():
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        return jsonify(special_service.get_final_hearts_data(db))
+    finally:
+        db.close()
+
+
+@app.post("/api/special/final-hearts/permission")
+def save_final_heart_perm():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        updated = special_service.save_final_heart_permission(
+            db,
+            choice=data.get("choice"),
+            custom_answer=str(data.get("custom_answer") or ""),
+        )
+        return jsonify({"ok": True, "data": updated})
+    finally:
+        db.close()
+
+
+@app.post("/api/special/final-hearts/message")
+def post_final_heart_msg():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        code, body = special_service.add_final_heart_message(db, str(data.get("text") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
 @app.get("/api/songs")
 def get_songs():
     query_text = (request.args.get("q") or "").strip().lower()

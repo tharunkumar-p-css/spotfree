@@ -555,3 +555,81 @@ def resolve_finale_image_file(filename: str):
     target = config.SPECIAL_VIDEO_DIR / "finale" / clean
     return target if target.is_file() else None
 
+
+FINAL_PERMISSION_KEY = "final_heart_permission"
+FINAL_MESSAGES_KEY = "final_heart_messages"
+
+
+def get_final_hearts_data(db: Session) -> dict:
+    import json
+
+    perm_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_PERMISSION_KEY).first()
+    msgs_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_MESSAGES_KEY).first()
+
+    permission = None
+    if perm_row and perm_row.value:
+        try:
+            permission = json.loads(perm_row.value)
+        except Exception:
+            permission = None
+
+    messages: List[dict] = []
+    if msgs_row and msgs_row.value:
+        try:
+            parsed = json.loads(msgs_row.value)
+            if isinstance(parsed, list):
+                messages = parsed
+        except Exception:
+            messages = []
+
+    return {"permission": permission, "messages": messages}
+
+
+def save_final_heart_permission(db: Session, choice: Optional[str], custom_answer: str) -> dict:
+    import json
+
+    clean_choice = (choice or "").strip().lower()
+    if clean_choice not in ("yes", "no", ""):
+        clean_choice = ""
+    clean_custom = (custom_answer or "").strip()[:500]
+    payload = {
+        "choice": clean_choice or None,
+        "custom_answer": clean_custom,
+        "saved_at": get_ist_now().isoformat(),
+    }
+    row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_PERMISSION_KEY).first()
+    if not row:
+        row = models.SpecialMeta(key=FINAL_PERMISSION_KEY, value=json.dumps(payload, ensure_ascii=False))
+        db.add(row)
+    else:
+        row.value = json.dumps(payload, ensure_ascii=False)
+    db.commit()
+    return get_final_hearts_data(db)
+
+
+def add_final_heart_message(db: Session, text: str) -> Tuple[int, dict]:
+    import json
+
+    clean_text = (text or "").strip()[:500]
+    if not clean_text:
+        return 400, {"ok": False, "detail": "Please write a message first."}
+
+    data = get_final_hearts_data(db)
+    messages = list(data["messages"])
+    entry = {
+        "id": secrets.token_hex(6),
+        "text": clean_text,
+        "saved_at": get_ist_now().isoformat(),
+    }
+    messages.append(entry)
+    messages = messages[-30:]
+
+    row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_MESSAGES_KEY).first()
+    if not row:
+        row = models.SpecialMeta(key=FINAL_MESSAGES_KEY, value=json.dumps(messages, ensure_ascii=False))
+        db.add(row)
+    else:
+        row.value = json.dumps(messages, ensure_ascii=False)
+    db.commit()
+    return 200, {"ok": True, "entry": entry, "data": {"permission": data["permission"], "messages": messages}}
+

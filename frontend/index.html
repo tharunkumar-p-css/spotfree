@@ -290,6 +290,13 @@
       .hp-snow { animation: hpSnowFall var(--hp-dur, 7s) linear var(--hp-delay, 0s) infinite; }
       .hp-finale-heart-bloom { animation: hpFinaleHeartBloom 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
       .hp-finale-text-fade { animation: hpFinaleTextFade 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both; }
+      @keyframes hpHeartBlastParticle { 0% { opacity: 1; transform: translate(-50%, -50%) translate(0px, 0px) scale(0.85) rotate(0deg); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--bx, 0px), var(--by, -120px)) scale(1.3) rotate(var(--br, 25deg)); } }
+      @keyframes hpBlastShockwave { 0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); } }
+      @keyframes hpWishFloatBob { 0%, 100% { transform: translateY(0px) translateX(0px) rotate(-1.5deg); } 50% { transform: translateY(-10px) translateX(5px) rotate(1.5deg); } }
+      @keyframes hpWishLaunch { 0% { opacity: 0; transform: translateY(28px) scale(0.65); } 65% { opacity: 1; transform: translateY(-6px) scale(1.04); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
+      .hp-blast-particle { animation: hpHeartBlastParticle 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .hp-blast-ring { animation: hpBlastShockwave 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .hp-wish-float { animation: hpWishLaunch 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards, hpWishFloatBob var(--wf-dur, 4.8s) ease-in-out var(--wf-delay, 0s) infinite; }
     </style>
 </head>
 <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-emerald-500 selection:text-black font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden">
@@ -564,6 +571,12 @@
             const id = window.setInterval(playChord, 3900);
             return () => { stopped = true; window.clearInterval(id); };
           },
+          heartBlast() {
+            const c = ensureCtx();
+            if (!c) return;
+            [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => playTone(c, f, i * 0.055, 0.9, 0.06));
+            playTone(c, 92, 0, 0.18, 0.1, 'triangle');
+          },
         };
       }
 
@@ -636,6 +649,18 @@
         const [videoError, setVideoError] = useState(null);
         const [finaleBeat, setFinaleBeat] = useState(0);
         const [finalePaused, setFinalePaused] = useState(false);
+        const [activeFinalHeart, setActiveFinalHeart] = useState(null);
+        const [heartBlasts, setHeartBlasts] = useState([]);
+        const [permChoice, setPermChoice] = useState(null);
+        const [permCustom, setPermCustom] = useState('');
+        const [permSaved, setPermSaved] = useState(null);
+        const [permBusy, setPermBusy] = useState(false);
+        const [permFeedback, setPermFeedback] = useState(null);
+        const [wishDraft, setWishDraft] = useState('');
+        const [wishMessages, setWishMessages] = useState([]);
+        const [wishBusy, setWishBusy] = useState(false);
+        const [wishFeedback, setWishFeedback] = useState(null);
+        const [readingWish, setReadingWish] = useState(null);
         const [bursts, setBursts] = useState([]);
         const [dragging, setDragging] = useState(null);
         const [arenaSize, setArenaSize] = useState({ w: 960, h: 560 });
@@ -691,6 +716,106 @@
           }
           return () => { if (stopFinaleMusicRef.current) { stopFinaleMusicRef.current(); stopFinaleMusicRef.current = null; } };
         }, [stage, puzzleCompleted, soundEnabled, finalePaused]);
+
+        useEffect(() => {
+          if (stage !== 'finale' || !puzzleCompleted) return;
+          let cancelled = false;
+          (async () => {
+            try {
+              const res = await fetch(`${apiBaseUrl}/special/final-hearts${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`, { headers: puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : undefined });
+              if (res.ok && !cancelled) {
+                const data = await res.json();
+                if (data.permission) { setPermSaved(data.permission); setPermChoice(data.permission.choice || null); setPermCustom(data.permission.custom_answer || ''); }
+                if (Array.isArray(data.messages)) setWishMessages(data.messages);
+                return;
+              }
+            } catch {}
+            if (!cancelled) {
+              try {
+                const lp = localStorage.getItem('spotfree_final_perm');
+                if (lp) { const p = JSON.parse(lp); setPermSaved(p); setPermChoice(p.choice || null); setPermCustom(p.custom_answer || ''); }
+                const lm = localStorage.getItem('spotfree_final_wishes');
+                if (lm) setWishMessages(JSON.parse(lm));
+              } catch {}
+            }
+          })();
+          return () => { cancelled = true; };
+        }, [stage, puzzleCompleted, apiBaseUrl, puzzleToken]);
+
+        const triggerHeartBlast = useCallback((target) => {
+          if (soundEnabled) soundRef.current?.heartBlast();
+          const blastId = burstSeqRef.current++;
+          const chars = ['❤️', '💖', '💗', '✨', '💞', '🩷'];
+          const colors = ['#fda4af', '#f472b6', '#fde68a', '#fb7185', '#fff1f2'];
+          const particles = Array.from({ length: 22 }, (_, i) => {
+            const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+            const dist = 56 + Math.random() * 98;
+            return { id: i, bx: Math.cos(angle) * dist, by: Math.sin(angle) * dist - 18, br: Math.round((Math.random() - 0.5) * 70), char: chars[i % chars.length], size: 14 + (i % 4) * 5, color: colors[i % colors.length] };
+          });
+          setHeartBlasts((prev) => [...prev, { id: blastId, target, particles }]);
+          window.setTimeout(() => setHeartBlasts((prev) => prev.filter((b) => b.id !== blastId)), 1250);
+        }, [soundEnabled]);
+
+        const handleOpenFinalHeart = (target) => {
+          if (target === 2 || target === 3) triggerHeartBlast(target);
+          else if (soundEnabled) soundRef.current?.snap(12);
+          setPermFeedback(null); setWishFeedback(null); setActiveFinalHeart(target);
+        };
+
+        const handleSavePermission = async (e) => {
+          e.preventDefault();
+          if (!permChoice && !permCustom.trim()) { setPermFeedback('Choose Yes / No or write your own answer first ❤️'); return; }
+          setPermBusy(true); setPermFeedback(null);
+          const localObj = { choice: permChoice, custom_answer: permCustom.trim(), saved_at: new Date().toISOString() };
+          try {
+            const res = await fetch(`${apiBaseUrl}/special/final-hearts/permission${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}) },
+              body: JSON.stringify({ choice: permChoice || '', custom_answer: permCustom.trim() }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const saved = data.data?.permission || localObj;
+              setPermSaved(saved);
+              try { localStorage.setItem('spotfree_final_perm', JSON.stringify(saved)); } catch {}
+              triggerHeartBlast(1);
+              setPermFeedback('Saved safely in my heart forever... ❤️');
+            } else { throw new Error('HTTP ' + res.status); }
+          } catch {
+            setPermSaved(localObj);
+            try { localStorage.setItem('spotfree_final_perm', JSON.stringify(localObj)); } catch {}
+            triggerHeartBlast(1);
+            setPermFeedback('Saved in this browser ❤️');
+          } finally { setPermBusy(false); }
+        };
+
+        const handleSaveWish = async (e) => {
+          e.preventDefault();
+          const cleaned = wishDraft.trim();
+          if (!cleaned) { setWishFeedback('Write something sweet before saving it to the heart 💗'); return; }
+          setWishBusy(true); setWishFeedback(null);
+          try {
+            const res = await fetch(`${apiBaseUrl}/special/final-hearts/message${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}) },
+              body: JSON.stringify({ text: cleaned }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              const nextList = data.data?.messages || [...wishMessages, data.entry];
+              setWishMessages(nextList);
+              try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+              setWishDraft(''); triggerHeartBlast(3);
+              setWishFeedback('Your message is now saved & floating inside its own heart! 💗✨');
+            } else { throw new Error('HTTP ' + res.status); }
+          } catch {
+            const nextList = [...wishMessages, { id: `local-${Date.now()}`, text: cleaned, saved_at: new Date().toISOString() }];
+            setWishMessages(nextList);
+            try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+            setWishDraft(''); triggerHeartBlast(3);
+            setWishFeedback('Saved in your floating heart on this device! 💗');
+          } finally { setWishBusy(false); }
+        };
 
         const layout = useMemo(() => {
           const w = Math.max(300, arenaSize.w);
@@ -1082,6 +1207,111 @@
                   <button type="button" onClick={() => setStage('video')} className="min-h-[40px] px-4 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-rose-300/30 text-rose-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation">🎬 Back to Video</button>
                   {onContinueToCollection && (
                     <button type="button" onClick={onContinueToCollection} className="min-h-[40px] px-5 py-2 rounded-full bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-50 text-xs sm:text-sm font-semibold transition-all touch-manipulation">Explore Special Collection ↑</button>
+                  )}
+                </div>
+
+                <div className="w-full max-w-3xl mt-4 pt-6 border-t border-rose-300/20 space-y-5">
+                  <div className="space-y-1">
+                    <p className="text-[11px] uppercase tracking-[0.24em] text-amber-200/80 font-semibold">At Last • Three Little Hearts For You</p>
+                    <p className="special-serif italic text-sm sm:text-lg text-rose-100/90">Tap each glowing heart one by one... 💝</p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto">
+                    {[
+                      { id: 1, emoji: '💝', title: '1st Heart', subtitle: permSaved ? 'Answered ✓' : 'One Question', ring: 'from-pink-400/40 to-rose-600/40 border-pink-300/50' },
+                      { id: 2, emoji: '💖', title: '2nd Heart', subtitle: 'Tap to Blast', ring: 'from-amber-300/35 to-rose-500/45 border-amber-200/55' },
+                      { id: 3, emoji: '💗', title: '3rd Heart', subtitle: wishMessages.length > 0 ? `${wishMessages.length} Floating` : 'Leave a Wish', ring: 'from-fuchsia-400/35 to-pink-500/45 border-pink-200/55' },
+                    ].map((h) => {
+                      const active = activeFinalHeart === h.id;
+                      const blastsForHeart = heartBlasts.filter((b) => b.target === h.id);
+                      return (
+                        <div key={h.id} className="relative flex flex-col items-center">
+                          <button type="button" onClick={() => handleOpenFinalHeart(h.id)} className={`group relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br ${h.ring} border-2 flex items-center justify-center shadow-[0_0_28px_rgba(244,63,94,0.38)] transition-all duration-300 hover:scale-110 active:scale-95 touch-manipulation ${active ? 'scale-105 ring-2 ring-amber-200/70' : 'hp-heartbeat'}`}>
+                            <span className="text-3xl sm:text-4xl drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] group-hover:scale-110 transition-transform">{h.emoji}</span>
+                          </button>
+                          {blastsForHeart.map((bl) => (
+                            <div key={bl.id} className="pointer-events-none absolute left-1/2 top-10 sm:top-12 z-40">
+                              <span className="hp-blast-ring absolute w-20 h-20 rounded-full border-2 border-amber-200/90" />
+                              {bl.particles.map((pt) => (
+                                <span key={pt.id} className="hp-blast-particle absolute select-none" style={{ fontSize: pt.size, filter: `drop-shadow(0 0 8px ${pt.color})`, '--bx': `${pt.bx}px`, '--by': `${pt.by}px`, '--br': `${pt.br}deg` }}>{pt.char}</span>
+                              ))}
+                            </div>
+                          ))}
+                          <span className="mt-2 text-xs sm:text-sm font-bold text-rose-100">{h.title}</span>
+                          <span className="text-[10px] sm:text-xs text-pink-200/75">{h.subtitle}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {activeFinalHeart === 1 && (
+                    <div className="hp-stage-enter rounded-3xl border border-pink-300/40 bg-[#230615]/90 backdrop-blur-xl p-5 sm:p-7 max-w-xl mx-auto text-center space-y-4 shadow-[0_0_48px_rgba(244,114,182,0.3)]">
+                      <span className="text-4xl inline-block hp-heartbeat">💝</span>
+                      <h3 className="special-serif text-lg sm:text-2xl font-bold text-rose-50 leading-snug">Can I use &ldquo;Ennodaiya&rdquo; before that word... with your permission? ❤️</h3>
+                      <form onSubmit={handleSavePermission} className="space-y-3.5 text-left">
+                        <div className="grid grid-cols-2 gap-3">
+                          <button type="button" onClick={() => setPermChoice('yes')} className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${permChoice === 'yes' ? 'bg-gradient-to-r from-rose-500 to-pink-500 border-pink-200 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)] scale-[1.02]' : 'bg-white/5 border-pink-300/30 text-pink-100 hover:bg-white/10'}`}>Yes ❤️</button>
+                          <button type="button" onClick={() => setPermChoice('no')} className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${permChoice === 'no' ? 'bg-gradient-to-r from-zinc-600 to-rose-900 border-rose-300 text-white scale-[1.02]' : 'bg-white/5 border-pink-300/30 text-pink-100 hover:bg-white/10'}`}>No 🙈</button>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] uppercase tracking-wider text-pink-200/80 mb-1.5 font-semibold">Your own answer (optional)</label>
+                          <textarea rows={3} maxLength={500} value={permCustom} onChange={(e) => setPermCustom(e.target.value)} placeholder="Write your own answer here..." className="w-full rounded-2xl bg-black/45 border border-pink-300/30 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none" />
+                        </div>
+                        {permFeedback && <p className="text-xs sm:text-sm text-center text-amber-100 bg-rose-500/20 border border-rose-300/35 rounded-xl px-3.5 py-2">{permFeedback}</p>}
+                        {permSaved && (
+                          <div className="rounded-xl bg-white/5 border border-pink-200/20 px-4 py-2.5 text-center text-xs text-pink-100/90 space-y-1">
+                            <span className="font-semibold text-amber-200">Saved Answer:</span>{' '}
+                            <span>{permSaved.choice === 'yes' ? 'Yes ❤️' : permSaved.choice === 'no' ? 'No 🙈' : ''}{permSaved.choice && permSaved.custom_answer ? ' • ' : ''}{permSaved.custom_answer}</span>
+                          </div>
+                        )}
+                        <button type="submit" disabled={permBusy} className="hp-btn-magic w-full min-h-[46px] rounded-full text-white font-bold text-sm tracking-wide transition-all disabled:opacity-50 touch-manipulation">{permBusy ? 'Saving...' : 'Save My Answer 💌'}</button>
+                      </form>
+                    </div>
+                  )}
+
+                  {activeFinalHeart === 2 && (
+                    <div className="hp-stage-enter relative overflow-hidden rounded-3xl border border-amber-200/45 bg-gradient-to-br from-[#2d0719] via-[#3c0a1f] to-[#1a0411] p-6 sm:p-8 max-w-xl mx-auto text-center space-y-4 shadow-[0_0_58px_rgba(251,113,133,0.4)]">
+                      <div className="flex items-center justify-center gap-2 text-3xl sm:text-4xl"><span className="hp-heartbeat">💖</span><span>🎆</span><span className="hp-heartbeat">❤️</span></div>
+                      <p className="special-script text-2xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-pink-100 to-rose-200 leading-snug drop-shadow-[0_0_18px_rgba(244,114,182,0.55)]">Happy New Year to my Angry Bird! ❤️</p>
+                      <p className="special-serif italic text-base sm:text-xl text-rose-50 leading-relaxed">2026 ended with more happiness because of you onlyyyyy...</p>
+                      <p className="special-serif italic text-base sm:text-xl text-amber-100 leading-relaxed">2027 started with infinity more happiness because of you! ✨💖</p>
+                      <button type="button" onClick={() => triggerHeartBlast(2)} className="min-h-[40px] px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-amber-200/45 text-amber-100 text-xs sm:text-sm font-semibold transition-all active:scale-95 touch-manipulation">💥 Blast Again!</button>
+                    </div>
+                  )}
+
+                  {activeFinalHeart === 3 && (
+                    <div className="hp-stage-enter rounded-3xl border border-pink-200/45 bg-[#240616]/92 backdrop-blur-xl p-5 sm:p-7 max-w-xl mx-auto text-center space-y-4 shadow-[0_0_50px_rgba(236,72,153,0.34)]">
+                      <span className="text-4xl inline-block hp-heartbeat">💗</span>
+                      <h3 className="special-serif text-lg sm:text-2xl font-bold text-rose-50">Write anything here... it will live inside a floating heart 💗</h3>
+                      <form onSubmit={handleSaveWish} className="space-y-3">
+                        <textarea rows={3} maxLength={500} value={wishDraft} onChange={(e) => setWishDraft(e.target.value)} placeholder="You can say anything here... ❤️" className="w-full rounded-2xl bg-black/45 border border-pink-300/35 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none" />
+                        {wishFeedback && <p className="text-xs sm:text-sm text-amber-100 bg-pink-500/20 border border-pink-300/35 rounded-xl px-3.5 py-2">{wishFeedback}</p>}
+                        <button type="submit" disabled={wishBusy} className="hp-btn-magic w-full min-h-[46px] rounded-full text-white font-bold text-sm tracking-wide transition-all disabled:opacity-50 touch-manipulation">{wishBusy ? 'Saving...' : 'Save Into Floating Heart 💗'}</button>
+                      </form>
+                    </div>
+                  )}
+
+                  {wishMessages.length > 0 && (
+                    <div className="rounded-3xl border border-pink-300/25 bg-black/30 p-5 sm:p-6 space-y-4">
+                      <p className="text-[11px] uppercase tracking-[0.22em] text-pink-200/80 font-semibold">💗 Your Floating Heart Messages ({wishMessages.length})</p>
+                      <div className="flex flex-wrap items-center justify-center gap-4 py-2">
+                        {wishMessages.map((msg, idx) => (
+                          <button key={msg.id} type="button" onClick={() => setReadingWish(msg)} style={{ '--wf-dur': `${4.2 + (idx % 4) * 0.65}s`, '--wf-delay': `${(idx % 5) * 0.35}s` }} className="hp-wish-float max-w-[230px] rounded-full px-5 py-3 bg-gradient-to-br from-rose-500/35 via-pink-500/30 to-fuchsia-500/30 border border-pink-200/50 shadow-[0_0_26px_rgba(244,114,182,0.4)] hover:scale-105 transition-transform text-center touch-manipulation">
+                            <span className="block text-xl leading-none mb-1">💗</span>
+                            <span className="block special-script text-base sm:text-lg text-rose-50 line-clamp-2 leading-snug">{msg.text}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {readingWish && (
+                    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onClick={() => setReadingWish(null)}>
+                      <div className="hp-stage-enter max-w-md w-full rounded-3xl border border-pink-200/50 bg-gradient-to-b from-[#2f071b] to-[#17030d] p-6 sm:p-8 text-center space-y-4 shadow-[0_0_65px_rgba(244,114,182,0.45)]" onClick={(e) => e.stopPropagation()}>
+                        <span className="text-5xl inline-block hp-heartbeat">💗</span>
+                        <p className="special-script text-2xl sm:text-3xl text-rose-50 leading-relaxed whitespace-pre-line">{readingWish.text}</p>
+                        <button type="button" onClick={() => setReadingWish(null)} className="min-h-[42px] px-6 py-2 rounded-full bg-rose-500/30 hover:bg-rose-500/50 border border-pink-200/40 text-rose-50 text-xs sm:text-sm font-semibold">Close Heart 💗</button>
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>

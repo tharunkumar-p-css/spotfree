@@ -461,6 +461,72 @@ def special_finale_image(
     return FileResponse(img_path, media_type="image/png")
 
 
+def _puzzle_or_admin_allowed(
+    db: Session,
+    pt: Optional[str],
+    x_puzzle_token: Optional[str],
+    spotfree_puzzle_token: Optional[str],
+    x_admin_token: Optional[str],
+    authorization: Optional[str],
+) -> bool:
+    if special_service.verify_puzzle_token(db, x_puzzle_token, spotfree_puzzle_token, pt):
+        return True
+    tok = x_admin_token or authorization or ""
+    if config.ADMIN_TOKEN and song_service.check_admin_token(tok):
+        return True
+    return False
+
+
+@app.get("/api/special/final-hearts")
+def get_final_hearts(
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    return special_service.get_final_hearts_data(db)
+
+
+@app.post("/api/special/final-hearts/permission")
+def save_final_heart_perm(
+    payload: dict = Body(...),
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    updated = special_service.save_final_heart_permission(
+        db,
+        choice=payload.get("choice"),
+        custom_answer=str(payload.get("custom_answer") or ""),
+    )
+    return {"ok": True, "data": updated}
+
+
+@app.post("/api/special/final-hearts/message")
+def post_final_heart_msg(
+    payload: dict = Body(...),
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    code, body = special_service.add_final_heart_message(db, str(payload.get("text") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),
