@@ -944,76 +944,136 @@
           } catch (err) { console.warn('Puzzle complete notification failed:', err); }
         }, [apiBaseUrl]);
 
-        const handlePiecePointerDown = (piece, e) => {
-          if (placedIds.includes(piece.id) || puzzleCompleted) return;
+        const placedIdsRef = useRef(placedIds);
+        placedIdsRef.current = placedIds;
+        const layoutRef = useRef(layout);
+        layoutRef.current = layout;
+        const soundEnabledRef = useRef(soundEnabled);
+        soundEnabledRef.current = soundEnabled;
+        const puzzleCompletedRef = useRef(puzzleCompleted);
+        puzzleCompletedRef.current = puzzleCompleted;
+
+        const beginDragAtClientPoint = useCallback((clientX, clientY) => {
+          if (puzzleCompletedRef.current || dragMetaRef.current) return false;
           const arenaEl = arenaRef.current;
-          if (!arenaEl) return;
-          e.preventDefault();
-          e.stopPropagation();
+          if (!arenaEl) return false;
           const rect = arenaEl.getBoundingClientRect();
-          const sc = layout.scatterById[piece.id];
-          dragMetaRef.current = { id: piece.id, grabDx: sc.cx - (e.clientX - rect.left), grabDy: sc.cy - (e.clientY - rect.top) };
-          if (soundEnabled) soundRef.current?.pickup();
-          setDragging({ id: piece.id, cx: sc.cx, cy: sc.cy, snapping: false });
-        };
+          const px = clientX - rect.left;
+          const py = clientY - rect.top;
+          const curLayout = layoutRef.current;
+          const placed = placedIdsRef.current;
+          const pickRadius = Math.max(46, 54 * curLayout.scale);
+          let bestPiece = null;
+          let bestDist = Infinity;
+          for (const p of HP_PUZZLE_PIECES) {
+            if (placed.includes(p.id)) continue;
+            const sc = curLayout.scatterById[p.id];
+            const d = Math.hypot(px - sc.cx, py - sc.cy);
+            if (d < bestDist && d <= pickRadius) { bestDist = d; bestPiece = p; }
+          }
+          if (!bestPiece) return false;
+          const sc = curLayout.scatterById[bestPiece.id];
+          dragMetaRef.current = { id: bestPiece.id, grabDx: sc.cx - px, grabDy: sc.cy - py };
+          if (soundEnabledRef.current) soundRef.current?.pickup();
+          setDragging({ id: bestPiece.id, cx: sc.cx, cy: sc.cy, snapping: false });
+          return true;
+        }, []);
+
+        const moveDragAtClientPoint = useCallback((clientX, clientY) => {
+          const arenaEl = arenaRef.current;
+          const meta = dragMetaRef.current;
+          if (!arenaEl || !meta) return;
+          const rect = arenaEl.getBoundingClientRect();
+          const curLayout = layoutRef.current;
+          const cx = Math.min(curLayout.w - 16, Math.max(16, clientX - rect.left + meta.grabDx));
+          const cy = Math.min(curLayout.h - 16, Math.max(16, clientY - rect.top + meta.grabDy));
+          const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
+          if (!piece) return;
+          const dist = Math.hypot(cx - (curLayout.boardX + piece.center.x * curLayout.scale), cy - (curLayout.boardY + piece.center.y * curLayout.scale));
+          setDragging({ id: meta.id, cx, cy, snapping: dist < curLayout.snapRadius });
+        }, []);
+
+        const endDragAtClientPoint = useCallback((clientX, clientY) => {
+          const arenaEl = arenaRef.current;
+          const meta = dragMetaRef.current;
+          dragMetaRef.current = null;
+          if (!arenaEl || !meta) { setDragging(null); return; }
+          const rect = arenaEl.getBoundingClientRect();
+          const curLayout = layoutRef.current;
+          const cx = clientX - rect.left + meta.grabDx;
+          const cy = clientY - rect.top + meta.grabDy;
+          const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
+          setDragging(null);
+          if (!piece) return;
+          const homeCx = curLayout.boardX + piece.center.x * curLayout.scale;
+          const homeCy = curLayout.boardY + piece.center.y * curLayout.scale;
+          if (Math.hypot(cx - homeCx, cy - homeCy) < curLayout.snapRadius) {
+            setPlacedIds((prev) => {
+              if (prev.includes(piece.id)) return prev;
+              const next = [...prev, piece.id];
+              spawnSnapBurst(homeCx, homeCy);
+              if (next.length >= HP_PUZZLE_PIECES.length) {
+                if (soundEnabledRef.current) soundRef.current?.complete();
+                setPuzzleCompleted(true);
+                notifyComplete();
+                completeTimerRef.current = window.setTimeout(() => {
+                  setStage('reveal');
+                  revealBtnTimerRef.current = window.setTimeout(() => setShowOpenVideoBtn(true), 1600);
+                }, 520);
+              } else if (soundEnabledRef.current) {
+                soundRef.current?.snap(next.length);
+              }
+              return next;
+            });
+          } else if (soundEnabledRef.current) {
+            soundRef.current?.bounce();
+          }
+        }, [spawnSnapBurst, notifyComplete]);
 
         useEffect(() => {
-          if (!dragging || !dragMetaRef.current) return;
-          const handleMove = (e) => {
-            const arenaEl = arenaRef.current;
-            const meta = dragMetaRef.current;
-            if (!arenaEl || !meta) return;
-            const rect = arenaEl.getBoundingClientRect();
-            const cx = Math.min(layout.w - 16, Math.max(16, e.clientX - rect.left + meta.grabDx));
-            const cy = Math.min(layout.h - 16, Math.max(16, e.clientY - rect.top + meta.grabDy));
-            const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
-            const dist = Math.hypot(cx - (layout.boardX + piece.center.x * layout.scale), cy - (layout.boardY + piece.center.y * layout.scale));
-            setDragging({ id: meta.id, cx, cy, snapping: dist < layout.snapRadius });
+          if (stage !== 'puzzle') return;
+          const arenaEl = arenaRef.current;
+          if (!arenaEl) return;
+          const onTouchStart = (e) => {
+            if (e.touches.length !== 1) return;
+            const t = e.touches[0];
+            if (beginDragAtClientPoint(t.clientX, t.clientY)) e.preventDefault();
           };
-          const handleUp = (e) => {
-            const arenaEl = arenaRef.current;
-            const meta = dragMetaRef.current;
-            dragMetaRef.current = null;
-            if (!arenaEl || !meta) { setDragging(null); return; }
-            const rect = arenaEl.getBoundingClientRect();
-            const cx = e.clientX - rect.left + meta.grabDx;
-            const cy = e.clientY - rect.top + meta.grabDy;
-            const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
-            const homeCx = layout.boardX + piece.center.x * layout.scale;
-            const homeCy = layout.boardY + piece.center.y * layout.scale;
-            const dist = Math.hypot(cx - homeCx, cy - homeCy);
-            setDragging(null);
-            if (dist < layout.snapRadius) {
-              setPlacedIds((prev) => {
-                if (prev.includes(piece.id)) return prev;
-                const next = [...prev, piece.id];
-                spawnSnapBurst(homeCx, homeCy);
-                if (next.length >= HP_PUZZLE_PIECES.length) {
-                  if (soundEnabled) soundRef.current?.complete();
-                  setPuzzleCompleted(true);
-                  notifyComplete();
-                  completeTimerRef.current = window.setTimeout(() => {
-                    setStage('reveal');
-                    revealBtnTimerRef.current = window.setTimeout(() => setShowOpenVideoBtn(true), 1600);
-                  }, 520);
-                } else if (soundEnabled) {
-                  soundRef.current?.snap(next.length);
-                }
-                return next;
-              });
-            } else if (soundEnabled) {
-              soundRef.current?.bounce();
-            }
+          const onTouchMove = (e) => {
+            if (!dragMetaRef.current || e.touches.length !== 1) return;
+            e.preventDefault();
+            moveDragAtClientPoint(e.touches[0].clientX, e.touches[0].clientY);
           };
-          window.addEventListener('pointermove', handleMove);
-          window.addEventListener('pointerup', handleUp);
-          window.addEventListener('pointercancel', handleUp);
+          const onTouchEnd = (e) => {
+            if (!dragMetaRef.current) return;
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            if (t) endDragAtClientPoint(t.clientX, t.clientY);
+            else { dragMetaRef.current = null; setDragging(null); }
+          };
+          const onMouseDown = (e) => {
+            if (e.button !== 0) return;
+            if (beginDragAtClientPoint(e.clientX, e.clientY)) e.preventDefault();
+          };
+          const onMouseMove = (e) => { if (dragMetaRef.current) moveDragAtClientPoint(e.clientX, e.clientY); };
+          const onMouseUp = (e) => { if (dragMetaRef.current) endDragAtClientPoint(e.clientX, e.clientY); };
+          arenaEl.addEventListener('touchstart', onTouchStart, { passive: false });
+          arenaEl.addEventListener('touchmove', onTouchMove, { passive: false });
+          arenaEl.addEventListener('touchend', onTouchEnd, { passive: false });
+          arenaEl.addEventListener('touchcancel', onTouchEnd, { passive: false });
+          arenaEl.addEventListener('mousedown', onMouseDown);
+          window.addEventListener('mousemove', onMouseMove);
+          window.addEventListener('mouseup', onMouseUp);
           return () => {
-            window.removeEventListener('pointermove', handleMove);
-            window.removeEventListener('pointerup', handleUp);
-            window.removeEventListener('pointercancel', handleUp);
+            arenaEl.removeEventListener('touchstart', onTouchStart);
+            arenaEl.removeEventListener('touchmove', onTouchMove);
+            arenaEl.removeEventListener('touchend', onTouchEnd);
+            arenaEl.removeEventListener('touchcancel', onTouchEnd);
+            arenaEl.removeEventListener('mousedown', onMouseDown);
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
           };
-        }, [dragging?.id, layout, soundEnabled, spawnSnapBurst, notifyComplete]);
+        }, [stage, beginDragAtClientPoint, moveDragAtClientPoint, endDragAtClientPoint]);
 
         const handleStart = () => { if (soundEnabled) soundRef.current?.startSurprise(); setStage('puzzle'); };
         const handleRestart = async () => {
@@ -1158,7 +1218,7 @@
                   <p className="text-[11px] sm:text-xs text-pink-200/70 tracking-wide">Drag &amp; drop each glowing piece into its place inside the heart</p>
                 </div>
 
-                <div ref={arenaRef} className="relative w-full h-[610px] sm:h-[580px] md:h-[600px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none">
+                <div ref={arenaRef} style={{ touchAction: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }} className={`relative w-full h-[610px] sm:h-[580px] md:h-[600px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}>
                   <div className="pointer-events-none absolute rounded-full transition-all duration-700" style={{ left: layout.boardX + layout.boardW / 2, top: layout.boardY + layout.boardH / 2, width: layout.boardW * 1.45, height: layout.boardW * 1.35, transform: 'translate(-50%, -50%)', opacity: puzzleCompleted ? 1 : nearlyComplete ? 0.9 : 0.25 + (progressPct / 100) * 0.45, background: nearlyComplete || puzzleCompleted ? 'radial-gradient(circle, rgba(251,113,133,0.48) 0%, rgba(253,224,138,0.18) 42%, transparent 72%)' : 'radial-gradient(circle, rgba(244,63,94,0.28) 0%, rgba(236,72,153,0.08) 48%, transparent 72%)' }} />
 
                   <svg className="pointer-events-none absolute overflow-visible" style={{ left: layout.boardX, top: layout.boardY, width: layout.boardW, height: layout.boardH }} viewBox={`0 0 ${HP_VB_W} ${HP_VB_H}`}>
@@ -1207,7 +1267,6 @@
                               <rect x={0} y={0} width={HP_VB_W} height={HP_VB_H} fill={piece.tint} opacity={isDrag ? 0.06 : piece.tintOpacity} />
                             </g>
                             <path d={piece.path} fill="none" stroke={isDrag && dragging?.snapping ? '#fde68a' : 'rgba(255, 228, 230, 0.85)'} strokeWidth={isDrag ? 2.6 : 1.9} />
-                            <path d={piece.path} fill="transparent" onPointerDown={(e) => handlePiecePointerDown(piece, e)} style={{ pointerEvents: 'all', touchAction: 'none', cursor: isDrag ? 'grabbing' : 'grab' }} />
                           </g>
                         </svg>
                       </div>

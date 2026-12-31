@@ -995,104 +995,181 @@ export default function HeartPuzzleSurprise({
     }
   }, [apiBaseUrl]);
 
-  const handlePiecePointerDown = (piece: PuzzlePieceDef, e: React.PointerEvent<Element>) => {
-    if (placedIds.includes(piece.id) || puzzleCompleted) return;
+  const placedIdsRef = useRef<number[]>(placedIds);
+  placedIdsRef.current = placedIds;
+  const layoutRef = useRef(layout);
+  layoutRef.current = layout;
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
+  const puzzleCompletedRef = useRef(puzzleCompleted);
+  puzzleCompletedRef.current = puzzleCompleted;
+
+  const beginDragAtClientPoint = useCallback((clientX: number, clientY: number): boolean => {
+    if (puzzleCompletedRef.current || dragMetaRef.current) return false;
     const arenaEl = arenaRef.current;
-    if (!arenaEl) return;
-    e.preventDefault();
-    e.stopPropagation();
-
+    if (!arenaEl) return false;
     const rect = arenaEl.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
-    const sc = layout.scatterById[piece.id];
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const curLayout = layoutRef.current;
+    const placed = placedIdsRef.current;
 
+    // Pick the closest unplaced piece within a generous thumb-friendly radius
+    const pickRadius = Math.max(46, 54 * curLayout.scale);
+    let bestPiece: PuzzlePieceDef | null = null;
+    let bestDist = Infinity;
+    for (const p of PUZZLE_PIECES) {
+      if (placed.includes(p.id)) continue;
+      const sc = curLayout.scatterById[p.id];
+      const d = Math.hypot(px - sc.cx, py - sc.cy);
+      if (d < bestDist && d <= pickRadius) {
+        bestDist = d;
+        bestPiece = p;
+      }
+    }
+    if (!bestPiece) return false;
+
+    const sc = curLayout.scatterById[bestPiece.id];
     dragMetaRef.current = {
-      id: piece.id,
+      id: bestPiece.id,
       grabDx: sc.cx - px,
       grabDy: sc.cy - py,
     };
+    if (soundEnabledRef.current) soundRef.current?.pickup();
+    setDragging({ id: bestPiece.id, cx: sc.cx, cy: sc.cy, snapping: false });
+    return true;
+  }, []);
 
-    if (soundEnabled) soundRef.current?.pickup();
-    setDragging({ id: piece.id, cx: sc.cx, cy: sc.cy, snapping: false });
-  };
+  const moveDragAtClientPoint = useCallback((clientX: number, clientY: number) => {
+    const arenaEl = arenaRef.current;
+    const meta = dragMetaRef.current;
+    if (!arenaEl || !meta) return;
+    const rect = arenaEl.getBoundingClientRect();
+    const curLayout = layoutRef.current;
+    const rawCx = clientX - rect.left + meta.grabDx;
+    const rawCy = clientY - rect.top + meta.grabDy;
+    const cx = Math.min(curLayout.w - 16, Math.max(16, rawCx));
+    const cy = Math.min(curLayout.h - 16, Math.max(16, rawCy));
 
-  useEffect(() => {
-    if (!dragging || !dragMetaRef.current) return;
+    const piece = PUZZLE_PIECES.find((p) => p.id === meta.id);
+    if (!piece) return;
+    const homeCx = curLayout.boardX + piece.center.x * curLayout.scale;
+    const homeCy = curLayout.boardY + piece.center.y * curLayout.scale;
+    const dist = Math.hypot(cx - homeCx, cy - homeCy);
+    setDragging({ id: meta.id, cx, cy, snapping: dist < curLayout.snapRadius });
+  }, []);
 
-    const handleMove = (e: PointerEvent) => {
-      const arenaEl = arenaRef.current;
-      const meta = dragMetaRef.current;
-      if (!arenaEl || !meta) return;
-
-      const rect = arenaEl.getBoundingClientRect();
-      const rawCx = e.clientX - rect.left + meta.grabDx;
-      const rawCy = e.clientY - rect.top + meta.grabDy;
-      const cx = Math.min(layout.w - 16, Math.max(16, rawCx));
-      const cy = Math.min(layout.h - 16, Math.max(16, rawCy));
-
-      const piece = PUZZLE_PIECES.find((p) => p.id === meta.id)!;
-      const homeCx = layout.boardX + piece.center.x * layout.scale;
-      const homeCy = layout.boardY + piece.center.y * layout.scale;
-      const dist = Math.hypot(cx - homeCx, cy - homeCy);
-
-      setDragging({ id: meta.id, cx, cy, snapping: dist < layout.snapRadius });
-    };
-
-    const handleUp = (e: PointerEvent) => {
-      const arenaEl = arenaRef.current;
-      const meta = dragMetaRef.current;
-      dragMetaRef.current = null;
-      if (!arenaEl || !meta) {
-        setDragging(null);
-        return;
-      }
-
-      const rect = arenaEl.getBoundingClientRect();
-      const cx = e.clientX - rect.left + meta.grabDx;
-      const cy = e.clientY - rect.top + meta.grabDy;
-      const piece = PUZZLE_PIECES.find((p) => p.id === meta.id)!;
-      const homeCx = layout.boardX + piece.center.x * layout.scale;
-      const homeCy = layout.boardY + piece.center.y * layout.scale;
-      const dist = Math.hypot(cx - homeCx, cy - homeCy);
-
+  const endDragAtClientPoint = useCallback((clientX: number, clientY: number) => {
+    const arenaEl = arenaRef.current;
+    const meta = dragMetaRef.current;
+    dragMetaRef.current = null;
+    if (!arenaEl || !meta) {
       setDragging(null);
+      return;
+    }
 
-      if (dist < layout.snapRadius) {
-        setPlacedIds((prev) => {
-          if (prev.includes(piece.id)) return prev;
-          const next = [...prev, piece.id];
-          spawnSnapBurst(homeCx, homeCy);
+    const rect = arenaEl.getBoundingClientRect();
+    const curLayout = layoutRef.current;
+    const cx = clientX - rect.left + meta.grabDx;
+    const cy = clientY - rect.top + meta.grabDy;
+    const piece = PUZZLE_PIECES.find((p) => p.id === meta.id);
+    setDragging(null);
+    if (!piece) return;
 
-          if (next.length >= PUZZLE_PIECES.length) {
-            if (soundEnabled) soundRef.current?.complete();
-            setPuzzleCompleted(true);
-            notifyPuzzleCompleteServer();
-            completeTimerRef.current = window.setTimeout(() => {
-              setStage('reveal');
-              revealBtnTimerRef.current = window.setTimeout(() => {
-                setShowOpenVideoBtn(true);
-              }, 1600);
-            }, 520);
-          } else {
-            if (soundEnabled) soundRef.current?.snap(next.length);
-          }
-          return next;
-        });
-      } else {
-        if (soundEnabled) soundRef.current?.bounce();
+    const homeCx = curLayout.boardX + piece.center.x * curLayout.scale;
+    const homeCy = curLayout.boardY + piece.center.y * curLayout.scale;
+    const dist = Math.hypot(cx - homeCx, cy - homeCy);
+
+    if (dist < curLayout.snapRadius) {
+      setPlacedIds((prev) => {
+        if (prev.includes(piece.id)) return prev;
+        const next = [...prev, piece.id];
+        spawnSnapBurst(homeCx, homeCy);
+
+        if (next.length >= PUZZLE_PIECES.length) {
+          if (soundEnabledRef.current) soundRef.current?.complete();
+          setPuzzleCompleted(true);
+          notifyPuzzleCompleteServer();
+          completeTimerRef.current = window.setTimeout(() => {
+            setStage('reveal');
+            revealBtnTimerRef.current = window.setTimeout(() => {
+              setShowOpenVideoBtn(true);
+            }, 1600);
+          }, 520);
+        } else if (soundEnabledRef.current) {
+          soundRef.current?.snap(next.length);
+        }
+        return next;
+      });
+    } else if (soundEnabledRef.current) {
+      soundRef.current?.bounce();
+    }
+  }, [spawnSnapBurst, notifyPuzzleCompleteServer]);
+
+  // Unified non-passive Touch + Mouse/Pointer listeners on the puzzle arena
+  // Guarantees smooth mobile dragging on iOS Safari, Android Chrome & in-app browsers
+  useEffect(() => {
+    if (stage !== 'puzzle') return;
+    const arenaEl = arenaRef.current;
+    if (!arenaEl) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (beginDragAtClientPoint(t.clientX, t.clientY)) {
+        e.preventDefault();
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!dragMetaRef.current || e.touches.length !== 1) return;
+      e.preventDefault();
+      const t = e.touches[0];
+      moveDragAtClientPoint(t.clientX, t.clientY);
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!dragMetaRef.current) return;
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      if (t) endDragAtClientPoint(t.clientX, t.clientY);
+      else {
+        dragMetaRef.current = null;
+        setDragging(null);
       }
     };
 
-    window.addEventListener('pointermove', handleMove);
-    window.addEventListener('pointerup', handleUp);
-    window.addEventListener('pointercancel', handleUp);
-    return () => {
-      window.removeEventListener('pointermove', handleMove);
-      window.removeEventListener('pointerup', handleUp);
-      window.removeEventListener('pointercancel', handleUp);
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      if (beginDragAtClientPoint(e.clientX, e.clientY)) {
+        e.preventDefault();
+      }
     };
-  }, [dragging?.id, layout, soundEnabled, spawnSnapBurst, notifyPuzzleCompleteServer]);
+    const onMouseMove = (e: MouseEvent) => {
+      if (!dragMetaRef.current) return;
+      moveDragAtClientPoint(e.clientX, e.clientY);
+    };
+    const onMouseUp = (e: MouseEvent) => {
+      if (!dragMetaRef.current) return;
+      endDragAtClientPoint(e.clientX, e.clientY);
+    };
+
+    arenaEl.addEventListener('touchstart', onTouchStart, { passive: false });
+    arenaEl.addEventListener('touchmove', onTouchMove, { passive: false });
+    arenaEl.addEventListener('touchend', onTouchEnd, { passive: false });
+    arenaEl.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    arenaEl.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+
+    return () => {
+      arenaEl.removeEventListener('touchstart', onTouchStart);
+      arenaEl.removeEventListener('touchmove', onTouchMove);
+      arenaEl.removeEventListener('touchend', onTouchEnd);
+      arenaEl.removeEventListener('touchcancel', onTouchEnd);
+      arenaEl.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, [stage, beginDragAtClientPoint, moveDragAtClientPoint, endDragAtClientPoint]);
 
   const handleStartSurprise = () => {
     if (soundEnabled) soundRef.current?.startSurprise();
@@ -1453,7 +1530,10 @@ export default function HeartPuzzleSurprise({
           {/* Interactive Puzzle Arena */}
           <div
             ref={arenaRef}
-            className="relative w-full h-[610px] sm:h-[580px] md:h-[600px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none"
+            style={{ touchAction: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' }}
+            className={`relative w-full h-[610px] sm:h-[580px] md:h-[600px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none ${
+              dragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
           >
             {/* Subtle Nearly-Complete Rising Glow behind Heart Board */}
             <div
@@ -1615,17 +1695,6 @@ export default function HeartPuzzleSurprise({
                         fill="none"
                         stroke={isDrag && dragging?.snapping ? '#fde68a' : 'rgba(255, 228, 230, 0.85)'}
                         strokeWidth={isDrag ? 2.6 : 1.9}
-                      />
-                      {/* Exact-shape hit target so empty corners pass touches through */}
-                      <path
-                        d={piece.path}
-                        fill="transparent"
-                        onPointerDown={(e) => handlePiecePointerDown(piece, e)}
-                        style={{
-                          pointerEvents: 'all',
-                          touchAction: 'none',
-                          cursor: isDrag ? 'grabbing' : 'grab',
-                        }}
                       />
                     </g>
                   </svg>
