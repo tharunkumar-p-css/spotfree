@@ -15,6 +15,9 @@ DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DB_PATH.as_posix()}"
 
 STORAGE_DIR = Path(os.getenv("STORAGE_DIR", str(PROJECT_ROOT / "storage")))
 MUSIC_DIR = Path(os.getenv("MUSIC_DIR", str(STORAGE_DIR / "music")))
+SPECIAL_VIDEO_DIR = Path(os.getenv("SPECIAL_VIDEO_DIR", str(STORAGE_DIR / "special")))
+SPECIAL_VIDEO_FILENAME = os.getenv("SPECIAL_VIDEO_FILENAME", "dudu_bubu_new_year.mp4").strip()
+SPECIAL_VIDEO_URL = os.getenv("SPECIAL_VIDEO_URL", "").strip()
 
 AUDIO_BASE_URL = os.getenv("AUDIO_BASE_URL", "").strip().rstrip("/")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "").strip()

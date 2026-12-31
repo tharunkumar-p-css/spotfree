@@ -17,7 +17,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={r"/api/*": {"origins": config.CORS_ORIGINS}},
-    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens", "X-Special-Hearts", "X-Museum-Token"],
+    allow_headers=["Content-Type", "Authorization", "X-Admin-Token", "X-Special-Tokens", "X-Special-Hearts", "X-Museum-Token", "X-Puzzle-Token"],
     methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 )
 
@@ -349,6 +349,77 @@ def special_hearts_unlock():
                 max_age=60 * 60 * 24 * 90,
             )
         return resp
+    finally:
+        db.close()
+
+
+@app.post("/api/special/puzzle/complete")
+def special_puzzle_complete():
+    db = SessionLocal()
+    try:
+        tok = special_service.sign_puzzle_token(db)
+        resp = jsonify({
+            "unlocked": True,
+            "token": tok,
+            "external_url": config.SPECIAL_VIDEO_URL or None,
+        })
+        resp.set_cookie(
+            special_service.PUZZLE_COOKIE_NAME,
+            tok,
+            httponly=True,
+            samesite="Lax",
+            max_age=60 * 60 * 24 * 30,
+        )
+        return resp
+    finally:
+        db.close()
+
+
+@app.post("/api/special/puzzle/reset")
+def special_puzzle_reset():
+    resp = jsonify({"ok": True})
+    resp.delete_cookie(special_service.PUZZLE_COOKIE_NAME, path="/")
+    return resp
+
+
+@app.get("/api/special/video")
+def special_video_stream():
+    db = SessionLocal()
+    try:
+        allowed = special_service.verify_puzzle_token(
+            db,
+            request.headers.get("X-Puzzle-Token"),
+            request.cookies.get(special_service.PUZZLE_COOKIE_NAME),
+            request.args.get("pt"),
+        )
+        if not allowed:
+            return jsonify({"detail": "Complete the heart puzzle first to unlock your special video."}), 403
+        if config.SPECIAL_VIDEO_URL:
+            return redirect(config.SPECIAL_VIDEO_URL, code=302)
+        video_path = special_service.resolve_special_video_file()
+        if video_path is None:
+            return jsonify({"detail": "Special video file not found."}), 404
+        return send_file(str(video_path), mimetype="video/mp4", conditional=True)
+    finally:
+        db.close()
+
+
+@app.get("/api/special/finale/<path:filename>")
+def special_finale_image(filename: str):
+    db = SessionLocal()
+    try:
+        allowed = special_service.verify_puzzle_token(
+            db,
+            request.headers.get("X-Puzzle-Token"),
+            request.cookies.get(special_service.PUZZLE_COOKIE_NAME),
+            request.args.get("pt"),
+        )
+        if not allowed:
+            return jsonify({"detail": "Complete the heart puzzle first to unlock the ending scene."}), 403
+        img_path = special_service.resolve_finale_image_file(filename)
+        if img_path is None:
+            return jsonify({"detail": "Finale scene not found."}), 404
+        return send_file(str(img_path), mimetype="image/png", conditional=True)
     finally:
         db.close()
 

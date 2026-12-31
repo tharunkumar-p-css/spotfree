@@ -170,13 +170,133 @@
         background: radial-gradient(circle at top, rgba(255, 237, 224, 0.14), rgba(45, 9, 20, 0.82));
         box-shadow: inset 0 1px 12px rgba(253, 224, 200, 0.16), 0 10px 30px rgba(0, 0, 0, 0.45);
       }
+      /* Special Collection - The Heart Puzzle Surprise */
+      .hp-stage {
+        background:
+          radial-gradient(ellipse 68% 55% at 50% 42%, rgba(190, 24, 93, 0.28), transparent 68%),
+          radial-gradient(circle at 18% 22%, rgba(244, 114, 182, 0.16), transparent 42%),
+          radial-gradient(circle at 82% 76%, rgba(225, 29, 72, 0.18), transparent 46%),
+          radial-gradient(circle at 50% 100%, rgba(136, 19, 55, 0.28), transparent 55%),
+          linear-gradient(170deg, #070106 0%, #16030d 45%, #090207 100%);
+      }
+      .hp-vignette { background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(4, 1, 4, 0.78) 100%); }
+      @keyframes hpParticleFloat {
+        0% { transform: translate3d(0, 12vh, 0) scale(0.6); opacity: 0; }
+        18% { opacity: var(--hp-op, 0.75); }
+        50% { transform: translate3d(var(--hp-drift, 16px), -36vh, 0) scale(1.05); opacity: var(--hp-op, 0.75); }
+        84% { opacity: 0.35; }
+        100% { transform: translate3d(calc(var(--hp-drift, 16px) * -0.6), -88vh, 0) scale(0.8); opacity: 0; }
+      }
+      @keyframes hpOutlineDraw {
+        0% { stroke-dashoffset: 960; opacity: 0.25; }
+        60% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 1; }
+      }
+      @keyframes hpOutlinePulse {
+        0%, 100% { filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.65)) drop-shadow(0 0 38px rgba(236, 72, 153, 0.35)); transform: scale(1); }
+        50% { filter: drop-shadow(0 0 24px rgba(251, 113, 133, 0.92)) drop-shadow(0 0 58px rgba(244, 114, 182, 0.58)); transform: scale(1.03); }
+      }
+      @keyframes hpHeartbeat {
+        0%, 100% { transform: scale(1); }
+        12% { transform: scale(1.075); }
+        22% { transform: scale(1.015); }
+        34% { transform: scale(1.095); }
+        48% { transform: scale(1); }
+      }
+      @keyframes hpAuraBreath {
+        0%, 100% { transform: scale(0.96); opacity: 0.55; }
+        50% { transform: scale(1.14); opacity: 0.92; }
+      }
+      @keyframes hpTwinkle {
+        0%, 100% { opacity: 0.15; transform: scale(0.55) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.25) rotate(22deg); }
+      }
+      @keyframes hpSnapBurst {
+        0% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--bx, 0px), var(--by, -40px)) scale(0.15); }
+      }
+      @keyframes hpRevealFadeUp {
+        0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes hpNameGlowReveal {
+        0% { opacity: 0; letter-spacing: 0.3em; filter: blur(8px); transform: scale(0.9); }
+        65% { opacity: 1; filter: blur(0px); }
+        100% { opacity: 1; letter-spacing: 0.12em; filter: blur(0px); transform: scale(1); }
+      }
+      @keyframes hpBtnShimmer {
+        0% { transform: translateX(-140%) skewX(-20deg); }
+        100% { transform: translateX(240%) skewX(-20deg); }
+      }
+      @keyframes hpStageEnter {
+        0% { opacity: 0; transform: scale(0.985) translateY(8px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes hpRingExpand {
+        0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.85; }
+        100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+      }
+      @keyframes hpCinemaFadeIn {
+        0% { opacity: 0; transform: scale(0.95); filter: blur(6px); }
+        100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      }
+      .hp-particle { animation: hpParticleFloat var(--hp-dur, 12s) ease-in-out var(--hp-delay, 0s) infinite; }
+      .hp-outline-draw { stroke-dasharray: 960; animation: hpOutlineDraw 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .hp-outline-pulse { transform-origin: center; animation: hpOutlinePulse 3.2s ease-in-out infinite; }
+      .hp-heartbeat { transform-origin: center; animation: hpHeartbeat 1.55s cubic-bezier(0.25, 0.1, 0.25, 1) infinite; }
+      .hp-aura-breath { animation: hpAuraBreath 2.8s ease-in-out infinite; }
+      .hp-twinkle { animation: hpTwinkle var(--hp-dur, 2.4s) ease-in-out var(--hp-delay, 0s) infinite; }
+      .hp-snap-particle { animation: hpSnapBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .hp-reveal-fade { animation: hpRevealFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .hp-name-reveal {
+        animation: hpNameGlowReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+        text-shadow: 0 0 12px rgba(255, 241, 242, 0.95), 0 0 28px rgba(251, 113, 133, 0.85), 0 0 54px rgba(236, 72, 153, 0.55);
+      }
+      .hp-btn-magic {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(125deg, #be123c 0%, #e11d48 38%, #ec4899 72%, #f43f5e 100%);
+        box-shadow: 0 0 28px rgba(244, 63, 94, 0.45), 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .hp-btn-magic::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+        animation: hpBtnShimmer 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .hp-stage-enter { animation: hpStageEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .hp-ring-expand { animation: hpRingExpand 2.8s cubic-bezier(0.16, 1, 0.3, 1) var(--hp-delay, 0s) infinite; }
+      .hp-cinema-in { animation: hpCinemaFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .hp-cinema-frame {
+        box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35), 0 0 65px rgba(244, 63, 94, 0.28), 0 0 120px rgba(236, 72, 153, 0.16), 0 24px 64px rgba(0, 0, 0, 0.78);
+      }
+      .hp-piece-glow { filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 10px rgba(244, 114, 182, 0.38)); }
+      .hp-piece-dragging { filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 22px rgba(251, 113, 133, 0.82)); }
+      /* Seamless Dudu & Bubu Mountain Finale Animations */
+      @keyframes hpKenBurnsWalk { 0% { transform: scale(1.0) translate3d(0%, 0%, 0); } 100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+      @keyframes hpKenBurnsHeart { 0% { transform: scale(1.02) translate3d(0%, 1%, 0); } 100% { transform: scale(1.07) translate3d(0%, -1%, 0); } }
+      @keyframes hpKenBurnsHug { 0% { transform: scale(1.0) translate3d(0%, 0%, 0); } 100% { transform: scale(1.09) translate3d(0%, -1.5%, 0); } }
+      @keyframes hpKenBurnsWide { 0% { transform: scale(1.12) translate3d(0%, -1%, 0); } 100% { transform: scale(1.0) translate3d(0%, 0%, 0); } }
+      @keyframes hpSnowFall { 0% { transform: translate3d(0, -10%, 0); opacity: 0; } 15% { opacity: 0.78; } 85% { opacity: 0.62; } 100% { transform: translate3d(var(--hp-drift, 18px), 115%, 0); opacity: 0; } }
+      @keyframes hpFinaleHeartBloom { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); filter: blur(10px); } 45% { opacity: 1; filter: blur(0px); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0px); } }
+      @keyframes hpFinaleTextFade { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+      .hp-kb-walk { animation: hpKenBurnsWalk 9s ease-out forwards; }
+      .hp-kb-heart { animation: hpKenBurnsHeart 14s ease-out forwards; }
+      .hp-kb-hug { animation: hpKenBurnsHug 8.5s ease-out forwards; }
+      .hp-kb-wide { animation: hpKenBurnsWide 11s ease-out forwards; }
+      .hp-snow { animation: hpSnowFall var(--hp-dur, 7s) linear var(--hp-delay, 0s) infinite; }
+      .hp-finale-heart-bloom { animation: hpFinaleHeartBloom 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both; }
+      .hp-finale-text-fade { animation: hpFinaleTextFade 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both; }
     </style>
 </head>
 <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-emerald-500 selection:text-black font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden">
     <div id="root"></div>
 
     <script type="text/babel">
-      const { useState, useEffect, useRef, useMemo } = React;
+      const { useState, useEffect, useRef, useMemo, useCallback } = React;
       const PRODUCTION_API_URL = 'https://spotfree.pythonanywhere.com/api';
 
       function resolveApiBaseUrl() {
@@ -237,6 +357,698 @@
         { char: '✨', left: '67%', dur: '11.5s', delay: '3.4s', size: 'text-sm' },
         { char: '💝', left: '84%', dur: '13.5s', delay: '0.7s', size: 'text-base sm:text-lg' },
       ];
+
+      // =========================================================
+      // Special Collection - The Heart Puzzle Surprise
+      // =========================================================
+      const HP_VB_W = 320;
+      const HP_VB_H = 290;
+      const HP_FINALE_LINE1 = "Today, we're enjoying our New Year in our imagination world... ❤️";
+      const HP_FINALE_LINE2 = "But I'm sure, one day, this dream will become our reality. We'll celebrate together, just like this. ✨";
+      const HP_FINALE_BEATS = [
+        { id: 0, label: '1. Walk', durationMs: 6500 },
+        { id: 1, label: '2. Message', durationMs: 13500 },
+        { id: 2, label: '3. Together', durationMs: 8000 },
+        { id: 3, label: '4. Finale', durationMs: 0 },
+      ];
+      const HP_FINALE_SNOW = Array.from({ length: 22 }, (_, i) => ({
+        id: i,
+        left: `${3 + ((i * 29) % 94)}%`,
+        dur: `${6 + (i % 6) * 1.4}s`,
+        delay: `${(i * 0.55) % 8}s`,
+        drift: `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 7)}px`,
+        size: i % 4 === 0 ? 5 : i % 2 === 0 ? 3.5 : 2.5,
+        warm: i % 5 === 0,
+      }));
+      const HP_HEART_PATH =
+        'M 160 268 C 154 264 22 178 22 94 C 22 44 60 14 106 14 C 134 14 150 32 160 52 C 170 32 186 14 214 14 C 260 14 298 44 298 94 C 298 178 166 264 160 268 Z';
+
+      function hpBuildJigsawEdge(p0, p1, tabDir, tabHeight = 11, tCenter = 0.5, halfSpanPx = 11) {
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const len = Math.hypot(dx, dy);
+        if (tabDir === 0 || len < 22) {
+          return { fwd: `L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`, rev: `L ${p0.x.toFixed(2)} ${p0.y.toFixed(2)}` };
+        }
+        const ux = dx / len;
+        const uy = dy / len;
+        const nx = -uy * tabDir;
+        const ny = ux * tabDir;
+        const span = Math.min(halfSpanPx, len * 0.28);
+        const cx = p0.x + dx * tCenter;
+        const cy = p0.y + dy * tCenter;
+        const s = (t, n) => ({ x: cx + ux * t * span + nx * n * tabHeight, y: cy + uy * t * span + ny * n * tabHeight });
+        const a0 = s(-1.0, 0), a1 = s(-0.55, 0.02), a2 = s(-0.38, 0.36), a3 = s(-0.58, 0.72);
+        const tipL = s(-0.46, 1.04), tipM = s(0.0, 1.12), tipR = s(0.46, 1.04);
+        const b3 = s(0.58, 0.72), b2 = s(0.38, 0.36), b1 = s(0.55, 0.02), b0 = s(1.0, 0);
+        const fmt = (p) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+        return {
+          fwd: [`L ${fmt(a0)}`, `C ${fmt(a1)} ${fmt(a2)} ${fmt(a3)}`, `C ${fmt(tipL)} ${fmt(tipM)} ${fmt(tipM)}`, `C ${fmt(tipM)} ${fmt(tipR)} ${fmt(b3)}`, `C ${fmt(b2)} ${fmt(b1)} ${fmt(b0)}`, `L ${fmt(p1)}`].join(' '),
+          rev: [`L ${fmt(b0)}`, `C ${fmt(b1)} ${fmt(b2)} ${fmt(b3)}`, `C ${fmt(tipR)} ${fmt(tipM)} ${fmt(tipM)}`, `C ${fmt(tipM)} ${fmt(tipL)} ${fmt(a3)}`, `C ${fmt(a2)} ${fmt(a1)} ${fmt(a0)}`, `L ${fmt(p0)}`].join(' '),
+        };
+      }
+
+      function hpMakePiecePath(start, segments) {
+        return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} ${segments.join(' ')} Z`;
+      }
+
+      const HP_PUZZLE_PIECES = (() => {
+        const h1a = hpBuildJigsawEdge({ x: 0, y: 88 }, { x: 108, y: 88 }, 1, 12, 0.62, 11);
+        const h1b = hpBuildJigsawEdge({ x: 108, y: 88 }, { x: 160, y: 88 }, -1, 11, 0.5, 9);
+        const h1c = hpBuildJigsawEdge({ x: 160, y: 88 }, { x: 212, y: 88 }, 1, 11, 0.5, 9);
+        const h1d = hpBuildJigsawEdge({ x: 212, y: 88 }, { x: 320, y: 88 }, -1, 12, 0.38, 11);
+        const h2a = hpBuildJigsawEdge({ x: 0, y: 144 }, { x: 108, y: 144 }, -1, 11, 0.68, 10);
+        const h2b = hpBuildJigsawEdge({ x: 108, y: 144 }, { x: 160, y: 144 }, 1, 11, 0.5, 9);
+        const h2c = hpBuildJigsawEdge({ x: 160, y: 144 }, { x: 212, y: 144 }, -1, 11, 0.5, 9);
+        const h2d = hpBuildJigsawEdge({ x: 212, y: 144 }, { x: 320, y: 144 }, 1, 11, 0.32, 10);
+        const h3a = hpBuildJigsawEdge({ x: 0, y: 198 }, { x: 160, y: 198 }, 1, 12, 0.76, 10);
+        const h3b = hpBuildJigsawEdge({ x: 160, y: 198 }, { x: 320, y: 198 }, -1, 12, 0.24, 10);
+        const v01 = hpBuildJigsawEdge({ x: 108, y: 0 }, { x: 108, y: 88 }, 1, 11, 0.64, 10);
+        const v02 = hpBuildJigsawEdge({ x: 160, y: 0 }, { x: 160, y: 88 }, -1, 9, 0.79, 8);
+        const v03 = hpBuildJigsawEdge({ x: 212, y: 0 }, { x: 212, y: 88 }, 1, 11, 0.64, 10);
+        const v11 = hpBuildJigsawEdge({ x: 108, y: 88 }, { x: 108, y: 144 }, -1, 11, 0.5, 9);
+        const v12 = hpBuildJigsawEdge({ x: 212, y: 88 }, { x: 212, y: 144 }, 1, 11, 0.5, 9);
+        const v21 = hpBuildJigsawEdge({ x: 160, y: 144 }, { x: 160, y: 198 }, -1, 11, 0.5, 9);
+        const pad = 18;
+        return [
+          { id: 0, path: hpMakePiecePath({ x: 0, y: 0 }, ['L 108 0', v01.fwd, h1a.rev, 'L 0 0']), bbox: { x: 0, y: 0, w: 108 + pad, h: 88 + pad }, center: { x: 64, y: 56 }, tint: '#f472b6', tintOpacity: 0.22, scatterDesktop: { nx: 0.14, ny: 0.19, rot: -13 }, scatterMobile: { nx: 0.12, ny: 0.67, rot: -12 } },
+          { id: 1, path: hpMakePiecePath({ x: 108, y: 0 }, ['L 160 0', v02.fwd, h1b.rev, v01.rev]), bbox: { x: 108 - pad, y: 0, w: 52 + pad * 2, h: 88 + pad }, center: { x: 132, y: 56 }, tint: '#fb7185', tintOpacity: 0.18, scatterDesktop: { nx: 0.87, ny: 0.65, rot: 11 }, scatterMobile: { nx: 0.52, ny: 0.84, rot: 9 } },
+          { id: 2, path: hpMakePiecePath({ x: 160, y: 0 }, ['L 212 0', v03.fwd, h1c.rev, v02.rev]), bbox: { x: 160 - pad, y: 0, w: 52 + pad * 2, h: 88 + pad }, center: { x: 188, y: 56 }, tint: '#f43f5e', tintOpacity: 0.2, scatterDesktop: { nx: 0.11, ny: 0.52, rot: 15 }, scatterMobile: { nx: 0.88, ny: 0.66, rot: -8 } },
+          { id: 3, path: hpMakePiecePath({ x: 212, y: 0 }, ['L 320 0', 'L 320 88', h1d.rev, v03.rev]), bbox: { x: 212 - pad, y: 0, w: 108 + pad, h: 88 + pad }, center: { x: 256, y: 56 }, tint: '#ec4899', tintOpacity: 0.22, scatterDesktop: { nx: 0.85, ny: 0.21, rot: 14 }, scatterMobile: { nx: 0.31, ny: 0.68, rot: 10 } },
+          { id: 4, path: hpMakePiecePath({ x: 0, y: 88 }, [h1a.fwd, v11.fwd, h2a.rev, 'L 0 88']), bbox: { x: 0, y: 88 - pad, w: 108 + pad, h: 56 + pad * 2 }, center: { x: 68, y: 116 }, tint: '#e11d48', tintOpacity: 0.18, scatterDesktop: { nx: 0.9, ny: 0.43, rot: -10 }, scatterMobile: { nx: 0.15, ny: 0.85, rot: 12 } },
+          { id: 5, path: hpMakePiecePath({ x: 108, y: 88 }, [h1b.fwd, h1c.fwd, v12.fwd, h2c.rev, h2b.rev, v11.rev]), bbox: { x: 108 - pad, y: 88 - pad, w: 104 + pad * 2, h: 56 + pad * 2 }, center: { x: 160, y: 116 }, tint: '#fda4af', tintOpacity: 0.22, scatterDesktop: { nx: 0.18, ny: 0.81, rot: -9 }, scatterMobile: { nx: 0.69, ny: 0.68, rot: -13 } },
+          { id: 6, path: hpMakePiecePath({ x: 212, y: 88 }, [h1d.fwd, 'L 320 144', h2d.rev, v12.rev]), bbox: { x: 212 - pad, y: 88 - pad, w: 108 + pad, h: 56 + pad * 2 }, center: { x: 252, y: 116 }, tint: '#f472b6', tintOpacity: 0.2, scatterDesktop: { nx: 0.24, ny: 0.35, rot: 9 }, scatterMobile: { nx: 0.86, ny: 0.85, rot: -11 } },
+          { id: 7, path: hpMakePiecePath({ x: 0, y: 144 }, [h2a.fwd, h2b.fwd, v21.fwd, h3a.rev, 'L 0 144']), bbox: { x: 0, y: 144 - pad, w: 160 + pad, h: 54 + pad * 2 }, center: { x: 108, y: 171 }, tint: '#fb7185', tintOpacity: 0.22, scatterDesktop: { nx: 0.77, ny: 0.81, rot: -14 }, scatterMobile: { nx: 0.33, ny: 0.86, rot: -9 } },
+          { id: 8, path: hpMakePiecePath({ x: 160, y: 144 }, [h2c.fwd, h2d.fwd, 'L 320 198', h3b.rev, v21.rev]), bbox: { x: 160 - pad, y: 144 - pad, w: 160 + pad, h: 54 + pad * 2 }, center: { x: 212, y: 171 }, tint: '#f43f5e', tintOpacity: 0.2, scatterDesktop: { nx: 0.13, ny: 0.69, rot: 12 }, scatterMobile: { nx: 0.5, ny: 0.67, rot: 7 } },
+          { id: 9, path: hpMakePiecePath({ x: 0, y: 198 }, [h3a.fwd, h3b.fwd, 'L 320 290', 'L 0 290']), bbox: { x: 60, y: 198 - pad, w: 200, h: 92 + pad }, center: { x: 160, y: 230 }, tint: '#ec4899', tintOpacity: 0.22, scatterDesktop: { nx: 0.78, ny: 0.35, rot: -11 }, scatterMobile: { nx: 0.7, ny: 0.85, rot: 10 } },
+        ];
+      })();
+
+      const HP_AMBIENT_PARTICLES = Array.from({ length: 28 }, (_, i) => {
+        const isHeart = i % 3 === 0;
+        return {
+          id: i,
+          left: `${4 + ((i * 37) % 92)}%`,
+          dur: `${10 + (i % 7) * 2.1}s`,
+          delay: `${(i * 0.7) % 11}s`,
+          drift: `${(i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 6)}px`,
+          opacity: isHeart ? 0.52 : 0.42,
+          isHeart,
+          size: isHeart ? (i % 2 === 0 ? 12 : 16) : (i % 2 === 0 ? 3 : 4.5),
+          color: i % 4 === 0 ? '#fda4af' : i % 4 === 1 ? '#f9a8d4' : i % 4 === 2 ? '#fde68a' : '#fb7185',
+        };
+      });
+
+      const HP_REVEAL_SPARKLES = [
+        { top: '14%', left: '22%', size: 16, delay: '0s', dur: '2.1s' },
+        { top: '20%', left: '78%', size: 14, delay: '0.6s', dur: '2.5s' },
+        { top: '38%', left: '12%', size: 12, delay: '1.1s', dur: '2.3s' },
+        { top: '42%', left: '88%', size: 18, delay: '0.3s', dur: '2.0s' },
+        { top: '66%', left: '18%', size: 14, delay: '0.9s', dur: '2.6s' },
+        { top: '68%', left: '82%', size: 15, delay: '1.4s', dur: '2.2s' },
+        { top: '82%', left: '34%', size: 12, delay: '0.5s', dur: '2.7s' },
+        { top: '80%', left: '68%', size: 13, delay: '1.2s', dur: '2.4s' },
+      ];
+
+      function hpCreateSoundEngine() {
+        let ctx = null;
+        const ensureCtx = () => {
+          try {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return null;
+            if (!ctx) ctx = new Ctor();
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            return ctx;
+          } catch { return null; }
+        };
+        const playTone = (c, freq, startOffset, duration, volume, type = 'sine') => {
+          const t = c.currentTime + startOffset;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(volume, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + duration + 0.04);
+        };
+        return {
+          startSurprise() { const c = ensureCtx(); if (!c) return; [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => playTone(c, f, i * 0.085, 1.1, 0.055)); },
+          pickup() { const c = ensureCtx(); if (!c) return; playTone(c, 660, 0, 0.14, 0.035, 'triangle'); },
+          snap(n) { const c = ensureCtx(); if (!c) return; const b = 523.25 * Math.pow(1.05946, n); playTone(c, b, 0, 0.45, 0.07); playTone(c, b * 1.5, 0.06, 0.65, 0.05); },
+          bounce() { const c = ensureCtx(); if (!c) return; playTone(c, 220, 0, 0.18, 0.03); },
+          complete() { const c = ensureCtx(); if (!c) return; [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => playTone(c, f, i * 0.11, 1.8, 0.065)); playTone(c, 68, 0.72, 0.22, 0.12); playTone(c, 62, 0.96, 0.28, 0.09); },
+          openVideo() { const c = ensureCtx(); if (!c) return; [329.63, 493.88, 659.25, 783.99, 987.77].forEach((f, i) => playTone(c, f, i * 0.09, 1.6, 0.05)); },
+          startFinaleMusic() {
+            const c = ensureCtx();
+            if (!c) return () => {};
+            let stopped = false;
+            const chords = [
+              [174.61, 220.0, 261.63, 329.63, 440.0],
+              [146.83, 220.0, 261.63, 349.23, 392.0],
+              [116.54, 174.61, 233.08, 293.66, 349.23],
+              [130.81, 196.0, 261.63, 329.63, 392.0],
+            ];
+            let step = 0;
+            const playChord = () => {
+              if (stopped) return;
+              const chord = chords[step % chords.length];
+              chord.forEach((f, idx) => playTone(c, f, idx * 0.14, 3.8, idx === 0 ? 0.032 : 0.024, 'sine'));
+              playTone(c, chord[chord.length - 1] * 2, 1.35, 1.8, 0.02, 'triangle');
+              step += 1;
+            };
+            playChord();
+            const id = window.setInterval(playChord, 3900);
+            return () => { stopped = true; window.clearInterval(id); };
+          },
+        };
+      }
+
+      function hpProgressMsg(placed, total) {
+        const pct = Math.round((placed / total) * 100);
+        if (placed === 0) return `Piece the heart together... ${pct}%`;
+        if (placed >= total) return `Your heart is complete... 100% ❤️`;
+        if (pct >= 70) return `Your heart is almost complete... ${pct}%`;
+        if (pct >= 50) return `Halfway to my heart... ${pct}%`;
+        return `You're finding the magic... ${pct}%`;
+      }
+
+      function HpHeartArtworkDefs({ prefix }) {
+        return (
+          <defs>
+            <radialGradient id={`${prefix}-body`} cx="40%" cy="32%" r="72%">
+              <stop offset="0%" stopColor="#ffc4d6" />
+              <stop offset="22%" stopColor="#fb7185" />
+              <stop offset="56%" stopColor="#e11d48" />
+              <stop offset="86%" stopColor="#9f1239" />
+              <stop offset="100%" stopColor="#4c0519" />
+            </radialGradient>
+            <radialGradient id={`${prefix}-spec1`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.85)" />
+              <stop offset="45%" stopColor="rgba(255,228,230,0.32)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+            </radialGradient>
+            <radialGradient id={`${prefix}-spec2`} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="rgba(255,241,242,0.58)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+            </radialGradient>
+            <linearGradient id={`${prefix}-rim`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffe4e6" />
+              <stop offset="45%" stopColor="#f472b6" />
+              <stop offset="100%" stopColor="#fb7185" />
+            </linearGradient>
+            <clipPath id={`${prefix}-heart-clip`}>
+              <path d={HP_HEART_PATH} />
+            </clipPath>
+          </defs>
+        );
+      }
+
+      function HpHeartArtworkLayers({ prefix }) {
+        return (
+          <g>
+            <path d={HP_HEART_PATH} fill={`url(#${prefix}-body)`} />
+            <ellipse cx="102" cy="70" rx="44" ry="26" transform="rotate(-24 102 70)" fill={`url(#${prefix}-spec1)`} />
+            <ellipse cx="222" cy="74" rx="34" ry="20" transform="rotate(24 222 74)" fill={`url(#${prefix}-spec2)`} />
+            <ellipse cx="160" cy="148" rx="84" ry="54" fill={`url(#${prefix}-spec2)`} opacity="0.28" />
+            <circle cx="88" cy="128" r="2.2" fill="#ffe4e6" opacity="0.85" />
+            <circle cx="142" cy="96" r="1.8" fill="#ffffff" opacity="0.9" />
+            <circle cx="212" cy="136" r="2.1" fill="#fde68a" opacity="0.78" />
+            <circle cx="178" cy="186" r="1.9" fill="#ffe4e6" opacity="0.75" />
+            <circle cx="130" cy="184" r="1.6" fill="#fbcfe8" opacity="0.72" />
+            <circle cx="160" cy="226" r="2" fill="#fff1f2" opacity="0.82" />
+            <path d={HP_HEART_PATH} fill="none" stroke={`url(#${prefix}-rim)`} strokeWidth="3.2" opacity="0.7" />
+          </g>
+        );
+      }
+
+      function HeartPuzzleSurprise({ apiBaseUrl, onContinueToCollection }) {
+        const [stage, setStage] = useState('intro');
+        const [soundEnabled, setSoundEnabled] = useState(true);
+        const [placedIds, setPlacedIds] = useState([]);
+        const [puzzleCompleted, setPuzzleCompleted] = useState(false);
+        const [puzzleToken, setPuzzleToken] = useState('');
+        const [showOpenVideoBtn, setShowOpenVideoBtn] = useState(false);
+        const [videoPlaying, setVideoPlaying] = useState(false);
+        const [videoError, setVideoError] = useState(null);
+        const [finaleBeat, setFinaleBeat] = useState(0);
+        const [finalePaused, setFinalePaused] = useState(false);
+        const [bursts, setBursts] = useState([]);
+        const [dragging, setDragging] = useState(null);
+        const [arenaSize, setArenaSize] = useState({ w: 960, h: 560 });
+
+        const arenaRef = useRef(null);
+        const videoRef = useRef(null);
+        const soundRef = useRef(null);
+        const dragMetaRef = useRef(null);
+        const burstSeqRef = useRef(1);
+        const completeTimerRef = useRef(null);
+        const revealBtnTimerRef = useRef(null);
+        const finaleTimerRef = useRef(null);
+        const stopFinaleMusicRef = useRef(null);
+
+        if (!soundRef.current && typeof window !== 'undefined') {
+          soundRef.current = hpCreateSoundEngine();
+        }
+
+        useEffect(() => {
+          const el = arenaRef.current;
+          if (!el) return;
+          const update = () => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) setArenaSize({ w: rect.width, h: rect.height });
+          };
+          update();
+          const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+          if (ro) ro.observe(el);
+          window.addEventListener('resize', update);
+          return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', update); };
+        }, [stage]);
+
+        useEffect(() => () => {
+          if (completeTimerRef.current) window.clearTimeout(completeTimerRef.current);
+          if (revealBtnTimerRef.current) window.clearTimeout(revealBtnTimerRef.current);
+          if (finaleTimerRef.current) window.clearTimeout(finaleTimerRef.current);
+          if (stopFinaleMusicRef.current) stopFinaleMusicRef.current();
+        }, []);
+
+        useEffect(() => {
+          if (finaleTimerRef.current) { window.clearTimeout(finaleTimerRef.current); finaleTimerRef.current = null; }
+          if (stage !== 'finale' || !puzzleCompleted || finalePaused) return;
+          const beatCfg = HP_FINALE_BEATS[finaleBeat];
+          if (!beatCfg || beatCfg.durationMs <= 0) return;
+          finaleTimerRef.current = window.setTimeout(() => setFinaleBeat((b) => Math.min(HP_FINALE_BEATS.length - 1, b + 1)), beatCfg.durationMs);
+          return () => { if (finaleTimerRef.current) window.clearTimeout(finaleTimerRef.current); };
+        }, [stage, puzzleCompleted, finaleBeat, finalePaused]);
+
+        useEffect(() => {
+          if (stopFinaleMusicRef.current) { stopFinaleMusicRef.current(); stopFinaleMusicRef.current = null; }
+          if (stage === 'finale' && puzzleCompleted && soundEnabled && !finalePaused) {
+            stopFinaleMusicRef.current = soundRef.current?.startFinaleMusic() || null;
+          }
+          return () => { if (stopFinaleMusicRef.current) { stopFinaleMusicRef.current(); stopFinaleMusicRef.current = null; } };
+        }, [stage, puzzleCompleted, soundEnabled, finalePaused]);
+
+        const layout = useMemo(() => {
+          const w = Math.max(300, arenaSize.w);
+          const h = Math.max(460, arenaSize.h);
+          const isMobile = w < 720;
+          const boardW = isMobile ? Math.min(w * 0.78, Math.max(220, h * 0.46), 310) : Math.min(w * 0.42, h * 0.76, 400);
+          const scale = boardW / HP_VB_W;
+          const boardH = HP_VB_H * scale;
+          const boardX = (w - boardW) / 2;
+          const boardY = isMobile ? Math.max(18, (h * 0.56 - boardH) / 2) : (h - boardH) / 2;
+          const snapRadius = Math.max(36, 50 * scale);
+          const scatterById = {};
+          HP_PUZZLE_PIECES.forEach((p) => {
+            const sc = isMobile ? p.scatterMobile : p.scatterDesktop;
+            const halfW = (p.bbox.w * scale) / 2;
+            const halfH = (p.bbox.h * scale) / 2;
+            const cx = Math.min(w - halfW * 0.75 - 6, Math.max(halfW * 0.75 + 6, sc.nx * w));
+            const cy = Math.min(h - halfH * 0.75 - 8, Math.max(halfH * 0.75 + 8, sc.ny * h));
+            scatterById[p.id] = { cx, cy, rot: sc.rot };
+          });
+          return { w, h, isMobile, boardW, boardH, boardX, boardY, scale, snapRadius, scatterById };
+        }, [arenaSize]);
+
+        const placedCount = placedIds.length;
+        const totalCount = HP_PUZZLE_PIECES.length;
+        const progressPct = Math.round((placedCount / totalCount) * 100);
+        const nearlyComplete = progressPct >= 70 && !puzzleCompleted;
+
+        const spawnSnapBurst = useCallback((x, y) => {
+          const colors = ['#fff1f2', '#fda4af', '#f472b6', '#fde68a', '#fb7185'];
+          const items = Array.from({ length: 12 }, (_, i) => {
+            const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.3;
+            const dist = 34 + Math.random() * 44;
+            return { id: burstSeqRef.current++, x, y, bx: Math.cos(angle) * dist, by: Math.sin(angle) * dist, color: colors[i % colors.length], size: 4 + (i % 3) * 2.2 };
+          });
+          setBursts((prev) => [...prev, ...items]);
+          window.setTimeout(() => {
+            const ids = new Set(items.map((it) => it.id));
+            setBursts((prev) => prev.filter((p) => !ids.has(p.id)));
+          }, 900);
+        }, []);
+
+        const notifyComplete = useCallback(async () => {
+          try {
+            const res = await fetch(`${apiBaseUrl}/special/puzzle/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.token) setPuzzleToken(data.token);
+            }
+          } catch (err) { console.warn('Puzzle complete notification failed:', err); }
+        }, [apiBaseUrl]);
+
+        const handlePiecePointerDown = (piece, e) => {
+          if (placedIds.includes(piece.id) || puzzleCompleted) return;
+          const arenaEl = arenaRef.current;
+          if (!arenaEl) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = arenaEl.getBoundingClientRect();
+          const sc = layout.scatterById[piece.id];
+          dragMetaRef.current = { id: piece.id, grabDx: sc.cx - (e.clientX - rect.left), grabDy: sc.cy - (e.clientY - rect.top) };
+          if (soundEnabled) soundRef.current?.pickup();
+          setDragging({ id: piece.id, cx: sc.cx, cy: sc.cy, snapping: false });
+        };
+
+        useEffect(() => {
+          if (!dragging || !dragMetaRef.current) return;
+          const handleMove = (e) => {
+            const arenaEl = arenaRef.current;
+            const meta = dragMetaRef.current;
+            if (!arenaEl || !meta) return;
+            const rect = arenaEl.getBoundingClientRect();
+            const cx = Math.min(layout.w - 16, Math.max(16, e.clientX - rect.left + meta.grabDx));
+            const cy = Math.min(layout.h - 16, Math.max(16, e.clientY - rect.top + meta.grabDy));
+            const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
+            const dist = Math.hypot(cx - (layout.boardX + piece.center.x * layout.scale), cy - (layout.boardY + piece.center.y * layout.scale));
+            setDragging({ id: meta.id, cx, cy, snapping: dist < layout.snapRadius });
+          };
+          const handleUp = (e) => {
+            const arenaEl = arenaRef.current;
+            const meta = dragMetaRef.current;
+            dragMetaRef.current = null;
+            if (!arenaEl || !meta) { setDragging(null); return; }
+            const rect = arenaEl.getBoundingClientRect();
+            const cx = e.clientX - rect.left + meta.grabDx;
+            const cy = e.clientY - rect.top + meta.grabDy;
+            const piece = HP_PUZZLE_PIECES.find((p) => p.id === meta.id);
+            const homeCx = layout.boardX + piece.center.x * layout.scale;
+            const homeCy = layout.boardY + piece.center.y * layout.scale;
+            const dist = Math.hypot(cx - homeCx, cy - homeCy);
+            setDragging(null);
+            if (dist < layout.snapRadius) {
+              setPlacedIds((prev) => {
+                if (prev.includes(piece.id)) return prev;
+                const next = [...prev, piece.id];
+                spawnSnapBurst(homeCx, homeCy);
+                if (next.length >= HP_PUZZLE_PIECES.length) {
+                  if (soundEnabled) soundRef.current?.complete();
+                  setPuzzleCompleted(true);
+                  notifyComplete();
+                  completeTimerRef.current = window.setTimeout(() => {
+                    setStage('reveal');
+                    revealBtnTimerRef.current = window.setTimeout(() => setShowOpenVideoBtn(true), 1600);
+                  }, 520);
+                } else if (soundEnabled) {
+                  soundRef.current?.snap(next.length);
+                }
+                return next;
+              });
+            } else if (soundEnabled) {
+              soundRef.current?.bounce();
+            }
+          };
+          window.addEventListener('pointermove', handleMove);
+          window.addEventListener('pointerup', handleUp);
+          window.addEventListener('pointercancel', handleUp);
+          return () => {
+            window.removeEventListener('pointermove', handleMove);
+            window.removeEventListener('pointerup', handleUp);
+            window.removeEventListener('pointercancel', handleUp);
+          };
+        }, [dragging?.id, layout, soundEnabled, spawnSnapBurst, notifyComplete]);
+
+        const handleStart = () => { if (soundEnabled) soundRef.current?.startSurprise(); setStage('puzzle'); };
+        const handleRestart = async () => {
+          if (completeTimerRef.current) window.clearTimeout(completeTimerRef.current);
+          if (revealBtnTimerRef.current) window.clearTimeout(revealBtnTimerRef.current);
+          if (finaleTimerRef.current) window.clearTimeout(finaleTimerRef.current);
+          if (stopFinaleMusicRef.current) { stopFinaleMusicRef.current(); stopFinaleMusicRef.current = null; }
+          if (videoRef.current) { videoRef.current.pause(); videoRef.current.currentTime = 0; }
+          setPlacedIds([]); setPuzzleCompleted(false); setPuzzleToken(''); setShowOpenVideoBtn(false);
+          setVideoPlaying(false); setVideoError(null); setFinaleBeat(0); setFinalePaused(false); setDragging(null); setStage('puzzle');
+          try { await fetch(`${apiBaseUrl}/special/puzzle/reset`, { method: 'POST' }); } catch {}
+        };
+        const handleOpenFinale = (beat = 0) => {
+          if (!puzzleCompleted) return;
+          if (videoRef.current) videoRef.current.pause();
+          setVideoPlaying(false); setFinaleBeat(beat); setFinalePaused(false); setStage('finale');
+        };
+        const handleOpenVideo = () => { if (!puzzleCompleted) return; if (soundEnabled) soundRef.current?.openVideo(); setVideoError(null); setStage('video'); };
+
+        useEffect(() => {
+          if (stage === 'video' && puzzleCompleted && videoRef.current) {
+            videoRef.current.play().then(() => setVideoPlaying(true)).catch(() => setVideoPlaying(false));
+          }
+        }, [stage, puzzleCompleted, puzzleToken]);
+
+        const videoSrc = puzzleCompleted && stage === 'video' ? `${apiBaseUrl}/special/video${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}` : '';
+        const finaleUrl = (name) => `${apiBaseUrl}/special/finale/${encodeURIComponent(name)}${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`;
+        const draggingPiece = dragging ? HP_PUZZLE_PIECES.find((p) => p.id === dragging.id) || null : null;
+
+        return (
+          <section className="hp-stage relative w-full min-h-[calc(100dvh-7.5rem)] sm:min-h-[calc(100dvh-5.5rem)] flex flex-col items-center justify-center overflow-hidden text-rose-50 px-3 sm:px-6 py-6 sm:py-8" aria-label="The Heart Puzzle Surprise">
+            <div className="hp-vignette pointer-events-none absolute inset-0 z-0" />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+              {HP_AMBIENT_PARTICLES.map((p) => p.isHeart ? (
+                <svg key={p.id} className="hp-particle absolute bottom-[-6%]" style={{ left: p.left, width: p.size, height: p.size, color: p.color, filter: `drop-shadow(0 0 8px ${p.color})`, '--hp-dur': p.dur, '--hp-delay': p.delay, '--hp-drift': p.drift, '--hp-op': p.opacity }} viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+              ) : (
+                <span key={p.id} className="hp-particle absolute bottom-[-6%] rounded-full" style={{ left: p.left, width: p.size, height: p.size, backgroundColor: p.color, boxShadow: `0 0 10px ${p.color}, 0 0 18px ${p.color}`, '--hp-dur': p.dur, '--hp-delay': p.delay, '--hp-drift': p.drift, '--hp-op': p.opacity }} />
+              ))}
+            </div>
+
+            <div className="absolute top-3 right-3 sm:top-5 sm:right-6 z-30 flex items-center gap-2">
+              {stage !== 'intro' && (
+                <button type="button" onClick={handleRestart} className="min-h-[36px] px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/12 border border-rose-300/25 text-rose-100/90 text-[11px] sm:text-xs font-medium backdrop-blur-md transition-all active:scale-95 touch-manipulation">↺ Restart Puzzle</button>
+              )}
+              <button type="button" onClick={() => setSoundEnabled((prev) => !prev)} aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'} className="min-h-[36px] min-w-[36px] px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/12 border border-rose-300/25 text-rose-100/90 text-xs backdrop-blur-md transition-all active:scale-95 touch-manipulation flex items-center justify-center">{soundEnabled ? '🔊' : '🔇'}</button>
+            </div>
+
+            {stage === 'intro' && (
+              <div className="hp-stage-enter relative z-10 max-w-2xl w-full flex flex-col items-center text-center py-6 sm:py-10 gap-6 sm:gap-8">
+                <div className="relative w-56 h-52 sm:w-72 sm:h-64 md:w-80 md:h-72 flex items-center justify-center">
+                  <div className="hp-aura-breath pointer-events-none absolute inset-0 rounded-full" style={{ background: 'radial-gradient(circle, rgba(244,63,94,0.34) 0%, rgba(236,72,153,0.14) 45%, transparent 72%)' }} />
+                  <div className="hp-ring-expand pointer-events-none absolute left-1/2 top-1/2 w-44 h-44 sm:w-56 sm:h-56 rounded-full border border-pink-300/30" style={{ '--hp-delay': '0s' }} />
+                  <div className="hp-ring-expand pointer-events-none absolute left-1/2 top-1/2 w-44 h-44 sm:w-56 sm:h-56 rounded-full border border-rose-300/25" style={{ '--hp-delay': '1.4s' }} />
+                  <svg className="hp-outline-pulse w-full h-full overflow-visible" viewBox={`0 0 ${HP_VB_W} ${HP_VB_H}`} aria-hidden="true">
+                    <defs>
+                      <linearGradient id="hp-intro-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#ffe4e6" />
+                        <stop offset="35%" stopColor="#f9a8d4" />
+                        <stop offset="70%" stopColor="#fb7185" />
+                        <stop offset="100%" stopColor="#f43f5e" />
+                      </linearGradient>
+                    </defs>
+                    <path d={HP_HEART_PATH} fill="rgba(244, 63, 94, 0.08)" stroke="rgba(244, 114, 182, 0.25)" strokeWidth="10" />
+                    <path d={HP_HEART_PATH} className="hp-outline-draw" fill="none" stroke="url(#hp-intro-grad)" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="hp-twinkle pointer-events-none absolute top-4 left-8 text-rose-100 text-sm" style={{ '--hp-dur': '2.2s', '--hp-delay': '0.2s' }}>✦</span>
+                  <span className="hp-twinkle pointer-events-none absolute top-8 right-6 text-amber-100 text-base" style={{ '--hp-dur': '2.6s', '--hp-delay': '0.9s' }}>✦</span>
+                  <span className="hp-twinkle pointer-events-none absolute bottom-10 left-12 text-pink-200 text-xs" style={{ '--hp-dur': '2.4s', '--hp-delay': '1.3s' }}>✦</span>
+                  <span className="hp-twinkle pointer-events-none absolute bottom-8 right-12 text-rose-200 text-sm" style={{ '--hp-dur': '2.9s', '--hp-delay': '0.5s' }}>✦</span>
+                </div>
+                <p className="special-serif italic text-xl sm:text-3xl md:text-[2rem] text-rose-50/95 leading-relaxed max-w-lg px-2 drop-shadow-[0_2px_18px_rgba(244,114,182,0.45)]">Someone special has a little surprise for you... ❤️</p>
+                <button type="button" onClick={handleStart} className="hp-btn-magic min-h-[52px] px-8 sm:px-10 py-3.5 rounded-full text-sm sm:text-base font-bold tracking-[0.14em] uppercase text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.97] touch-manipulation">START YOUR SURPRISE</button>
+              </div>
+            )}
+
+            {stage === 'puzzle' && (
+              <div className="hp-stage-enter relative z-10 w-full max-w-5xl flex flex-col items-center gap-3 sm:gap-4 pt-8 sm:pt-4">
+                <div className="text-center space-y-2 w-full max-w-md px-2">
+                  <p className="special-serif italic text-base sm:text-xl text-rose-100/95 transition-all duration-300">{hpProgressMsg(placedCount, totalCount)}</p>
+                  <div className="h-2 w-full rounded-full bg-white/10 border border-rose-300/20 overflow-hidden shadow-inner">
+                    <div className="h-full rounded-full transition-all duration-500 ease-out" style={{ width: `${progressPct}%`, background: nearlyComplete ? 'linear-gradient(90deg, #f43f5e, #f472b6, #fde68a)' : 'linear-gradient(90deg, #e11d48, #fb7185, #f9a8d4)', boxShadow: nearlyComplete ? '0 0 18px rgba(253, 224, 138, 0.85)' : '0 0 12px rgba(244, 114, 182, 0.6)' }} />
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-pink-200/70 tracking-wide">Drag &amp; drop each glowing piece into its place inside the heart</p>
+                </div>
+
+                <div ref={arenaRef} className="relative w-full h-[540px] sm:h-[560px] md:h-[580px] max-w-5xl rounded-3xl border border-rose-300/15 bg-black/25 backdrop-blur-[2px] overflow-hidden select-none">
+                  <div className="pointer-events-none absolute rounded-full transition-all duration-700" style={{ left: layout.boardX + layout.boardW / 2, top: layout.boardY + layout.boardH / 2, width: layout.boardW * 1.45, height: layout.boardW * 1.35, transform: 'translate(-50%, -50%)', opacity: puzzleCompleted ? 1 : nearlyComplete ? 0.9 : 0.25 + (progressPct / 100) * 0.45, background: nearlyComplete || puzzleCompleted ? 'radial-gradient(circle, rgba(251,113,133,0.48) 0%, rgba(253,224,138,0.18) 42%, transparent 72%)' : 'radial-gradient(circle, rgba(244,63,94,0.28) 0%, rgba(236,72,153,0.08) 48%, transparent 72%)' }} />
+
+                  <svg className="pointer-events-none absolute overflow-visible" style={{ left: layout.boardX, top: layout.boardY, width: layout.boardW, height: layout.boardH }} viewBox={`0 0 ${HP_VB_W} ${HP_VB_H}`}>
+                    <HpHeartArtworkDefs prefix="hp-board" />
+                    <path d={HP_HEART_PATH} fill="rgba(244, 63, 94, 0.06)" stroke={nearlyComplete ? 'rgba(253, 230, 138, 0.85)' : 'rgba(249, 168, 212, 0.55)'} strokeWidth={nearlyComplete ? 3.8 : 2.8} style={{ filter: nearlyComplete ? 'drop-shadow(0 0 18px rgba(251,113,133,0.85))' : 'drop-shadow(0 0 10px rgba(244,114,182,0.45))', transition: 'all 0.5s ease' }} />
+                    <g clipPath="url(#hp-board-heart-clip)">
+                      {HP_PUZZLE_PIECES.map((p) => {
+                        if (placedIds.includes(p.id)) return null;
+                        const isTargetGlow = draggingPiece?.id === p.id && dragging?.snapping;
+                        return <path key={p.id} d={p.path} fill={isTargetGlow ? 'rgba(253, 224, 138, 0.28)' : 'rgba(255, 255, 255, 0.025)'} stroke={isTargetGlow ? 'rgba(253, 230, 138, 0.95)' : 'rgba(249, 168, 212, 0.28)'} strokeWidth={isTargetGlow ? 3.2 : 1.3} strokeDasharray={isTargetGlow ? undefined : '4 4'} />;
+                      })}
+                      {HP_PUZZLE_PIECES.filter((p) => placedIds.includes(p.id)).map((p) => (
+                        <g key={p.id}>
+                          <g clipPath={`url(#hp-placed-clip-${p.id})`}><HpHeartArtworkLayers prefix="hp-board" /></g>
+                          {!puzzleCompleted && <path d={p.path} fill="none" stroke="rgba(255, 228, 230, 0.42)" strokeWidth="1.4" />}
+                        </g>
+                      ))}
+                    </g>
+                    <defs>{HP_PUZZLE_PIECES.map((p) => <clipPath key={p.id} id={`hp-placed-clip-${p.id}`}><path d={p.path} /></clipPath>)}</defs>
+                  </svg>
+
+                  {layout.isMobile && <div className="pointer-events-none absolute left-3 right-3 border-t border-rose-300/15" style={{ top: '57%' }} />}
+
+                  {HP_PUZZLE_PIECES.map((piece) => {
+                    if (placedIds.includes(piece.id)) return null;
+                    const isDrag = dragging?.id === piece.id;
+                    const sc = layout.scatterById[piece.id];
+                    const cx = isDrag ? dragging.cx : sc.cx;
+                    const cy = isDrag ? dragging.cy : sc.cy;
+                    const rot = isDrag ? 0 : sc.rot;
+                    const elW = piece.bbox.w * layout.scale;
+                    const elH = piece.bbox.h * layout.scale;
+                    const centerInBoxX = (piece.center.x - piece.bbox.x) * layout.scale;
+                    const centerInBoxY = (piece.center.y - piece.bbox.y) * layout.scale;
+                    return (
+                      <div key={piece.id} className={`pointer-events-none absolute top-0 left-0 select-none ${isDrag ? 'z-40 hp-piece-dragging' : 'z-20 hp-piece-glow hover:z-30'}`} style={{ width: elW, height: elH, transformOrigin: `${centerInBoxX}px ${centerInBoxY}px`, transform: `translate3d(${cx - centerInBoxX}px, ${cy - centerInBoxY}px, 0) rotate(${rot}deg) scale(${isDrag ? (dragging?.snapping ? 1.04 : 1.08) : 1})`, transition: isDrag ? 'none' : 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease' }}>
+                        <svg className="w-full h-full overflow-visible pointer-events-none" viewBox={`${piece.bbox.x} ${piece.bbox.y} ${piece.bbox.w} ${piece.bbox.h}`}>
+                          <defs>
+                            <clipPath id={`hp-piece-heart-${piece.id}`}><path d={HP_HEART_PATH} /></clipPath>
+                            <clipPath id={`hp-piece-cell-${piece.id}`}><path d={piece.path} /></clipPath>
+                          </defs>
+                          <HpHeartArtworkDefs prefix={`hp-pc-${piece.id}`} />
+                          <g clipPath={`url(#hp-piece-heart-${piece.id})`}>
+                            <g clipPath={`url(#hp-piece-cell-${piece.id})`}>
+                              <HpHeartArtworkLayers prefix={`hp-pc-${piece.id}`} />
+                              <rect x={0} y={0} width={HP_VB_W} height={HP_VB_H} fill={piece.tint} opacity={isDrag ? 0.06 : piece.tintOpacity} />
+                            </g>
+                            <path d={piece.path} fill="none" stroke={isDrag && dragging?.snapping ? '#fde68a' : 'rgba(255, 228, 230, 0.85)'} strokeWidth={isDrag ? 2.6 : 1.9} />
+                            <path d={piece.path} fill="transparent" onPointerDown={(e) => handlePiecePointerDown(piece, e)} style={{ pointerEvents: 'all', touchAction: 'none', cursor: isDrag ? 'grabbing' : 'grab' }} />
+                          </g>
+                        </svg>
+                      </div>
+                    );
+                  })}
+
+                  {bursts.map((b) => (
+                    <span key={b.id} className="hp-snap-particle pointer-events-none absolute rounded-full z-50" style={{ left: b.x, top: b.y, width: b.size, height: b.size, backgroundColor: b.color, boxShadow: `0 0 12px ${b.color}`, '--bx': `${b.bx}px`, '--by': `${b.by}px` }} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {stage === 'reveal' && (
+              <div className="hp-stage-enter relative z-10 max-w-2xl w-full flex flex-col items-center text-center py-6 sm:py-10 gap-5 sm:gap-7">
+                <div className="relative w-[290px] h-[265px] sm:w-[390px] sm:h-[355px] md:w-[440px] md:h-[400px] flex items-center justify-center">
+                  <div className="hp-aura-breath pointer-events-none absolute inset-[-18%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(251,113,133,0.52) 0%, rgba(236,72,153,0.22) 40%, transparent 70%)' }} />
+                  <div className="hp-ring-expand pointer-events-none absolute left-1/2 top-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-rose-200/40" style={{ '--hp-delay': '0s' }} />
+                  <div className="hp-ring-expand pointer-events-none absolute left-1/2 top-1/2 w-56 h-56 sm:w-72 sm:h-72 rounded-full border border-amber-200/30" style={{ '--hp-delay': '1.2s' }} />
+                  {HP_REVEAL_SPARKLES.map((sp, i) => (
+                    <span key={i} className="hp-twinkle pointer-events-none absolute text-amber-100 select-none z-20" style={{ top: sp.top, left: sp.left, fontSize: sp.size, filter: 'drop-shadow(0 0 10px rgba(253, 230, 138, 0.9))', '--hp-dur': sp.dur, '--hp-delay': sp.delay }}>✦</span>
+                  ))}
+                  <div className="hp-heartbeat relative w-full h-full flex items-center justify-center" style={{ filter: 'drop-shadow(0 18px 34px rgba(0,0,0,0.58)) drop-shadow(0 0 36px rgba(244,63,94,0.72)) drop-shadow(0 0 70px rgba(236,72,153,0.42))' }}>
+                    <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${HP_VB_W} ${HP_VB_H}`}>
+                      <HpHeartArtworkDefs prefix="hp-reveal" />
+                      <HpHeartArtworkLayers prefix="hp-reveal" />
+                      <path d={HP_HEART_PATH} fill="none" stroke="rgba(255, 241, 242, 0.65)" strokeWidth="2.5" />
+                    </svg>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-5 sm:pb-7 px-6">
+                      <span className="hp-name-reveal special-serif font-bold text-xl sm:text-3xl md:text-[2.15rem] text-rose-50 tracking-widest leading-tight text-center">ANGRY BIRD ❤️</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="hp-reveal-fade special-serif italic text-base sm:text-xl md:text-2xl text-rose-100/95 max-w-md px-3 leading-relaxed" style={{ animationDelay: '0.9s', animationFillMode: 'both' }}>Some hearts are special, and one name makes mine smile.</p>
+                <div className={`transition-all duration-700 ${showOpenVideoBtn ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
+                  <button type="button" onClick={handleOpenVideo} disabled={!puzzleCompleted} className="hp-btn-magic min-h-[54px] px-7 sm:px-9 py-3.5 rounded-full text-sm sm:text-base font-bold tracking-[0.1em] uppercase text-white transition-all duration-300 hover:scale-[1.04] active:scale-[0.97] disabled:opacity-40 touch-manipulation">OPEN YOUR SPECIAL VIDEO ❤️</button>
+                </div>
+              </div>
+            )}
+
+            {stage === 'video' && puzzleCompleted && (
+              <div className="hp-cinema-in relative z-10 w-full max-w-3xl flex flex-col items-center text-center gap-4 sm:gap-6 py-4 sm:py-6">
+                <div className="space-y-1.5 px-2">
+                  <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-pink-200/75 font-semibold">For My Angry Bird</p>
+                  <h2 className="special-serif text-lg sm:text-2xl md:text-3xl font-bold tracking-[0.06em] text-transparent bg-clip-text bg-gradient-to-r from-rose-100 via-pink-100 to-amber-100 drop-shadow-[0_0_20px_rgba(244,114,182,0.5)]">A LITTLE WORLD MADE JUST FOR YOU ❤️</h2>
+                </div>
+                <div className="hp-cinema-frame relative rounded-2xl sm:rounded-3xl bg-[#070105] p-1.5 sm:p-2 max-w-full flex items-center justify-center overflow-hidden">
+                  <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-black flex items-center justify-center">
+                    <video ref={videoRef} src={videoSrc} controls playsInline preload="auto" className="block max-h-[65dvh] sm:max-h-[68dvh] w-auto max-w-[90vw] sm:max-w-[740px] rounded-xl sm:rounded-2xl bg-black" onPlay={() => { setVideoPlaying(true); setVideoError(null); }} onPause={() => setVideoPlaying(false)} onEnded={() => handleOpenFinale(0)} onError={() => { setVideoPlaying(false); setVideoError('Could not load the video right now. Please ensure the backend server is running and try again.'); }} />
+                    {!videoPlaying && !videoError && (
+                      <button type="button" onClick={() => { videoRef.current?.play().then(() => setVideoPlaying(true)).catch(() => {}); }} aria-label="Play your special video" className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/20 transition-colors cursor-pointer group">
+                        <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-rose-500/85 group-hover:bg-rose-500 border-2 border-rose-100/70 shadow-[0_0_36px_rgba(244,63,94,0.75)] flex items-center justify-center text-white text-2xl sm:text-3xl pl-1 transition-transform group-hover:scale-110">▶</span>
+                      </button>
+                    )}
+                    {videoError && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 p-6 text-center">
+                        <span className="text-3xl">💝</span>
+                        <p className="text-xs sm:text-sm text-rose-100 max-w-xs leading-relaxed">{videoError}</p>
+                        <button type="button" onClick={() => { setVideoError(null); videoRef.current?.load(); videoRef.current?.play().then(() => setVideoPlaying(true)).catch(() => {}); }} className="px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold">Retry Video</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button type="button" onClick={() => handleOpenFinale(0)} className="hp-btn-magic min-h-[42px] px-5 py-2 rounded-full text-white text-xs sm:text-sm font-semibold transition-all hover:scale-[1.03] touch-manipulation">✨ Watch Ending Scene</button>
+                  <button type="button" onClick={handleRestart} className="min-h-[42px] px-5 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-rose-300/30 text-rose-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation">↺ Replay Heart Puzzle</button>
+                  {onContinueToCollection && (
+                    <button type="button" onClick={onContinueToCollection} className="min-h-[42px] px-5 py-2 rounded-full bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-50 text-xs sm:text-sm font-semibold transition-all touch-manipulation">Explore Special Collection ↑</button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {stage === 'finale' && puzzleCompleted && (
+              <div className="hp-cinema-in relative z-10 w-full max-w-4xl flex flex-col items-center text-center gap-4 sm:gap-5 py-3 sm:py-5">
+                <div className="space-y-1 px-2">
+                  <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-pink-200/75 font-semibold">Dudu &amp; Bubu • Special Ending</p>
+                  <h2 className="special-serif text-lg sm:text-2xl md:text-3xl font-bold tracking-[0.05em] text-transparent bg-clip-text bg-gradient-to-r from-rose-100 via-pink-100 to-amber-100 drop-shadow-[0_0_20px_rgba(244,114,182,0.5)]">UNTIL THIS DREAM BECOMES OUR REALITY ❤️</h2>
+                </div>
+                <div className="hp-cinema-frame relative w-full aspect-video rounded-2xl sm:rounded-3xl bg-[#06010a] overflow-hidden select-none">
+                  <img key={`walk-${finaleBeat === 0 ? 'on' : 'off'}`} src={finaleUrl('scene1_walk.png')} alt="Dudu and Bubu walking together on the snowy mountain path" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${finaleBeat === 0 ? 'opacity-100 hp-kb-walk' : 'opacity-0'}`} />
+                  <img key={`heart-${finaleBeat === 1 ? 'on' : 'off'}`} src={finaleUrl('scene2_heart.png')} alt="Dudu and Bubu smiling warmly together on the mountain" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${finaleBeat === 1 ? 'opacity-100 hp-kb-heart' : 'opacity-0'}`} />
+                  <img key={`together-${finaleBeat === 2 ? 'on' : 'off'}`} src={finaleUrl('scene3_heart.png')} alt="Dudu and Bubu holding hands under glowing mountain fireworks" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1400ms] ease-in-out ${finaleBeat === 2 ? 'opacity-100 hp-kb-hug' : 'opacity-0'}`} />
+                  <img key={`wide-${finaleBeat === 3 ? 'on' : 'off'}`} src={finaleUrl('scene4_wide.png')} alt="Dudu and Bubu standing together on the mountain with magical lights" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1600ms] ease-in-out ${finaleBeat === 3 ? 'opacity-100 hp-kb-wide' : 'opacity-0'}`} />
+                  <div className="pointer-events-none absolute inset-0" style={{ background: finaleBeat === 1 ? 'radial-gradient(circle at 50% 34%, rgba(244,114,182,0.18), rgba(6,2,12,0.42) 68%, rgba(4,1,8,0.68) 100%)' : 'linear-gradient(180deg, rgba(6,2,12,0.18) 0%, transparent 45%, rgba(6,2,12,0.68) 100%)' }} />
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    {HP_FINALE_SNOW.map((s) => (
+                      <span key={s.id} className="hp-snow absolute top-[-8%] rounded-full" style={{ left: s.left, width: s.size, height: s.size, backgroundColor: s.warm ? '#fde68a' : '#fff1f2', boxShadow: s.warm ? '0 0 10px #fde68a, 0 0 18px #fb7185' : '0 0 6px #ffffff', '--hp-dur': s.dur, '--hp-delay': s.delay, '--hp-drift': s.drift }} />
+                    ))}
+                  </div>
+                  {finaleBeat === 0 && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-8 px-4 flex justify-center">
+                      <p className="hp-finale-text-fade special-serif italic text-sm sm:text-xl text-rose-50 bg-black/40 backdrop-blur-sm border border-rose-200/20 rounded-full px-5 py-2 shadow-lg">Walking hand in hand into a brand new year... ✨</p>
+                    </div>
+                  )}
+                  {finaleBeat === 1 && (
+                    <div className="hp-finale-heart-bloom pointer-events-none absolute left-1/2 top-[38%] sm:top-[30%] w-[90%] max-w-[490px] flex items-center justify-center px-2">
+                      <div className="relative w-full flex flex-col items-center justify-center">
+                        <div className="hp-aura-breath pointer-events-none absolute inset-[-22%] rounded-full" style={{ background: 'radial-gradient(circle, rgba(251,113,133,0.48) 0%, rgba(236,72,153,0.22) 45%, transparent 72%)' }} />
+                        <div className="relative rounded-[2.2rem] border border-pink-200/55 bg-[#2a0719]/80 backdrop-blur-md px-5 py-4 sm:px-7 sm:py-5 text-center shadow-[0_0_42px_rgba(244,63,94,0.52),inset_0_0_24px_rgba(255,228,230,0.14)]">
+                          <svg className="mx-auto mb-1.5 w-7 h-7 sm:w-8 sm:h-8 text-rose-300 hp-heartbeat drop-shadow-[0_0_12px_rgba(251,113,133,0.9)]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                          </svg>
+                          <p className="hp-finale-text-fade special-script text-[1.08rem] sm:text-[1.42rem] md:text-[1.58rem] text-rose-50 leading-snug drop-shadow-[0_1px_12px_rgba(244,114,182,0.55)]">{HP_FINALE_LINE1}</p>
+                          <p className="hp-finale-text-fade special-script text-[1.02rem] sm:text-[1.32rem] md:text-[1.48rem] text-amber-100 leading-snug mt-1.5 drop-shadow-[0_1px_12px_rgba(253,224,138,0.45)]" style={{ animationDelay: '2.2s', animationFillMode: 'both' }}>{HP_FINALE_LINE2}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {finaleBeat === 2 && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-8 px-4 flex justify-center">
+                      <p className="hp-finale-text-fade special-serif italic text-sm sm:text-xl text-rose-50 bg-black/45 backdrop-blur-sm border border-rose-200/25 rounded-full px-5 py-2 shadow-lg">Smiling together, hearts close as one... ❤️</p>
+                    </div>
+                  )}
+                  {finaleBeat === 3 && (
+                    <div className="pointer-events-none absolute inset-x-0 top-5 sm:top-9 px-4 flex flex-col items-center gap-1">
+                      <p className="hp-finale-text-fade special-script text-2xl sm:text-4xl md:text-5xl text-rose-50 drop-shadow-[0_0_24px_rgba(244,114,182,0.8)]">Happy New Year, my Angry Bird ❤️</p>
+                      <p className="hp-finale-text-fade special-serif italic text-xs sm:text-base text-amber-100/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" style={{ animationDelay: '1.8s', animationFillMode: 'both' }}>One day, this dream will be our reality ✨</p>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {HP_FINALE_BEATS.map((b) => (
+                    <button key={b.id} type="button" onClick={() => setFinaleBeat(b.id)} className={`min-h-[34px] px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold border transition-all touch-manipulation ${finaleBeat === b.id ? 'bg-rose-500/35 border-rose-300/65 text-white shadow-[0_0_16px_rgba(244,63,94,0.4)]' : 'bg-white/5 border-rose-300/20 text-rose-200/75 hover:bg-white/10 hover:text-white'}`}>{b.label}</button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                  <button type="button" onClick={() => setFinalePaused((p) => !p)} className="min-h-[40px] px-4 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-rose-300/30 text-rose-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation">{finalePaused ? '▶ Resume' : '⏸ Pause'}</button>
+                  <button type="button" onClick={() => { setFinaleBeat(0); setFinalePaused(false); }} className="min-h-[40px] px-4 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-rose-300/30 text-rose-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation">↺ Replay Ending</button>
+                  <button type="button" onClick={() => setStage('video')} className="min-h-[40px] px-4 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-rose-300/30 text-rose-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation">🎬 Back to Video</button>
+                  {onContinueToCollection && (
+                    <button type="button" onClick={onContinueToCollection} className="min-h-[40px] px-5 py-2 rounded-full bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-50 text-xs sm:text-sm font-semibold transition-all touch-manipulation">Explore Special Collection ↑</button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      }
 
       function App() {
         const [songs, setSongs] = useState([]);
@@ -1781,7 +2593,8 @@
 
               <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
                 {activeFilter === 'special' ? (
-                  <div className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
+                  <>
+                  <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
                     <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
                       {SPECIAL_HEART_PARTICLES.map((p, idx) => (
                         <span
@@ -2774,6 +3587,16 @@
                         </div>
                       </section>
                       )}
+
+                      <div className="rounded-3xl overflow-hidden border border-rose-300/25 shadow-[0_20px_70px_rgba(0,0,0,0.65)]">
+                        <HeartPuzzleSurprise
+                          apiBaseUrl={API_BASE_URL}
+                          onContinueToCollection={() => {
+                            const el = document.getElementById('special-collection-content');
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                        />
+                      </div>
                     </div>
 
                     {museumState?.visible === true && activeMuseumArtwork && (
@@ -3182,6 +4005,7 @@
                       </div>
                     )}
                   </div>
+                  </>
                 ) : (
                 <>
                 {uploadError && (

@@ -496,3 +496,62 @@ def unlock_hidden_heart(
         "heart": unlocked_heart,
         "status": status,
     }
+
+
+PUZZLE_COOKIE_NAME = "spotfree_puzzle_token"
+
+
+def sign_puzzle_token(db: Session) -> str:
+    secret = _get_hmac_secret(db)
+    sig = hmac.new(secret, b"heart_puzzle_complete", hashlib.sha256).hexdigest()
+    return f"hp.{sig}"
+
+
+def verify_puzzle_token(
+    db: Session,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+    raw_query: Optional[str] = None,
+) -> bool:
+    secret = _get_hmac_secret(db)
+    expected = hmac.new(secret, b"heart_puzzle_complete", hashlib.sha256).hexdigest()
+    for tok in parse_token_list(raw_header, raw_cookie, raw_query):
+        if not tok.startswith("hp."):
+            continue
+        _, sig = tok.split(".", 1)
+        if hmac.compare_digest(sig, expected):
+            return True
+    return False
+
+
+def resolve_special_video_file():
+    import config
+
+    target = config.SPECIAL_VIDEO_DIR / config.SPECIAL_VIDEO_FILENAME
+    if target.is_file():
+        return target
+    if config.SPECIAL_VIDEO_DIR.is_dir():
+        mp4s = sorted(config.SPECIAL_VIDEO_DIR.glob("*.mp4"))
+        if mp4s:
+            return mp4s[0]
+    return None
+
+
+ALLOWED_FINALE_SCENES = {
+    "scene1_walk.png",
+    "scene2_heart.png",
+    "scene3_hug.png",
+    "scene3_heart.png",
+    "scene4_wide.png",
+}
+
+
+def resolve_finale_image_file(filename: str):
+    import config
+
+    clean = os.path.basename(filename or "")
+    if clean not in ALLOWED_FINALE_SCENES:
+        return None
+    target = config.SPECIAL_VIDEO_DIR / "finale" / clean
+    return target if target.is_file() else None
+

@@ -360,3 +360,325 @@ input[type="range"]:hover::-webkit-slider-thumb {
   background: radial-gradient(circle at top, rgba(255, 237, 224, 0.14), rgba(45, 9, 20, 0.82));
   box-shadow: inset 0 1px 12px rgba(253, 224, 200, 0.16), 0 10px 30px rgba(0, 0, 0, 0.45);
 }
+
+/* =========================================================
+   Special Collection - The Heart Puzzle Surprise
+   ========================================================= */
+.hp-stage {
+  background:
+    radial-gradient(ellipse 68% 55% at 50% 42%, rgba(190, 24, 93, 0.28), transparent 68%),
+    radial-gradient(circle at 18% 22%, rgba(244, 114, 182, 0.16), transparent 42%),
+    radial-gradient(circle at 82% 76%, rgba(225, 29, 72, 0.18), transparent 46%),
+    radial-gradient(circle at 50% 100%, rgba(136, 19, 55, 0.28), transparent 55%),
+    linear-gradient(170deg, #070106 0%, #16030d 45%, #090207 100%);
+}
+
+.hp-vignette {
+  background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(4, 1, 4, 0.78) 100%);
+}
+
+@keyframes hpParticleFloat {
+  0% {
+    transform: translate3d(0, 12vh, 0) scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--hp-op, 0.75);
+  }
+  50% {
+    transform: translate3d(var(--hp-drift, 16px), -36vh, 0) scale(1.05);
+    opacity: var(--hp-op, 0.75);
+  }
+  84% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(calc(var(--hp-drift, 16px) * -0.6), -88vh, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+@keyframes hpOutlineDraw {
+  0% {
+    stroke-dashoffset: 960;
+    opacity: 0.25;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes hpOutlinePulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.65)) drop-shadow(0 0 38px rgba(236, 72, 153, 0.35));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 24px rgba(251, 113, 133, 0.92)) drop-shadow(0 0 58px rgba(244, 114, 182, 0.58));
+    transform: scale(1.03);
+  }
+}
+
+@keyframes hpHeartbeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.075); }
+  22% { transform: scale(1.015); }
+  34% { transform: scale(1.095); }
+  48% { transform: scale(1); }
+}
+
+@keyframes hpAuraBreath {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.92;
+  }
+}
+
+@keyframes hpTwinkle {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(22deg);
+  }
+}
+
+@keyframes hpSnapBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--bx, 0px), var(--by, -40px)) scale(0.15);
+  }
+}
+
+@keyframes hpRevealFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hpNameGlowReveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.3em;
+    filter: blur(8px);
+    transform: scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.12em;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+@keyframes hpBtnShimmer {
+  0% { transform: translateX(-140%) skewX(-20deg); }
+  100% { transform: translateX(240%) skewX(-20deg); }
+}
+
+@keyframes hpStageEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.985) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes hpRingExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes hpCinemaFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+.hp-particle {
+  animation: hpParticleFloat var(--hp-dur, 12s) ease-in-out var(--hp-delay, 0s) infinite;
+}
+
+.hp-outline-draw {
+  stroke-dasharray: 960;
+  animation: hpOutlineDraw 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hp-outline-pulse {
+  transform-origin: center;
+  animation: hpOutlinePulse 3.2s ease-in-out infinite;
+}
+
+.hp-heartbeat {
+  transform-origin: center;
+  animation: hpHeartbeat 1.55s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+}
+
+.hp-aura-breath {
+  animation: hpAuraBreath 2.8s ease-in-out infinite;
+}
+
+.hp-twinkle {
+  animation: hpTwinkle var(--hp-dur, 2.4s) ease-in-out var(--hp-delay, 0s) infinite;
+}
+
+.hp-snap-particle {
+  animation: hpSnapBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hp-reveal-fade {
+  animation: hpRevealFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hp-name-reveal {
+  animation: hpNameGlowReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+  text-shadow:
+    0 0 12px rgba(255, 241, 242, 0.95),
+    0 0 28px rgba(251, 113, 133, 0.85),
+    0 0 54px rgba(236, 72, 153, 0.55);
+}
+
+.hp-btn-magic {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #be123c 0%, #e11d48 38%, #ec4899 72%, #f43f5e 100%);
+  box-shadow:
+    0 0 28px rgba(244, 63, 94, 0.45),
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.hp-btn-magic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: hpBtnShimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hp-stage-enter {
+  animation: hpStageEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hp-ring-expand {
+  animation: hpRingExpand 2.8s cubic-bezier(0.16, 1, 0.3, 1) var(--hp-delay, 0s) infinite;
+}
+
+.hp-cinema-in {
+  animation: hpCinemaFadeIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hp-cinema-frame {
+  box-shadow:
+    0 0 0 1px rgba(251, 113, 133, 0.35),
+    0 0 65px rgba(244, 63, 94, 0.28),
+    0 0 120px rgba(236, 72, 153, 0.16),
+    0 24px 64px rgba(0, 0, 0, 0.78);
+}
+
+.hp-piece-glow {
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 10px rgba(244, 114, 182, 0.38));
+}
+
+.hp-piece-dragging {
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 22px rgba(251, 113, 133, 0.82));
+}
+
+/* =========================================================
+   Seamless Dudu & Bubu Mountain Finale Animations
+   ========================================================= */
+@keyframes hpKenBurnsWalk {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes hpKenBurnsHeart {
+  0% { transform: scale(1.02) translate3d(0%, 1%, 0); }
+  100% { transform: scale(1.07) translate3d(0%, -1%, 0); }
+}
+
+@keyframes hpKenBurnsHug {
+  0% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+  100% { transform: scale(1.09) translate3d(0%, -1.5%, 0); }
+}
+
+@keyframes hpKenBurnsWide {
+  0% { transform: scale(1.12) translate3d(0%, -1%, 0); }
+  100% { transform: scale(1.0) translate3d(0%, 0%, 0); }
+}
+
+@keyframes hpSnowFall {
+  0% { transform: translate3d(0, -10%, 0); opacity: 0; }
+  15% { opacity: 0.78; }
+  85% { opacity: 0.62; }
+  100% { transform: translate3d(var(--hp-drift, 18px), 115%, 0); opacity: 0; }
+}
+
+@keyframes hpFinaleHeartBloom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.65); filter: blur(10px); }
+  45% { opacity: 1; filter: blur(0px); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0px); }
+}
+
+@keyframes hpFinaleTextFade {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.hp-kb-walk { animation: hpKenBurnsWalk 9s ease-out forwards; }
+.hp-kb-heart { animation: hpKenBurnsHeart 14s ease-out forwards; }
+.hp-kb-hug { animation: hpKenBurnsHug 8.5s ease-out forwards; }
+.hp-kb-wide { animation: hpKenBurnsWide 11s ease-out forwards; }
+
+.hp-snow {
+  animation: hpSnowFall var(--hp-dur, 7s) linear var(--hp-delay, 0s) infinite;
+}
+
+.hp-finale-heart-bloom {
+  animation: hpFinaleHeartBloom 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.hp-finale-text-fade {
+  animation: hpFinaleTextFade 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+}

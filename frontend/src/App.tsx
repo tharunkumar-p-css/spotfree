@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import HeartPuzzleSurprise from './HeartPuzzleSurprise';
 
 interface Song {
   id: number;
@@ -1732,7 +1733,8 @@ export default function App() {
         {/* Main Content Grid */}
         <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
           {activeFilter === 'special' ? (
-            <div className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
+            <>
+            <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
               {/* Floating Romantic Hearts Layer */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
                 {SPECIAL_HEART_PARTICLES.map((p, idx) => (
@@ -2769,6 +2771,19 @@ export default function App() {
                   </div>
                 </section>
                 )}
+
+                {/* =====================================================
+                    The Heart Puzzle Surprise & Dudu–Bubu New Year Video ❤️
+                   ===================================================== */}
+                <div className="rounded-3xl overflow-hidden border border-rose-300/25 shadow-[0_20px_70px_rgba(0,0,0,0.65)]">
+                  <HeartPuzzleSurprise
+                    apiBaseUrl={API_BASE_URL}
+                    onContinueToCollection={() => {
+                      const el = document.getElementById('special-collection-content');
+                      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                  />
+                </div>
               </div>
 
               {/* Interactive Artwork Viewer Modal (Zoom, Pinch, Swipe & Story Behind Drawing) */}
@@ -3194,6 +3209,7 @@ export default function App() {
                 </div>
               )}
             </div>
+            </>
           ) : (
           <>
           {uploadError && (

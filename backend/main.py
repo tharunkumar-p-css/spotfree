@@ -394,6 +394,73 @@ def update_museum_art(
     return {"message": "Artwork updated", "artwork": updated}
 
 
+@app.post("/api/special/puzzle/complete")
+def special_puzzle_complete(db: Session = Depends(get_db)):
+    tok = special_service.sign_puzzle_token(db)
+    resp = JSONResponse(
+        status_code=200,
+        content={
+            "unlocked": True,
+            "token": tok,
+            "external_url": config.SPECIAL_VIDEO_URL or None,
+        },
+    )
+    resp.set_cookie(
+        key=special_service.PUZZLE_COOKIE_NAME,
+        value=tok,
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24 * 30,
+    )
+    return resp
+
+
+@app.post("/api/special/puzzle/reset")
+def special_puzzle_reset():
+    resp = JSONResponse(status_code=200, content={"ok": True})
+    resp.delete_cookie(key=special_service.PUZZLE_COOKIE_NAME, path="/")
+    return resp
+
+
+@app.get("/api/special/video")
+def special_video_stream(
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    if not special_service.verify_puzzle_token(db, x_puzzle_token, spotfree_puzzle_token, pt):
+        raise HTTPException(
+            status_code=403,
+            detail="Complete the heart puzzle first to unlock your special video.",
+        )
+    if config.SPECIAL_VIDEO_URL:
+        return RedirectResponse(url=config.SPECIAL_VIDEO_URL, status_code=302)
+    video_path = special_service.resolve_special_video_file()
+    if video_path is None:
+        raise HTTPException(status_code=404, detail="Special video file not found.")
+    return FileResponse(video_path, media_type="video/mp4")
+
+
+@app.get("/api/special/finale/{filename}")
+def special_finale_image(
+    filename: str,
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    if not special_service.verify_puzzle_token(db, x_puzzle_token, spotfree_puzzle_token, pt):
+        raise HTTPException(
+            status_code=403,
+            detail="Complete the heart puzzle first to unlock the ending scene.",
+        )
+    img_path = special_service.resolve_finale_image_file(filename)
+    if img_path is None:
+        raise HTTPException(status_code=404, detail="Finale scene not found.")
+    return FileResponse(img_path, media_type="image/png")
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),
