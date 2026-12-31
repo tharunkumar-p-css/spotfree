@@ -936,7 +936,7 @@ export default function HeartPuzzleSurprise({
     const boardX = (w - boardW) / 2;
     const boardY = isMobile ? Math.max(14, (h * 0.50 - boardH) / 2) : (h - boardH) / 2;
 
-    const snapRadius = Math.max(28, 38 * scale);
+    const snapRadius = isMobile ? Math.max(38, 46 * scale) : Math.max(28, 38 * scale);
 
     const scatterById: Record<number, { cx: number; cy: number; rot: number }> = {};
     PUZZLE_PIECES.forEach((p) => {
@@ -1004,7 +1004,7 @@ export default function HeartPuzzleSurprise({
   const puzzleCompletedRef = useRef(puzzleCompleted);
   puzzleCompletedRef.current = puzzleCompleted;
 
-  const beginDragAtClientPoint = useCallback((clientX: number, clientY: number): boolean => {
+  const beginDragAtClientPoint = useCallback((clientX: number, clientY: number, isTouch = false): boolean => {
     if (puzzleCompletedRef.current || dragMetaRef.current) return false;
     const arenaEl = arenaRef.current;
     if (!arenaEl) return false;
@@ -1030,13 +1030,20 @@ export default function HeartPuzzleSurprise({
     if (!bestPiece) return false;
 
     const sc = curLayout.scatterById[bestPiece.id];
+    // On touch devices, float the piece 56px ABOVE the finger so it stays clearly visible
+    // all the way up to the heart until placed
+    const grabDx = isTouch ? 0 : sc.cx - px;
+    const grabDy = isTouch ? -56 : sc.cy - py;
+    const startCx = Math.min(curLayout.w - 16, Math.max(16, px + grabDx));
+    const startCy = Math.min(curLayout.h - 16, Math.max(16, py + grabDy));
+
     dragMetaRef.current = {
       id: bestPiece.id,
-      grabDx: sc.cx - px,
-      grabDy: sc.cy - py,
+      grabDx,
+      grabDy,
     };
     if (soundEnabledRef.current) soundRef.current?.pickup();
-    setDragging({ id: bestPiece.id, cx: sc.cx, cy: sc.cy, snapping: false });
+    setDragging({ id: bestPiece.id, cx: startCx, cy: startCy, snapping: false });
     return true;
   }, []);
 
@@ -1116,7 +1123,7 @@ export default function HeartPuzzleSurprise({
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
-      if (beginDragAtClientPoint(t.clientX, t.clientY)) {
+      if (beginDragAtClientPoint(t.clientX, t.clientY, true)) {
         e.preventDefault();
       }
     };
@@ -1652,7 +1659,7 @@ export default function HeartPuzzleSurprise({
                   key={piece.id}
                   aria-label={`Heart puzzle piece ${piece.id + 1}`}
                   className={`pointer-events-none absolute top-0 left-0 select-none ${
-                    isDrag ? 'z-40 hp-piece-dragging' : 'z-20 hp-piece-glow hover:z-30'
+                    isDrag ? 'z-50 hp-piece-dragging' : 'z-20 hp-piece-glow hover:z-30'
                   }`}
                   style={{
                     width: elW,
