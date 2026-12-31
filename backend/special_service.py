@@ -558,6 +558,7 @@ def resolve_finale_image_file(filename: str):
 
 FINAL_PERMISSION_KEY = "final_heart_permission"
 FINAL_MESSAGES_KEY = "final_heart_messages"
+FINAL_DRAFT_KEY = "final_heart_draft"
 
 
 def get_final_hearts_data(db: Session) -> dict:
@@ -565,6 +566,7 @@ def get_final_hearts_data(db: Session) -> dict:
 
     perm_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_PERMISSION_KEY).first()
     msgs_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_MESSAGES_KEY).first()
+    draft_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_DRAFT_KEY).first()
 
     permission = None
     if perm_row and perm_row.value:
@@ -582,7 +584,38 @@ def get_final_hearts_data(db: Session) -> dict:
         except Exception:
             messages = []
 
-    return {"permission": permission, "messages": messages}
+    draft = None
+    if draft_row and draft_row.value:
+        try:
+            draft = json.loads(draft_row.value)
+        except Exception:
+            draft = None
+
+    return {"permission": permission, "messages": messages, "draft": draft}
+
+
+def save_final_heart_draft(db: Session, text: str) -> dict:
+    import json
+
+    clean_text = (text or "").strip()[:500]
+    row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_DRAFT_KEY).first()
+    if not clean_text:
+        if row:
+            db.delete(row)
+            db.commit()
+        return get_final_hearts_data(db)
+
+    payload = {
+        "text": clean_text,
+        "saved_at": get_ist_now().isoformat(),
+    }
+    if not row:
+        row = models.SpecialMeta(key=FINAL_DRAFT_KEY, value=json.dumps(payload, ensure_ascii=False))
+        db.add(row)
+    else:
+        row.value = json.dumps(payload, ensure_ascii=False)
+    db.commit()
+    return get_final_hearts_data(db)
 
 
 def save_final_heart_permission(db: Session, choice: Optional[str], custom_answer: str) -> dict:
@@ -630,6 +663,12 @@ def add_final_heart_message(db: Session, text: str) -> Tuple[int, dict]:
         db.add(row)
     else:
         row.value = json.dumps(messages, ensure_ascii=False)
+
+    # Clear active draft once promoted to a floating heart
+    draft_row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_DRAFT_KEY).first()
+    if draft_row:
+        db.delete(draft_row)
+
     db.commit()
-    return 200, {"ok": True, "entry": entry, "data": {"permission": data["permission"], "messages": messages}}
+    return 200, {"ok": True, "entry": entry, "data": {"permission": data["permission"], "messages": messages, "draft": None}}
 

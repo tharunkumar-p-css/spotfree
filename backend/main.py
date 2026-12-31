@@ -527,6 +527,22 @@ def post_final_heart_msg(
     return JSONResponse(status_code=code, content=body)
 
 
+@app.post("/api/special/final-hearts/draft")
+def post_final_heart_draft(
+    payload: dict = Body(...),
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    updated = special_service.save_final_heart_draft(db, str(payload.get("text") or ""))
+    return {"ok": True, "data": updated}
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),

@@ -478,6 +478,19 @@ def post_final_heart_msg():
         db.close()
 
 
+@app.post("/api/special/final-hearts/draft")
+def post_final_heart_draft():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        updated = special_service.save_final_heart_draft(db, str(data.get("text") or ""))
+        return jsonify({"ok": True, "data": updated})
+    finally:
+        db.close()
+
+
 @app.get("/api/songs")
 def get_songs():
     query_text = (request.args.get("q") or "").strip().lower()

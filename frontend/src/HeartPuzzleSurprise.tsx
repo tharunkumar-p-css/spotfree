@@ -541,6 +541,10 @@ export default function HeartPuzzleSurprise({
   const revealBtnTimerRef = useRef<number | null>(null);
   const finaleTimerRef = useRef<number | null>(null);
   const stopFinaleMusicRef = useRef<(() => void) | null>(null);
+  const permAutoTimerRef = useRef<number | null>(null);
+  const wishAutoTimerRef = useRef<number | null>(null);
+  const [permAutoState, setPermAutoState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [wishAutoState, setWishAutoState] = useState<'idle' | 'saving' | 'saved'>('idle');
 
   if (!soundRef.current && typeof window !== 'undefined') {
     soundRef.current = createSoundEngine();
@@ -573,6 +577,8 @@ export default function HeartPuzzleSurprise({
       if (revealBtnTimerRef.current) window.clearTimeout(revealBtnTimerRef.current);
       if (finaleTimerRef.current) window.clearTimeout(finaleTimerRef.current);
       if (stopFinaleMusicRef.current) stopFinaleMusicRef.current();
+      if (permAutoTimerRef.current) window.clearTimeout(permAutoTimerRef.current);
+      if (wishAutoTimerRef.current) window.clearTimeout(wishAutoTimerRef.current);
     };
   }, []);
 
@@ -630,6 +636,9 @@ export default function HeartPuzzleSurprise({
           if (Array.isArray(data.messages)) {
             setWishMessages(data.messages);
           }
+          if (data.draft?.text) {
+            setWishDraft(data.draft.text);
+          }
           return;
         }
       } catch {
@@ -646,6 +655,8 @@ export default function HeartPuzzleSurprise({
           }
           const localMsgs = localStorage.getItem('spotfree_final_wishes');
           if (localMsgs) setWishMessages(JSON.parse(localMsgs));
+          const localDraft = localStorage.getItem('spotfree_final_wish_draft');
+          if (localDraft) setWishDraft(localDraft);
         } catch {
           // Ignore storage error
         }
@@ -693,11 +704,13 @@ export default function HeartPuzzleSurprise({
 
   const handleSavePermission = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (permAutoTimerRef.current) window.clearTimeout(permAutoTimerRef.current);
     if (!permChoice && !permCustom.trim()) {
       setPermFeedback('Choose Yes / No or write your own answer first ❤️');
       return;
     }
     setPermBusy(true);
+    setPermAutoState('saving');
     setPermFeedback(null);
     const localObj: PermissionReply = {
       choice: permChoice,
@@ -709,6 +722,7 @@ export default function HeartPuzzleSurprise({
         `${apiBaseUrl}/special/final-hearts/permission${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
         {
           method: 'POST',
+          keepalive: true,
           headers: {
             'Content-Type': 'application/json',
             ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}),
@@ -722,6 +736,7 @@ export default function HeartPuzzleSurprise({
         setPermSaved(saved);
         try { localStorage.setItem('spotfree_final_perm', JSON.stringify(saved)); } catch {}
         triggerHeartBlast(1);
+        setPermAutoState('saved');
         setPermFeedback('Saved safely in my heart forever... ❤️');
       } else {
         throw new Error('HTTP ' + res.status);
@@ -730,14 +745,95 @@ export default function HeartPuzzleSurprise({
       setPermSaved(localObj);
       try { localStorage.setItem('spotfree_final_perm', JSON.stringify(localObj)); } catch {}
       triggerHeartBlast(1);
+      setPermAutoState('saved');
       setPermFeedback('Saved in this browser ❤️');
     } finally {
       setPermBusy(false);
     }
   };
 
+  const autoSavePermission = useCallback(
+    (nextChoice: 'yes' | 'no' | null, nextCustom: string, immediate = false) => {
+      const obj: PermissionReply = {
+        choice: nextChoice,
+        custom_answer: nextCustom.trim(),
+        saved_at: new Date().toISOString(),
+      };
+      try { localStorage.setItem('spotfree_final_perm', JSON.stringify(obj)); } catch {}
+      if (!nextChoice && !nextCustom.trim()) {
+        setPermAutoState('idle');
+        return;
+      }
+      if (permAutoTimerRef.current) window.clearTimeout(permAutoTimerRef.current);
+      setPermAutoState('saving');
+      const send = async () => {
+        try {
+          const res = await fetch(
+            `${apiBaseUrl}/special/final-hearts/permission${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
+            {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Content-Type': 'application/json',
+                ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}),
+              },
+              body: JSON.stringify({ choice: nextChoice || '', custom_answer: nextCustom.trim() }),
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            if (data.data?.permission) setPermSaved(data.data.permission);
+          } else {
+            setPermSaved(obj);
+          }
+        } catch {
+          setPermSaved(obj);
+        } finally {
+          setPermAutoState('saved');
+        }
+      };
+      if (immediate) send();
+      else permAutoTimerRef.current = window.setTimeout(send, 650);
+    },
+    [apiBaseUrl, puzzleToken]
+  );
+
+  const autoSaveWishDraft = useCallback(
+    (nextText: string) => {
+      try {
+        if (nextText.trim()) localStorage.setItem('spotfree_final_wish_draft', nextText);
+        else localStorage.removeItem('spotfree_final_wish_draft');
+      } catch {}
+      if (wishAutoTimerRef.current) window.clearTimeout(wishAutoTimerRef.current);
+      if (!nextText.trim()) {
+        setWishAutoState('idle');
+        return;
+      }
+      setWishAutoState('saving');
+      wishAutoTimerRef.current = window.setTimeout(async () => {
+        try {
+          await fetch(
+            `${apiBaseUrl}/special/final-hearts/draft${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
+            {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'Content-Type': 'application/json',
+                ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}),
+              },
+              body: JSON.stringify({ text: nextText.trim() }),
+            }
+          );
+        } catch {}
+        setWishAutoState('saved');
+      }, 650);
+    },
+    [apiBaseUrl, puzzleToken]
+  );
+
   const handleSaveWish = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (wishAutoTimerRef.current) window.clearTimeout(wishAutoTimerRef.current);
     const cleaned = wishDraft.trim();
     if (!cleaned) {
       setWishFeedback('Write something sweet before saving it to the heart 💗');
@@ -750,6 +846,7 @@ export default function HeartPuzzleSurprise({
         `${apiBaseUrl}/special/final-hearts/message${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
         {
           method: 'POST',
+          keepalive: true,
           headers: {
             'Content-Type': 'application/json',
             ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}),
@@ -761,8 +858,12 @@ export default function HeartPuzzleSurprise({
         const data = await res.json();
         const nextList: FloatingWishMsg[] = data.data?.messages || [...wishMessages, data.entry];
         setWishMessages(nextList);
-        try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+        try {
+          localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList));
+          localStorage.removeItem('spotfree_final_wish_draft');
+        } catch {}
         setWishDraft('');
+        setWishAutoState('saved');
         triggerHeartBlast(3);
         setWishFeedback('Your message is now saved & floating inside its own heart! 💗✨');
       } else {
@@ -776,8 +877,12 @@ export default function HeartPuzzleSurprise({
       };
       const nextList = [...wishMessages, fallbackEntry];
       setWishMessages(nextList);
-      try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+      try {
+        localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList));
+        localStorage.removeItem('spotfree_final_wish_draft');
+      } catch {}
       setWishDraft('');
+      setWishAutoState('saved');
       triggerHeartBlast(3);
       setWishFeedback('Saved in your floating heart on this device! 💗');
     } finally {
@@ -1937,7 +2042,10 @@ export default function HeartPuzzleSurprise({
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      onClick={() => setPermChoice('yes')}
+                      onClick={() => {
+                        setPermChoice('yes');
+                        autoSavePermission('yes', permCustom, true);
+                      }}
                       className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${
                         permChoice === 'yes'
                           ? 'bg-gradient-to-r from-rose-500 to-pink-500 border-pink-200 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)] scale-[1.02]'
@@ -1948,7 +2056,10 @@ export default function HeartPuzzleSurprise({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPermChoice('no')}
+                      onClick={() => {
+                        setPermChoice('no');
+                        autoSavePermission('no', permCustom, true);
+                      }}
                       className={`min-h-[46px] rounded-2xl border font-bold text-sm transition-all touch-manipulation ${
                         permChoice === 'no'
                           ? 'bg-gradient-to-r from-zinc-600 to-rose-900 border-rose-300 text-white scale-[1.02]'
@@ -1960,14 +2071,25 @@ export default function HeartPuzzleSurprise({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider text-pink-200/80 mb-1.5 font-semibold">
-                      Your own answer (optional)
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-[11px] uppercase tracking-wider text-pink-200/80 font-semibold">
+                        Your own answer (optional)
+                      </label>
+                      {permAutoState !== 'idle' && (
+                        <span className="text-[11px] text-amber-200/90 font-medium">
+                          {permAutoState === 'saving' ? 'Saving...' : '✓ Saved automatically'}
+                        </span>
+                      )}
+                    </div>
                     <textarea
                       rows={3}
                       maxLength={500}
                       value={permCustom}
-                      onChange={(e) => setPermCustom(e.target.value)}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setPermCustom(v);
+                        autoSavePermission(permChoice, v, false);
+                      }}
                       placeholder="Write your own answer here..."
                       className="w-full rounded-2xl bg-black/45 border border-pink-300/30 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none"
                     />
@@ -2034,14 +2156,25 @@ export default function HeartPuzzleSurprise({
                   Write anything here... it will live inside a floating heart 💗
                 </h3>
                 <form onSubmit={handleSaveWish} className="space-y-3">
-                  <textarea
-                    rows={3}
-                    maxLength={500}
-                    value={wishDraft}
-                    onChange={(e) => setWishDraft(e.target.value)}
-                    placeholder="You can say anything here... ❤️"
-                    className="w-full rounded-2xl bg-black/45 border border-pink-300/35 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none"
-                  />
+                  <div className="space-y-1">
+                    {wishAutoState !== 'idle' && (
+                      <p className="text-right text-[11px] text-amber-200/90 font-medium px-1">
+                        {wishAutoState === 'saving' ? 'Saving message...' : '✓ Saved automatically'}
+                      </p>
+                    )}
+                    <textarea
+                      rows={3}
+                      maxLength={500}
+                      value={wishDraft}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setWishDraft(v);
+                        autoSaveWishDraft(v);
+                      }}
+                      placeholder="You can say anything here... ❤️"
+                      className="w-full rounded-2xl bg-black/45 border border-pink-300/35 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 resize-none"
+                    />
+                  </div>
                   {wishFeedback && (
                     <p className="text-xs sm:text-sm text-amber-100 bg-pink-500/20 border border-pink-300/35 rounded-xl px-3.5 py-2">
                       {wishFeedback}
