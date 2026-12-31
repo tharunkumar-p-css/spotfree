@@ -491,6 +491,31 @@ def post_final_heart_draft():
         db.close()
 
 
+@app.route("/api/special/final-hearts/message/<msg_id>", methods=["PUT", "PATCH"])
+def update_final_heart_msg(msg_id: str):
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        code, body = special_service.update_final_heart_message(db, msg_id, str(data.get("text") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.delete("/api/special/final-hearts/message/<msg_id>")
+def remove_final_heart_msg(msg_id: str):
+    db = SessionLocal()
+    try:
+        if not _puzzle_or_admin_allowed(db):
+            return jsonify({"detail": "Complete the heart puzzle first."}), 403
+        code, body = special_service.delete_final_heart_message(db, msg_id)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
 @app.get("/api/songs")
 def get_songs():
     query_text = (request.args.get("q") or "").strip().lower()

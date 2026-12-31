@@ -543,6 +543,40 @@ def post_final_heart_draft(
     return {"ok": True, "data": updated}
 
 
+@app.put("/api/special/final-hearts/message/{msg_id}")
+@app.patch("/api/special/final-hearts/message/{msg_id}")
+def update_final_heart_msg(
+    msg_id: str,
+    payload: dict = Body(...),
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    code, body = special_service.update_final_heart_message(db, msg_id, str(payload.get("text") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.delete("/api/special/final-hearts/message/{msg_id}")
+def remove_final_heart_msg(
+    msg_id: str,
+    pt: Optional[str] = Query(default=None),
+    x_puzzle_token: Optional[str] = Header(default=None),
+    spotfree_puzzle_token: Optional[str] = Cookie(default=None),
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
+        raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
+    code, body = special_service.delete_final_heart_message(db, msg_id)
+    return JSONResponse(status_code=code, content=body)
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),

@@ -59,6 +59,33 @@ interface FloatingWishMsg {
   id: string;
   text: string;
   saved_at: string;
+  edited_at?: string;
+}
+
+function formatKeepsakeTime(iso?: string, editedIso?: string): string {
+  if (!iso) return '';
+  try {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return '';
+    const dateStr = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `${dateStr} • ${timeStr}${editedIso ? ' (edited)' : ''}`;
+  } catch {
+    return '';
+  }
+}
+
+function permissionReplyText(choice: 'yes' | 'no' | null | undefined, custom?: string): string {
+  if (choice === 'yes') {
+    return 'Yay! Ennodaiya Angry Bird forever! Thank you for making my heart so happy ❤️✨';
+  }
+  if (choice === 'no') {
+    return "Ayyo, okay Angry Bird 🙈 I'll still care for you the exact same way — and maybe ask again one day 😉❤️";
+  }
+  if (custom && custom.trim()) {
+    return 'Your sweet words are saved straight in my heart forever 💌';
+  }
+  return '';
 }
 
 interface PermissionReply {
@@ -523,6 +550,11 @@ export default function HeartPuzzleSurprise({
   const [wishBusy, setWishBusy] = useState<boolean>(false);
   const [wishFeedback, setWishFeedback] = useState<string | null>(null);
   const [readingWish, setReadingWish] = useState<FloatingWishMsg | null>(null);
+  const [isEditingWish, setIsEditingWish] = useState<boolean>(false);
+  const [editingWishText, setEditingWishText] = useState<string>('');
+  const [confirmDeleteWish, setConfirmDeleteWish] = useState<boolean>(false);
+  const [wishActionBusy, setWishActionBusy] = useState<boolean>(false);
+  const [wishActionError, setWishActionError] = useState<string | null>(null);
   const [bursts, setBursts] = useState<BurstParticle[]>([]);
   const [dragging, setDragging] = useState<{
     id: number;
@@ -1105,6 +1137,92 @@ export default function HeartPuzzleSurprise({
     setFinaleBeat(beat);
     setFinalePaused(false);
     setStage('finale');
+  };
+
+  const handleSaveEditedWish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!readingWish) return;
+    const cleaned = editingWishText.trim();
+    if (!cleaned) {
+      setWishActionError('Message cannot be empty 💗');
+      return;
+    }
+    setWishActionBusy(true);
+    setWishActionError(null);
+    const localUpdated: FloatingWishMsg = {
+      ...readingWish,
+      text: cleaned,
+      edited_at: new Date().toISOString(),
+    };
+    try {
+      const res = await fetch(
+        `${apiBaseUrl}/special/final-hearts/message/${encodeURIComponent(readingWish.id)}${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : {}),
+          },
+          body: JSON.stringify({ text: cleaned }),
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const nextList: FloatingWishMsg[] = data.data?.messages || wishMessages.map((m) => (m.id === readingWish.id ? data.entry || localUpdated : m));
+        setWishMessages(nextList);
+        setReadingWish(data.entry || localUpdated);
+        try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+        setIsEditingWish(false);
+        return;
+      }
+      throw new Error('HTTP ' + res.status);
+    } catch {
+      const nextList = wishMessages.map((m) => (m.id === readingWish.id ? localUpdated : m));
+      setWishMessages(nextList);
+      setReadingWish(localUpdated);
+      try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+      setIsEditingWish(false);
+    } finally {
+      setWishActionBusy(false);
+    }
+  };
+
+  const handleDeleteWish = async () => {
+    if (!readingWish) return;
+    setWishActionBusy(true);
+    setWishActionError(null);
+    const targetId = readingWish.id;
+    try {
+      const res = await fetch(
+        `${apiBaseUrl}/special/final-hearts/message/${encodeURIComponent(targetId)}${puzzleToken ? `?pt=${encodeURIComponent(puzzleToken)}` : ''}`,
+        {
+          method: 'DELETE',
+          headers: puzzleToken ? { 'X-Puzzle-Token': puzzleToken } : undefined,
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const nextList: FloatingWishMsg[] = data.data?.messages || wishMessages.filter((m) => m.id !== targetId);
+        setWishMessages(nextList);
+        try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+      } else {
+        const nextList = wishMessages.filter((m) => m.id !== targetId);
+        setWishMessages(nextList);
+        try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+      }
+      setReadingWish(null);
+      setConfirmDeleteWish(false);
+      setIsEditingWish(false);
+    } catch {
+      const nextList = wishMessages.filter((m) => m.id !== targetId);
+      setWishMessages(nextList);
+      try { localStorage.setItem('spotfree_final_wishes', JSON.stringify(nextList)); } catch {}
+      setReadingWish(null);
+      setConfirmDeleteWish(false);
+      setIsEditingWish(false);
+    } finally {
+      setWishActionBusy(false);
+    }
   };
 
   const handleOpenVideo = () => {
@@ -2102,13 +2220,25 @@ export default function HeartPuzzleSurprise({
                   )}
 
                   {permSaved && (
-                    <div className="rounded-xl bg-white/5 border border-pink-200/20 px-4 py-2.5 text-center text-xs text-pink-100/90 space-y-1">
-                      <span className="font-semibold text-amber-200">Saved Answer:</span>{' '}
-                      <span>
-                        {permSaved.choice === 'yes' ? 'Yes ❤️' : permSaved.choice === 'no' ? 'No 🙈' : ''}
-                        {permSaved.choice && permSaved.custom_answer ? ' • ' : ''}
-                        {permSaved.custom_answer}
-                      </span>
+                    <div className="rounded-2xl bg-gradient-to-br from-rose-500/20 via-pink-500/15 to-amber-400/10 border border-pink-200/35 px-4 py-3.5 text-center space-y-1.5">
+                      <p className="text-xs text-pink-100/90">
+                        <span className="font-semibold text-amber-200">Saved Answer:</span>{' '}
+                        <span>
+                          {permSaved.choice === 'yes' ? 'Yes ❤️' : permSaved.choice === 'no' ? 'No 🙈' : ''}
+                          {permSaved.choice && permSaved.custom_answer ? ' • ' : ''}
+                          {permSaved.custom_answer}
+                        </span>
+                      </p>
+                      {permissionReplyText(permSaved.choice, permSaved.custom_answer) && (
+                        <p className="special-script text-lg sm:text-xl text-rose-50 leading-snug pt-0.5">
+                          {permissionReplyText(permSaved.choice, permSaved.custom_answer)}
+                        </p>
+                      )}
+                      {permSaved.saved_at && (
+                        <p className="text-[10px] text-pink-200/65">
+                          {formatKeepsakeTime(permSaved.saved_at)}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -2201,17 +2331,28 @@ export default function HeartPuzzleSurprise({
                     <button
                       key={msg.id}
                       type="button"
-                      onClick={() => setReadingWish(msg)}
+                      onClick={() => {
+                        setReadingWish(msg);
+                        setIsEditingWish(false);
+                        setEditingWishText(msg.text);
+                        setConfirmDeleteWish(false);
+                        setWishActionError(null);
+                      }}
                       style={{
                         ['--wf-dur' as string]: `${4.2 + (idx % 4) * 0.65}s`,
                         ['--wf-delay' as string]: `${(idx % 5) * 0.35}s`,
                       }}
-                      className="hp-wish-float max-w-[230px] rounded-full px-5 py-3 bg-gradient-to-br from-rose-500/35 via-pink-500/30 to-fuchsia-500/30 border border-pink-200/50 shadow-[0_0_26px_rgba(244,114,182,0.4)] hover:scale-105 transition-transform text-center touch-manipulation"
+                      className="hp-wish-float max-w-[235px] rounded-full px-5 py-3 bg-gradient-to-br from-rose-500/35 via-pink-500/30 to-fuchsia-500/30 border border-pink-200/50 shadow-[0_0_26px_rgba(244,114,182,0.4)] hover:scale-105 transition-transform text-center touch-manipulation"
                     >
                       <span className="block text-xl leading-none mb-1">💗</span>
                       <span className="block special-script text-base sm:text-lg text-rose-50 line-clamp-2 leading-snug">
                         {msg.text}
                       </span>
+                      {msg.saved_at && (
+                        <span className="block text-[9px] text-pink-100/70 mt-1">
+                          {formatKeepsakeTime(msg.saved_at, msg.edited_at)}
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -2221,23 +2362,116 @@ export default function HeartPuzzleSurprise({
             {readingWish && (
               <div
                 className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-                onClick={() => setReadingWish(null)}
+                onClick={() => {
+                  setReadingWish(null);
+                  setIsEditingWish(false);
+                  setConfirmDeleteWish(false);
+                }}
               >
                 <div
                   className="hp-stage-enter max-w-md w-full rounded-3xl border border-pink-200/50 bg-gradient-to-b from-[#2f071b] to-[#17030d] p-6 sm:p-8 text-center space-y-4 shadow-[0_0_65px_rgba(244,114,182,0.45)]"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <span className="text-5xl inline-block hp-heartbeat">💗</span>
-                  <p className="special-script text-2xl sm:text-3xl text-rose-50 leading-relaxed whitespace-pre-line">
-                    {readingWish.text}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setReadingWish(null)}
-                    className="min-h-[42px] px-6 py-2 rounded-full bg-rose-500/30 hover:bg-rose-500/50 border border-pink-200/40 text-rose-50 text-xs sm:text-sm font-semibold"
-                  >
-                    Close Heart 💗
-                  </button>
+                  <div className="space-y-1">
+                    <span className="text-5xl inline-block hp-heartbeat">💗</span>
+                    {readingWish.saved_at && (
+                      <p className="text-[11px] uppercase tracking-wider text-amber-200/80 font-medium">
+                        {formatKeepsakeTime(readingWish.saved_at, readingWish.edited_at)}
+                      </p>
+                    )}
+                  </div>
+
+                  {isEditingWish ? (
+                    <form onSubmit={handleSaveEditedWish} className="space-y-3 text-left">
+                      <textarea
+                        rows={4}
+                        maxLength={500}
+                        value={editingWishText}
+                        onChange={(e) => setEditingWishText(e.target.value)}
+                        className="w-full rounded-2xl bg-black/45 border border-pink-300/40 px-4 py-3 text-sm text-rose-50 placeholder-pink-200/45 focus:outline-none focus:border-pink-300 resize-none"
+                      />
+                      {wishActionError && (
+                        <p className="text-xs text-rose-200 text-center">{wishActionError}</p>
+                      )}
+                      <div className="flex items-center justify-center gap-2.5">
+                        <button
+                          type="submit"
+                          disabled={wishActionBusy}
+                          className="hp-btn-magic min-h-[40px] px-5 py-2 rounded-full text-white text-xs sm:text-sm font-bold disabled:opacity-50"
+                        >
+                          {wishActionBusy ? 'Saving...' : 'Save Changes 💗'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsEditingWish(false);
+                            setEditingWishText(readingWish.text);
+                            setWishActionError(null);
+                          }}
+                          className="min-h-[40px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-rose-100 text-xs sm:text-sm font-semibold"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <p className="special-script text-2xl sm:text-3xl text-rose-50 leading-relaxed whitespace-pre-line">
+                        {readingWish.text}
+                      </p>
+
+                      {confirmDeleteWish ? (
+                        <div className="rounded-2xl bg-rose-950/70 border border-rose-400/40 p-3.5 space-y-2.5">
+                          <p className="text-xs text-rose-100">Delete this floating heart message?</p>
+                          <div className="flex items-center justify-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={wishActionBusy}
+                              onClick={handleDeleteWish}
+                              className="min-h-[38px] px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold disabled:opacity-50"
+                            >
+                              {wishActionBusy ? 'Deleting...' : 'Yes, Delete'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteWish(false)}
+                              className="min-h-[38px] px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-rose-100 text-xs font-semibold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingWishText(readingWish.text);
+                              setIsEditingWish(true);
+                              setWishActionError(null);
+                            }}
+                            className="min-h-[40px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-pink-200/30 text-pink-100 text-xs sm:text-sm font-semibold"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteWish(true)}
+                            className="min-h-[40px] px-4 py-2 rounded-full bg-rose-950/60 hover:bg-rose-900/70 border border-rose-400/35 text-rose-200 text-xs sm:text-sm font-semibold"
+                          >
+                            🗑️ Delete
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setReadingWish(null)}
+                            className="min-h-[40px] px-5 py-2 rounded-full bg-rose-500/30 hover:bg-rose-500/50 border border-pink-200/40 text-rose-50 text-xs sm:text-sm font-semibold"
+                          >
+                            Close 💗
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
             )}

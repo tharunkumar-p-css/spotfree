@@ -672,3 +672,55 @@ def add_final_heart_message(db: Session, text: str) -> Tuple[int, dict]:
     db.commit()
     return 200, {"ok": True, "entry": entry, "data": {"permission": data["permission"], "messages": messages, "draft": None}}
 
+
+def update_final_heart_message(db: Session, msg_id: str, new_text: str) -> Tuple[int, dict]:
+    import json
+
+    clean_text = (new_text or "").strip()[:500]
+    if not clean_text:
+        return 400, {"ok": False, "detail": "Message cannot be empty."}
+
+    data = get_final_hearts_data(db)
+    messages = list(data["messages"])
+    updated_entry = None
+    for idx, item in enumerate(messages):
+        if str(item.get("id")) == str(msg_id):
+            updated_entry = {
+                **item,
+                "text": clean_text,
+                "edited_at": get_ist_now().isoformat(),
+            }
+            messages[idx] = updated_entry
+            break
+
+    if updated_entry is None:
+        return 404, {"ok": False, "detail": "Message not found."}
+
+    row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_MESSAGES_KEY).first()
+    if not row:
+        row = models.SpecialMeta(key=FINAL_MESSAGES_KEY, value=json.dumps(messages, ensure_ascii=False))
+        db.add(row)
+    else:
+        row.value = json.dumps(messages, ensure_ascii=False)
+    db.commit()
+    return 200, {"ok": True, "entry": updated_entry, "data": {"permission": data["permission"], "messages": messages, "draft": data["draft"]}}
+
+
+def delete_final_heart_message(db: Session, msg_id: str) -> Tuple[int, dict]:
+    import json
+
+    data = get_final_hearts_data(db)
+    messages = list(data["messages"])
+    remaining = [item for item in messages if str(item.get("id")) != str(msg_id)]
+    if len(remaining) == len(messages):
+        return 404, {"ok": False, "detail": "Message not found."}
+
+    row = db.query(models.SpecialMeta).filter(models.SpecialMeta.key == FINAL_MESSAGES_KEY).first()
+    if not row:
+        row = models.SpecialMeta(key=FINAL_MESSAGES_KEY, value=json.dumps(remaining, ensure_ascii=False))
+        db.add(row)
+    else:
+        row.value = json.dumps(remaining, ensure_ascii=False)
+    db.commit()
+    return 200, {"ok": True, "data": {"permission": data["permission"], "messages": remaining, "draft": data["draft"]}}
+
