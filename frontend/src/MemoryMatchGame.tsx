@@ -56,9 +56,9 @@ const EXACT_SURPRISE_MSG =
   'Just like Bubu and Dudu, always keep smiling! 🥹💝';
 
 const SURPRISE_BY_DIFFICULTY: Record<Difficulty, string> = {
-  easy: 'Nee enna cuteee-nu sollumbodhellaam romba shy-ah feel pannuren. But nee dhaan cuteeee, cutest person! 😍❤️',
-  medium: EXACT_SURPRISE_MSG,
-  hard: EXACT_SURPRISE_MSG,
+  easy: 'Unkooda irundha memories ellame romba beautiful-ah, happy-ah irukku. ❤️',
+  medium: 'Nee enna cuteee-nu sollumbodhellaam romba shy-ah feel pannuren. But nee dhaan cuteeee, cutest person! 😍❤️',
+  hard: 'Nee enakku evlo space kuduthu irukka theriyuma? En life-la yaarum idhu maari space kuduthadhu kidayaadhu. Naan sollirukken-la, endha girl-um en kitta pesa maattaanga, enna oru person-ah kooda mathikka maattaanga. Aana nee enna oru person-ah mathichu, en kooda vara... Adha word-la ippo solla mudiyala. ❤️',
 };
 
 function formatTime(sec: number): string {
