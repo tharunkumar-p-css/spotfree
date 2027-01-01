@@ -7060,6 +7060,12 @@ const EXACT_SURPRISE_MSG =
   'Some memories are small, but they make our days special.\n\n' +
   'Just like Bubu and Dudu, always keep smiling! 🥹💝';
 
+const SURPRISE_BY_DIFFICULTY = {
+  easy: 'Nee enna cuteee-nu sollumbodhellaam romba shy-ah feel pannuren. But nee dhaan cuteeee, cutest person! 😍❤️',
+  medium: EXACT_SURPRISE_MSG,
+  hard: EXACT_SURPRISE_MSG,
+};
+
 function formatTime(sec) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -7283,6 +7289,7 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
   if (!soundRef.current && typeof window !== 'undefined') soundRef.current = createMatchSound();
 
   const totalPairs = DIFF_CONFIG[difficulty].pairs;
+  const activeSurpriseMsg = SURPRISE_BY_DIFFICULTY[difficulty];
   const heroBearImg = `${apiBaseUrl.replace(/\/+$/, '')}/special/treasure/media/bubu_dudu_heart.jpg`;
 
   const loadSavedState = useCallback(async () => {
@@ -7315,15 +7322,15 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
     setTypedCount(0);
     const timer = window.setInterval(() => {
       setTypedCount((prev) => {
-        if (prev + 1 >= EXACT_SURPRISE_MSG.length) {
+        if (prev + 1 >= activeSurpriseMsg.length) {
           window.clearInterval(timer);
-          return EXACT_SURPRISE_MSG.length;
+          return activeSurpriseMsg.length;
         }
         return prev + 1;
       });
     }, 32);
     return () => window.clearInterval(timer);
-  }, [screen, envOpen]);
+  }, [screen, envOpen, activeSurpriseMsg]);
 
   const startRound = (diff) => {
     setDifficulty(diff);
@@ -7809,7 +7816,7 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
           ) : (
             <div className="hp-stage-enter max-w-lg w-full rounded-[2rem] border border-amber-200/45 bg-[#24102d]/88 backdrop-blur-xl p-6 sm:p-8 shadow-2xl space-y-5">
               <p className="special-script text-2xl sm:text-3xl text-rose-50 whitespace-pre-line break-words leading-relaxed min-h-[150px]">
-                {EXACT_SURPRISE_MSG.slice(0, typedCount)}
+                {activeSurpriseMsg.slice(0, typedCount)}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-pink-200/20">
@@ -7844,6 +7851,7 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
     </div>
   );
 }
+
 
 
 
