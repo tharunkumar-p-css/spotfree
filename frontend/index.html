@@ -4167,11 +4167,15 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
   const [windowNoteInput, setWindowNoteInput] = useState('');
   const [windowNoteBusy, setWindowNoteBusy] = useState(false);
   const [openHeartNote, setOpenHeartNote] = useState(null);
+  const [editingNoteText, setEditingNoteText] = useState('');
+  const [isEditingWindowNote, setIsEditingWindowNote] = useState(false);
 
-  // Diary state
+  // Diary state (auto-saves directly into SQLite & renders inside a glowing heart)
   const [diaryInput, setDiaryInput] = useState('');
   const [diaryMode, setDiaryMode] = useState('write');
   const [diarySaving, setDiarySaving] = useState(false);
+  const [diaryAutoStatus, setDiaryAutoStatus] = useState('idle');
+  const diaryTimerRef = useRef(null);
 
   const mediaBase = `${apiBaseUrl.replace(/\/+$/, '')}/special/midnight/media`;
 
@@ -4488,27 +4492,90 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
       if (res.ok && data.state) {
         setState(data.state);
         setOpenHeartNote((cur) => (cur && cur.id === noteId ? null : cur));
+        setIsEditingWindowNote(false);
         flashNotice('Heart message removed.');
       }
     } catch {}
   };
 
-  // Diary handlers
-  const saveDiaryDraft = async (val) => {
+  const handleUpdateWindowNote = async (noteId) => {
+    const text = editingNoteText.trim();
+    if (!text) {
+      flashNotice('Write something first ❤️');
+      return;
+    }
+    setWindowNoteBusy(true);
     try {
-      await fetch(`${apiBaseUrl}/special/midnight/diary`, {
-        method: 'POST',
-        keepalive: true,
+      const res = await fetch(`${apiBaseUrl}/special/midnight/window/note/${noteId}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: val, is_draft: true }),
+        body: JSON.stringify({ text }),
       });
-    } catch {}
+      const data = await res.json();
+      if (res.ok && data.state) {
+        setState(data.state);
+        if (data.note) setOpenHeartNote(data.note);
+        setIsEditingWindowNote(false);
+        flashNotice('Updated inside this heart ❤️');
+      } else {
+        flashNotice(data.detail || 'Could not update message.');
+      }
+    } catch {
+      flashNotice('Network error while updating.');
+    } finally {
+      setWindowNoteBusy(false);
+    }
   };
+
+  // Diary handlers — auto-save directly to `diary_text` so words always stay saved inside the heart
+  const persistDiaryNow = useCallback(async (val, keepalive = false) => {
+    setDiaryAutoStatus('saving');
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/diary`, {
+        method: 'POST',
+        keepalive,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: val, is_draft: false }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.state) setState(data.state);
+        setDiaryAutoStatus('saved');
+      } else {
+        setDiaryAutoStatus('idle');
+      }
+    } catch {
+      setDiaryAutoStatus('idle');
+    }
+  }, [apiBaseUrl]);
+
+  const scheduleDiaryAutoSave = (val) => {
+    setDiaryAutoStatus('saving');
+    if (diaryTimerRef.current !== null) {
+      window.clearTimeout(diaryTimerRef.current);
+    }
+    diaryTimerRef.current = window.setTimeout(() => {
+      diaryTimerRef.current = null;
+      persistDiaryNow(val);
+    }, 650);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (diaryTimerRef.current !== null) {
+        window.clearTimeout(diaryTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSaveDiary = async () => {
     if (!diaryInput.trim()) {
       flashNotice('Un manasula irukkuradha ezhuthu... ❤️');
       return;
+    }
+    if (diaryTimerRef.current !== null) {
+      window.clearTimeout(diaryTimerRef.current);
+      diaryTimerRef.current = null;
     }
     setDiarySaving(true);
     try {
@@ -4520,8 +4587,9 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
       const data = await res.json();
       if (res.ok && data.state) {
         setState(data.state);
+        setDiaryAutoStatus('saved');
         setDiaryMode('read');
-        flashNotice('Saved forever in Our Diary ❤️');
+        flashNotice('Saved forever in the heart ❤️');
       } else {
         flashNotice('Could not save diary right now.');
       }
@@ -4903,54 +4971,168 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
                 onPointerCancel={() => { drawingRef.current.active = false; }}
               />
 
-              {/* Floating Saved Heart Messages right over the Frosted Glass Window */}
+              {/* Each Saved Rain-Window Message Floating Separately Inside Its Own Glowing Heart */}
               {(state.window_notes || []).length > 0 && (
-                <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap gap-2.5 max-h-[34%] overflow-y-auto">
-                  {state.window_notes.map((n, idx) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => setOpenHeartNote(n)}
-                      className="pointer-events-auto th-cup-bob px-3 py-1.5 rounded-full bg-rose-500/80 hover:bg-rose-400/95 border border-rose-200/75 text-white shadow-[0_0_18px_rgba(244,63,94,0.75)] flex items-center gap-1.5 text-xs font-semibold max-w-[180px] touch-manipulation"
-                      style={{ ['--dur']: `${3.2 + (idx % 4) * 0.45}s`, ['--delay']: `${(idx % 5) * 0.25}s` }}
-                    >
-                      <span>❤️</span>
-                      <span className="truncate">{n.text}</span>
-                    </button>
-                  ))}
+                <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-center sm:justify-start gap-3 max-h-[42%] overflow-y-auto th-heart-scrollbar pb-1">
+                  {state.window_notes.map((n, idx) => {
+                    const gId = `mr-win-h-${idx % 3}`;
+                    const shortText = n.text.length > 26 ? `${n.text.slice(0, 26)}…` : n.text;
+                    return (
+                      <button
+                        key={n.id}
+                        type="button"
+                        onClick={() => {
+                          setOpenHeartNote(n);
+                          setEditingNoteText(n.text);
+                          setIsEditingWindowNote(false);
+                        }}
+                        title={n.text}
+                        className="pointer-events-auto th-cup-bob relative w-[108px] h-[98px] sm:w-[122px] sm:h-[110px] flex items-center justify-center hover:scale-110 active:scale-95 transition-transform touch-manipulation"
+                        style={{
+                          ['--dur']: `${3.4 + (idx % 4) * 0.45}s`,
+                          ['--delay']: `${(idx % 5) * 0.28}s`,
+                          filter: 'drop-shadow(0 0 14px rgba(244,63,94,0.72)) drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
+                        }}
+                      >
+                        <svg viewBox="0 0 140 128" className="absolute inset-0 w-full h-full" aria-hidden="true">
+                          <defs>
+                            <radialGradient id={gId} cx="36%" cy="28%" r="74%">
+                              <stop offset="0%" stopColor={idx % 3 === 1 ? '#fef3c7' : idx % 3 === 2 ? '#fae8ff' : '#ffe4ec'} />
+                              <stop offset="35%" stopColor={idx % 3 === 1 ? '#fb7185' : idx % 3 === 2 ? '#e879f9' : '#f472b6'} />
+                              <stop offset="78%" stopColor={idx % 3 === 1 ? '#e11d48' : idx % 3 === 2 ? '#a21caf' : '#be123c'} />
+                              <stop offset="100%" stopColor="#4c0519" />
+                            </radialGradient>
+                          </defs>
+                          <path
+                            d="M70 119 C68 117 8 78 8 40 C8 17 26 6 46 6 C59 6 66 14 70 24 C74 14 81 6 94 6 C114 6 132 17 132 40 C132 78 72 117 70 119 Z"
+                            fill={`url(#${gId})`}
+                            stroke="rgba(255,241,242,0.85)"
+                            strokeWidth="2.5"
+                          />
+                          <ellipse cx="44" cy="30" rx="16" ry="8" transform="rotate(-24 44 30)" fill="rgba(255,255,255,0.34)" />
+                        </svg>
+                        <span
+                          className="relative z-10 w-[66%] mb-[10%] text-[10px] sm:text-[11px] font-bold text-white text-center leading-tight line-clamp-2 break-words"
+                          style={{ textShadow: '0 1px 4px rgba(76,5,25,0.85)' }}
+                        >
+                          {shortText}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Opened Glowing Heart Message Card */}
+              {/* Opened Individual Message Inside a LARGE Glowing 3D Heart */}
               {openHeartNote && (
                 <div
-                  className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
-                  onClick={() => setOpenHeartNote(null)}
+                  className="absolute inset-0 z-30 flex flex-col items-center justify-center p-4 bg-black/60 backdrop-blur-[3px] gap-4"
+                  onClick={() => {
+                    setOpenHeartNote(null);
+                    setIsEditingWindowNote(false);
+                  }}
                 >
                   <div
-                    className="hp-stage-enter relative max-w-sm w-full rounded-3xl border border-rose-200/60 bg-gradient-to-br from-[#3b0b22]/95 via-[#28081a]/95 to-[#14040e]/95 p-6 text-center shadow-[0_0_55px_rgba(244,63,94,0.45)] space-y-3"
+                    className="hp-stage-enter relative w-[290px] h-[265px] sm:w-[370px] sm:h-[336px] flex items-center justify-center"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <span className="text-4xl inline-block hp-heartbeat">❤️</span>
-                    <p className="special-script text-2xl sm:text-3xl text-rose-50 whitespace-pre-wrap break-words leading-relaxed">
-                      {openHeartNote.text}
-                    </p>
-                    <div className="flex items-center justify-center gap-2 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setOpenHeartNote(null)}
-                        className="min-h-[36px] px-4 rounded-full bg-white/15 hover:bg-white/25 text-rose-50 text-xs font-semibold touch-manipulation"
-                      >
-                        Close
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteWindowNote(openHeartNote.id)}
-                        className="min-h-[36px] px-3.5 rounded-full bg-rose-500/25 hover:bg-rose-500/45 border border-rose-300/35 text-rose-100 text-xs font-semibold touch-manipulation"
-                      >
-                        Delete
-                      </button>
+                    <div
+                      className="hp-aura-breath pointer-events-none absolute inset-[-10%] rounded-full"
+                      style={{
+                        background: 'radial-gradient(circle, rgba(244,63,94,0.45) 0%, rgba(236,72,153,0.16) 52%, transparent 74%)',
+                      }}
+                    />
+                    <svg
+                      viewBox="0 0 320 290"
+                      className="absolute inset-0 w-full h-full drop-shadow-[0_18px_42px_rgba(244,63,94,0.6)]"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <radialGradient id="mr-win-big-heart" cx="38%" cy="30%" r="74%">
+                          <stop offset="0%" stopColor="#ffe4ec" />
+                          <stop offset="34%" stopColor="#fb7185" />
+                          <stop offset="76%" stopColor="#e11d48" />
+                          <stop offset="100%" stopColor="#881337" />
+                        </radialGradient>
+                      </defs>
+                      <path
+                        d="M 160 272 C 154 268 18 182 18 94 C 18 42 58 14 106 14 C 134 14 150 32 160 54 C 170 32 186 14 214 14 C 262 14 302 42 302 94 C 302 182 166 268 160 272 Z"
+                        fill="url(#mr-win-big-heart)"
+                        stroke="rgba(255,241,242,0.88)"
+                        strokeWidth="3.5"
+                      />
+                      <ellipse cx="98" cy="70" rx="38" ry="20" transform="rotate(-24 98 70)" fill="rgba(255,255,255,0.3)" />
+                    </svg>
+
+                    <div className="relative z-10 w-[68%] h-[54%] mb-[9%] flex items-center justify-center overflow-y-auto th-heart-scrollbar px-2 py-1">
+                      {isEditingWindowNote ? (
+                        <textarea
+                          rows={4}
+                          maxLength={600}
+                          value={editingNoteText}
+                          onChange={(e) => setEditingNoteText(e.target.value)}
+                          className="w-full h-full bg-black/20 rounded-xl p-2 text-center text-white placeholder-rose-100/60 focus:outline-none resize-none special-script text-base sm:text-lg leading-snug"
+                          autoFocus
+                        />
+                      ) : (
+                        <p
+                          className={`special-script text-white text-center whitespace-pre-wrap break-words font-semibold ${
+                            openHeartNote.text.length > 180
+                              ? 'text-xs sm:text-sm leading-snug'
+                              : openHeartNote.text.length > 80
+                              ? 'text-sm sm:text-base leading-snug'
+                              : 'text-lg sm:text-2xl leading-relaxed'
+                          }`}
+                          style={{ textShadow: '0 1px 6px rgba(76,5,25,0.78)' }}
+                        >
+                          {openHeartNote.text}
+                        </p>
+                      )}
                     </div>
+                  </div>
+
+                  <div
+                    className="relative z-10 flex flex-wrap items-center justify-center gap-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {isEditingWindowNote ? (
+                      <button
+                        type="button"
+                        disabled={windowNoteBusy}
+                        onClick={() => handleUpdateWindowNote(openHeartNote.id)}
+                        className="min-h-[38px] px-5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold shadow touch-manipulation"
+                      >
+                        {windowNoteBusy ? 'Saving...' : 'Save in Heart ❤️'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingNoteText(openHeartNote.text);
+                          setIsEditingWindowNote(true);
+                        }}
+                        className="min-h-[38px] px-4 rounded-full bg-white/15 hover:bg-white/25 border border-rose-200/40 text-rose-50 text-xs font-semibold touch-manipulation"
+                      >
+                        ✏️ Edit
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteWindowNote(openHeartNote.id)}
+                      className="min-h-[38px] px-4 rounded-full bg-rose-950/80 hover:bg-rose-800/80 border border-rose-300/35 text-rose-100 text-xs font-semibold touch-manipulation"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenHeartNote(null);
+                        setIsEditingWindowNote(false);
+                      }}
+                      className="min-h-[38px] px-4 rounded-full bg-white/10 hover:bg-white/20 text-rose-50 text-xs font-semibold touch-manipulation"
+                    >
+                      Close
+                    </button>
                   </div>
                 </div>
               )}
@@ -5059,13 +5241,25 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
                 </div>
 
                 <div className="mr-diary-page p-5 sm:p-8 flex flex-col gap-4 text-[#2f1a0d]">
-                  <div className="border-b border-[#8d6741]/30 pb-2">
-                    <h2 className="special-serif text-2xl sm:text-3xl font-bold text-[#3a1f10]">
-                      Our Diary ❤️
-                    </h2>
-                    <p className="special-serif italic text-xs sm:text-sm text-[#6b4426]">
-                      Un manasula irukkuradha inga ezhuthu...
-                    </p>
+                  <div className="border-b border-[#8d6741]/30 pb-2 flex items-start justify-between gap-2">
+                    <div>
+                      <h2 className="special-serif text-2xl sm:text-3xl font-bold text-[#3a1f10]">
+                        Our Diary ❤️
+                      </h2>
+                      <p className="special-serif italic text-xs sm:text-sm text-[#6b4426]">
+                        Un manasula irukkuradha inga ezhuthu...
+                      </p>
+                    </div>
+                    {diaryAutoStatus === 'saving' && (
+                      <span className="shrink-0 mt-1 px-2.5 py-0.5 rounded-full bg-amber-800/15 text-[#6b4426] text-[10px] font-semibold">
+                        Saving...
+                      </span>
+                    )}
+                    {diaryAutoStatus === 'saved' && (
+                      <span className="shrink-0 mt-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-800 text-[10px] font-bold">
+                        Saved in heart ❤️
+                      </span>
+                    )}
                   </div>
 
                   {diaryMode === 'write' ? (
@@ -5076,14 +5270,66 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
                       onChange={(e) => {
                         const v = e.target.value;
                         setDiaryInput(v);
-                        saveDiaryDraft(v);
+                        scheduleDiaryAutoSave(v);
+                      }}
+                      onBlur={() => {
+                        if (diaryTimerRef.current !== null) {
+                          window.clearTimeout(diaryTimerRef.current);
+                          diaryTimerRef.current = null;
+                        }
+                        if (diaryInput !== (state.diary_text || '')) {
+                          persistDiaryNow(diaryInput, true);
+                        }
                       }}
                       placeholder="Un manasula irukkuradha inga ezhuthu..."
                       className="w-full flex-1 bg-transparent resize-none text-base sm:text-lg leading-[30px] text-[#2b1508] placeholder-[#8d6741]/55 focus:outline-none special-script"
                     />
                   ) : (
-                    <div className="flex-1 min-h-[220px] max-h-[42dvh] overflow-y-auto whitespace-pre-wrap break-words text-lg sm:text-xl leading-[30px] text-[#2b1508] special-script pr-1">
-                      {state.diary_text || 'No entry saved yet.'}
+                    <div className="flex-1 flex items-center justify-center py-2">
+                      {/* Saved Diary Entry Displayed Inside a Glowing Rose Heart */}
+                      <div className="relative w-full max-w-[320px] sm:max-w-[360px] aspect-[1.08/1] flex items-center justify-center">
+                        <div
+                          className="hp-aura-breath pointer-events-none absolute inset-[-6%] rounded-full"
+                          style={{
+                            background: 'radial-gradient(circle, rgba(244,63,94,0.34) 0%, rgba(251,113,133,0.12) 56%, transparent 76%)',
+                          }}
+                        />
+                        <svg
+                          viewBox="0 0 320 290"
+                          className="absolute inset-0 w-full h-full drop-shadow-[0_12px_26px_rgba(190,18,60,0.42)]"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <radialGradient id="mr-diary-heart-grad" cx="38%" cy="30%" r="74%">
+                              <stop offset="0%" stopColor="#ffe4ec" />
+                              <stop offset="35%" stopColor="#fb7185" />
+                              <stop offset="76%" stopColor="#e11d48" />
+                              <stop offset="100%" stopColor="#9f1239" />
+                            </radialGradient>
+                          </defs>
+                          <path
+                            d="M 160 272 C 154 268 18 182 18 94 C 18 42 58 14 106 14 C 134 14 150 32 160 54 C 170 32 186 14 214 14 C 262 14 302 42 302 94 C 302 182 166 268 160 272 Z"
+                            fill="url(#mr-diary-heart-grad)"
+                            stroke="rgba(255,241,242,0.82)"
+                            strokeWidth="3.5"
+                          />
+                          <ellipse cx="98" cy="70" rx="38" ry="20" transform="rotate(-24 98 70)" fill="rgba(255,255,255,0.28)" />
+                        </svg>
+                        <div className="relative z-10 w-[68%] h-[56%] mb-[8%] flex items-center justify-center overflow-y-auto th-heart-scrollbar px-2 py-1">
+                          <p
+                            className={`special-script text-white text-center whitespace-pre-wrap break-words font-semibold ${
+                              (state.diary_text || '').length > 220
+                                ? 'text-xs sm:text-sm leading-snug'
+                                : (state.diary_text || '').length > 90
+                                ? 'text-sm sm:text-base leading-snug'
+                                : 'text-base sm:text-xl leading-relaxed'
+                            }`}
+                            style={{ textShadow: '0 1px 6px rgba(76,5,25,0.72)' }}
+                          >
+                            {state.diary_text || 'Write your thoughts... they save inside this heart ❤️'}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -5093,9 +5339,9 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
                         type="button"
                         disabled={diarySaving}
                         onClick={handleSaveDiary}
-                        className="min-h-[42px] px-5 rounded-full bg-[#6d3221] hover:bg-[#572517] text-amber-50 text-xs font-bold shadow touch-manipulation disabled:opacity-50"
+                        className="min-h-[42px] px-5 rounded-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-bold shadow touch-manipulation disabled:opacity-50"
                       >
-                        {diarySaving ? 'Saving...' : 'Save My Thoughts'}
+                        {diarySaving ? 'Saving...' : 'Keep in Heart ❤️'}
                       </button>
                     ) : (
                       <button
@@ -5106,17 +5352,17 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
                         }}
                         className="min-h-[42px] px-5 rounded-full bg-[#6d3221] hover:bg-[#572517] text-amber-50 text-xs font-bold shadow touch-manipulation"
                       >
-                        Edit
+                        ✏️ Edit
                       </button>
                     )}
 
-                    {state.diary_text && (
+                    {state.diary_text && diaryMode === 'write' && (
                       <button
                         type="button"
                         onClick={() => setDiaryMode('read')}
                         className="min-h-[42px] px-4 rounded-full bg-amber-900/15 hover:bg-amber-900/25 text-[#3a1f10] text-xs font-bold touch-manipulation"
                       >
-                        Read Again
+                        View in Heart ❤️
                       </button>
                     )}
                   </div>
@@ -5135,6 +5381,8 @@ function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
     </div>
   );
 }
+
+
 
 
 

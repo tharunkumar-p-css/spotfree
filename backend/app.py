@@ -700,6 +700,17 @@ def midnight_window_note_add():
         db.close()
 
 
+@app.route("/api/special/midnight/window/note/<note_id>", methods=["PUT", "PATCH"])
+def midnight_window_note_update(note_id: str):
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.update_window_note(db, note_id, str(data.get("text") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
 @app.delete("/api/special/midnight/window/note/<note_id>")
 def midnight_window_note_delete(note_id: str):
     db = SessionLocal()

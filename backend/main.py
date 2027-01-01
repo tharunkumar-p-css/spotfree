@@ -705,6 +705,12 @@ def midnight_window_note_add(payload: dict = Body(...), db: Session = Depends(ge
     return JSONResponse(status_code=code, content=body)
 
 
+@app.put("/api/special/midnight/window/note/{note_id}")
+def midnight_window_note_update(note_id: str, payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = midnight_room_service.update_window_note(db, note_id, str(payload.get("text") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
 @app.delete("/api/special/midnight/window/note/{note_id}")
 def midnight_window_note_delete(note_id: str, db: Session = Depends(get_db)):
     code, body = midnight_room_service.delete_window_note(db, note_id)

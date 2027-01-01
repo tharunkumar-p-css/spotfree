@@ -240,3 +240,24 @@ def delete_window_note(db: Session, note_id: str) -> Tuple[int, dict]:
         return 404, {"ok": False, "detail": "Note not found."}
     _save_state(db, state)
     return 200, {"ok": True, "state": build_public_state(db)}
+
+
+def update_window_note(db: Session, note_id: str, text: str) -> Tuple[int, dict]:
+    if is_locked(db):
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
+    clean = (text or "").strip()[:600]
+    if not clean:
+        return 400, {"ok": False, "detail": "Write something first ❤️"}
+    target = (note_id or "").strip()
+    state = _load_state(db)
+    updated_note = None
+    for n in state["window_notes"]:
+        if n.get("id") == target:
+            n["text"] = clean
+            n["saved_at"] = get_ist_now().isoformat()
+            updated_note = n
+            break
+    if updated_note is None:
+        return 404, {"ok": False, "detail": "Note not found."}
+    _save_state(db, state)
+    return 200, {"ok": True, "note": updated_note, "state": build_public_state(db)}
