@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 import config
 import catch_hearts_service
+import memory_match_service
 import models
 import midnight_room_service
 import museum_service
@@ -757,6 +758,27 @@ def catch_hearts_lose_one(db: Session = Depends(get_db)):
 @app.post("/api/special/catch-hearts/restart")
 def catch_hearts_restart(payload: dict = Body(...), db: Session = Depends(get_db)):
     code, body = catch_hearts_service.restart_round(db, confirm=bool(payload.get("confirm", False)))
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/api/special/memory-match/state")
+def memory_match_state(db: Session = Depends(get_db)):
+    return memory_match_service.build_public_state(db)
+
+
+@app.post("/api/special/memory-match/complete")
+def memory_match_complete(payload: dict = Body(...), db: Session = Depends(get_db)):
+    try:
+        moves = int(payload.get("moves"))
+        time_sec = int(payload.get("time_sec"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid moves or time_sec.")
+    code, body = memory_match_service.record_completion(
+        db,
+        difficulty=str(payload.get("difficulty") or ""),
+        moves=moves,
+        time_sec=time_sec,
+    )
     return JSONResponse(status_code=code, content=body)
 
 

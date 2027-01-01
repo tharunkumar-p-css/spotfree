@@ -3,6 +3,7 @@ import HeartPuzzleSurprise from './HeartPuzzleSurprise';
 import TreasureHunt from './TreasureHunt';
 import MidnightRoom from './MidnightRoom';
 import CatchHeartsGame from './CatchHeartsGame';
+import MemoryMatchGame from './MemoryMatchGame';
 
 interface Song {
   id: number;
@@ -169,7 +170,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -1348,7 +1349,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -1454,6 +1455,18 @@ export default function App() {
         >
           <span className="text-sm shrink-0">💝</span>
           <span className="truncate">Catch My Hearts</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => selectFilter('memory-match')}
+          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+            activeFilter === 'memory-match'
+              ? 'bg-purple-500/25 text-pink-100 border border-pink-200/50 shadow-sm shadow-purple-500/20'
+              : 'text-zinc-400 hover:text-pink-200 hover:bg-purple-950/35'
+          }`}
+        >
+          <span className="text-sm shrink-0">🧸</span>
+          <span className="truncate">Memory Match</span>
         </button>
       </div>
 
@@ -1685,6 +1698,17 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => selectFilter('memory-match')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'memory-match'
+                ? 'bg-purple-500/35 text-pink-100 border border-pink-200/60 shadow-sm'
+                : 'bg-purple-950/60 text-pink-200 border border-purple-400/30'
+            }`}
+          >
+            🧸 Memory Match
+          </button>
+          <button
+            type="button"
             onClick={() => selectFilter('ashu')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               activeFilter === 'ashu'
@@ -1737,7 +1761,8 @@ export default function App() {
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[82vw] h-full overflow-y-auto bg-[#09090b] border-r border-zinc-800 p-5 flex flex-col justify-between gap-6 shadow-2xl"
+            className="w-72 max-w-[82vw] h-full min-h-0 overflow-y-auto overscroll-contain bg-[#09090b] border-r border-zinc-800 p-5 pb-28 flex flex-col justify-between gap-6 shadow-2xl"
+            style={{ WebkitOverflowScrolling: 'touch' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-6">
@@ -1790,8 +1815,8 @@ export default function App() {
       {/* Main Layout Body */}
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 border-r border-zinc-800/80 bg-[#09090b] p-6 hidden lg:flex flex-col justify-between">
-          <div className="space-y-6">
+        <aside className="w-64 min-h-0 overflow-y-auto overscroll-contain border-r border-zinc-800/80 bg-[#09090b] p-6 pb-28 hidden lg:flex flex-col justify-between gap-6">
+          <div className="space-y-6 shrink-0">
             <div>
               <p className="text-xs font-bold text-zinc-500 tracking-wider uppercase mb-3">Menu</p>
               {renderMenuNav()}
@@ -1807,7 +1832,7 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : activeFilter === 'catch-my-hearts' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative cmh-bg' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
+        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : activeFilter === 'catch-my-hearts' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative cmh-bg' : activeFilter === 'memory-match' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative mm-bg' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
           {activeFilter === 'special' ? (
             <>
             <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
@@ -3298,6 +3323,11 @@ export default function App() {
             />
           ) : activeFilter === 'catch-my-hearts' ? (
             <CatchHeartsGame
+              apiBaseUrl={API_BASE_URL}
+              onBackToSpecial={() => selectFilter('special')}
+            />
+          ) : activeFilter === 'memory-match' ? (
+            <MemoryMatchGame
               apiBaseUrl={API_BASE_URL}
               onBackToSpecial={() => selectFilter('special')}
             />

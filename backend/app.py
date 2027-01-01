@@ -6,6 +6,7 @@ from flask_cors import CORS
 
 import config
 import catch_hearts_service
+import memory_match_service
 import models
 import midnight_room_service
 import museum_service
@@ -782,6 +783,36 @@ def catch_hearts_restart():
     db = SessionLocal()
     try:
         code, body = catch_hearts_service.restart_round(db, confirm=bool(data.get("confirm", False)))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/api/special/memory-match/state")
+def memory_match_state():
+    db = SessionLocal()
+    try:
+        return jsonify(memory_match_service.build_public_state(db))
+    finally:
+        db.close()
+
+
+@app.post("/api/special/memory-match/complete")
+def memory_match_complete():
+    data = request.get_json(silent=True) or {}
+    try:
+        moves = int(data.get("moves"))
+        time_sec = int(data.get("time_sec"))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "detail": "Invalid moves or time_sec."}), 400
+    db = SessionLocal()
+    try:
+        code, body = memory_match_service.record_completion(
+            db,
+            difficulty=str(data.get("difficulty") or ""),
+            moves=moves,
+            time_sec=time_sec,
+        )
         return jsonify(body), code
     finally:
         db.close()
