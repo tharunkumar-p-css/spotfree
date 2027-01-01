@@ -948,7 +948,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
                       <path d="M115 24 C113 20 107 20 107 25 C107 29 115 34 115 34 C115 34 123 29 123 25 C123 20 117 20 115 24 Z" fill="#9f1239" opacity="0.75" />
                     </svg>
                     <p className="special-script text-2xl text-[#5a3721] max-w-xs leading-snug">
-                      In a world full of noise, you are my favorite quiet. ❤️
+                      Keep it private until it&apos;s permanent. ❤️
                     </p>
                   </div>
                   <p className="text-[11px] italic text-[#7c5332]/75">
