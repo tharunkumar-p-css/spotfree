@@ -526,6 +526,14 @@ def treasure_state():
         db.close()
 
 
+@app.get("/api/special/treasure/media/<filename>")
+def treasure_media_file(filename: str):
+    media_path = treasure_service.resolve_treasure_media_file(filename)
+    if media_path is None:
+        return jsonify({"detail": "Treasure media not found."}), 404
+    return send_file(str(media_path), mimetype="image/jpeg", conditional=True, max_age=3600)
+
+
 @app.post("/api/special/treasure/start")
 def treasure_start():
     db = SessionLocal()

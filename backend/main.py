@@ -583,6 +583,14 @@ def treasure_state(db: Session = Depends(get_db)):
     return treasure_service.build_public_state(db)
 
 
+@app.get("/api/special/treasure/media/{filename}")
+def treasure_media_file(filename: str):
+    media_path = treasure_service.resolve_treasure_media_file(filename)
+    if media_path is None:
+        raise HTTPException(status_code=404, detail="Treasure media not found.")
+    return FileResponse(media_path, media_type="image/jpeg")
+
+
 @app.post("/api/special/treasure/start")
 def treasure_start(db: Session = Depends(get_db)):
     return {"ok": True, "state": treasure_service.start_adventure(db)}

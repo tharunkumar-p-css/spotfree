@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -7,6 +8,32 @@ import models
 from special_service import get_ist_now
 
 TREASURE_META_KEY = "angry_bird_treasure_hunt_v1"
+
+TREASURE_MEDIA_DIR = Path(__file__).resolve().parent.parent / "storage" / "special" / "treasure"
+TREASURE_MEDIA_ALLOWLIST = {
+    "intro_book.jpg",
+    "map_parchment.jpg",
+    "loc1_first_sip.jpg",
+    "loc2_cafe_carnival.jpg",
+    "loc3_endless_pathways.jpg",
+    "loc4_cloud_world.jpg",
+    "loc5_sunset_boulevard.jpg",
+    "bubu_dudu_heart.jpg",
+}
+
+
+def resolve_treasure_media_file(filename: str) -> Optional[Path]:
+    safe_name = (filename or "").strip()
+    if safe_name not in TREASURE_MEDIA_ALLOWLIST:
+        return None
+    target = (TREASURE_MEDIA_DIR / safe_name).resolve()
+    try:
+        target.relative_to(TREASURE_MEDIA_DIR.resolve())
+    except ValueError:
+        return None
+    if not target.is_file():
+        return None
+    return target
 
 LOCATIONS: Dict[int, dict] = {
     1: {
