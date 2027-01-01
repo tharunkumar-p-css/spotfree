@@ -103,7 +103,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
         }
       }
     } catch {
-      setErrorMsg('Unable to load Your Turn right now.');
+      setErrorMsg('Unable to load Diary right now.');
     } finally {
       setLoading(false);
     }
@@ -434,7 +434,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
     return (
       <div className="min-h-[82dvh] w-full bg-[#070a11] flex flex-col items-center justify-center p-6 text-center text-amber-100 gap-4">
         <div className="w-11 h-11 rounded-full border-2 border-amber-300/30 border-t-amber-300 animate-spin" />
-        <p className="special-serif italic text-base">Opening Your Turn...</p>
+        <p className="special-serif italic text-base">Opening Diary...</p>
       </div>
     );
   }
@@ -492,7 +492,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
           </div>
           <div className="space-y-2">
             <h1 className="special-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-sky-100">
-              Your Turn
+              Diary
             </h1>
             <p className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-200/35 text-amber-200 text-xs font-bold uppercase tracking-[0.2em]">
               ✨ Coming Soon
@@ -537,11 +537,11 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
               onClick={() => setActiveTab('home')}
               className="min-h-[34px] px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/35 text-amber-100 text-xs font-semibold whitespace-nowrap touch-manipulation"
             >
-              ← Your Turn
+              ← Diary
             </button>
           )}
           <span className="hidden sm:inline text-xs text-amber-100/85 font-medium truncate">
-            Your Turn ❤️
+            Diary ❤️
           </span>
         </div>
 
@@ -602,7 +602,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
           <div className="relative z-10 max-w-3xl w-full px-4 py-12 flex flex-col items-center text-center gap-8">
             <div className="space-y-2.5">
               <h1 className="special-serif text-4xl sm:text-6xl font-bold text-amber-50 drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
-                Your Turn ❤️
+                Diary ❤️
               </h1>
               <p className="special-serif italic text-sm sm:text-lg text-sky-100/90 max-w-lg mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                 A quiet rainy place where you can listen, draw on the mist, and write whatever is in your heart...
@@ -924,7 +924,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
               <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden shadow-inner">
                 <div className="mr-diary-page p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4 border-b md:border-b-0 md:border-r border-[#8d6741]/30">
                   <p className="text-[10px] uppercase tracking-[0.26em] text-[#7c5332] font-semibold">
-                    Your Turn • Personal Diary
+                    Diary • Personal Journal
                   </p>
                   <div className="flex flex-col items-center gap-3 my-auto">
                     <svg viewBox="0 0 220 140" className="w-44 sm:w-52 h-auto opacity-85" aria-label="Bubu and Dudu sketch">

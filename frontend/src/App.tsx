@@ -1439,8 +1439,8 @@ export default function App() {
               : 'text-zinc-400 hover:text-amber-200 hover:bg-amber-950/30'
           }`}
         >
-          <span className="text-sm shrink-0">🌧️</span>
-          <span className="truncate">Your Turn</span>
+          <span className="text-sm shrink-0">📖</span>
+          <span className="truncate">Diary</span>
         </button>
       </div>
 
@@ -1657,7 +1657,7 @@ export default function App() {
                 : 'bg-slate-900/75 text-amber-200/90 border border-amber-400/30'
             }`}
           >
-            🌧️ Your Turn
+            📖 Diary
           </button>
           <button
             type="button"

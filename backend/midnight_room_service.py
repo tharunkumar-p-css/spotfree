@@ -158,7 +158,7 @@ def build_public_state(db: Session) -> dict:
 
 def mark_explored(db: Session, object_id: str, song_id: Optional[int] = None) -> Tuple[int, dict]:
     if is_locked(db):
-        return 403, {"ok": False, "detail": "Your Turn is coming soon."}
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
     obj = (object_id or "").strip().lower()
     if obj not in VALID_OBJECTS:
         return 400, {"ok": False, "detail": "Invalid object id."}
@@ -174,7 +174,7 @@ def mark_explored(db: Session, object_id: str, song_id: Optional[int] = None) ->
 
 def save_window_drawing(db: Session, data_url: str) -> Tuple[int, dict]:
     if is_locked(db):
-        return 403, {"ok": False, "detail": "Your Turn is coming soon."}
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
     clean = (data_url or "").strip()
     if clean and not clean.startswith("data:image/png;base64,"):
         return 400, {"ok": False, "detail": "Drawing must be a PNG data URL."}
@@ -192,7 +192,7 @@ def save_window_drawing(db: Session, data_url: str) -> Tuple[int, dict]:
 
 def save_diary_entry(db: Session, text: str, is_draft: bool = False) -> Tuple[int, dict]:
     if is_locked(db):
-        return 403, {"ok": False, "detail": "Your Turn is coming soon."}
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
     clean = (text or "")[:MAX_DIARY_LEN]
     state = _load_state(db)
     if is_draft:
@@ -210,7 +210,7 @@ def save_diary_entry(db: Session, text: str, is_draft: bool = False) -> Tuple[in
 
 def add_window_note(db: Session, text: str) -> Tuple[int, dict]:
     if is_locked(db):
-        return 403, {"ok": False, "detail": "Your Turn is coming soon."}
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
     clean = (text or "").strip()[:600]
     if not clean:
         return 400, {"ok": False, "detail": "Write something first ❤️"}
@@ -231,7 +231,7 @@ def add_window_note(db: Session, text: str) -> Tuple[int, dict]:
 
 def delete_window_note(db: Session, note_id: str) -> Tuple[int, dict]:
     if is_locked(db):
-        return 403, {"ok": False, "detail": "Your Turn is coming soon."}
+        return 403, {"ok": False, "detail": "Diary is coming soon."}
     target = (note_id or "").strip()
     state = _load_state(db)
     before = len(state["window_notes"])
