@@ -22,6 +22,9 @@ interface CommentItem {
 
 interface MemoryMatchState {
   locked?: boolean;
+  unlock_at?: string;
+  server_now?: string;
+  remaining_sec?: number;
   completed_difficulties: Difficulty[];
   total_games_completed: number;
   best_scores: Record<Difficulty, BestScore | null>;
@@ -290,6 +293,7 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
   const [commentSaving, setCommentSaving] = useState<boolean>(false);
   const [commentSavedOk, setCommentSavedOk] = useState<boolean>(false);
   const [commentError, setCommentError] = useState<string>('');
+  const [countdownSec, setCountdownSec] = useState<number>(0);
 
   const soundRef = useRef<ReturnType<typeof createMatchSound> | null>(null);
   if (!soundRef.current && typeof window !== 'undefined') soundRef.current = createMatchSound();
@@ -306,9 +310,34 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
       if (res.ok) {
         const d: MemoryMatchState = await res.json();
         setSavedState(d);
+        if (typeof d.remaining_sec === 'number') {
+          setCountdownSec(Math.max(0, Math.floor(d.remaining_sec)));
+        } else if (d.unlock_at) {
+          const diffMs = new Date(d.unlock_at).getTime() - Date.now();
+          setCountdownSec(Math.max(0, Math.floor(diffMs / 1000)));
+        }
       }
     } catch {}
   }, [apiBaseUrl]);
+
+  useEffect(() => {
+    if (!savedState?.locked) return;
+    if (countdownSec <= 0) {
+      const retry = window.setTimeout(() => loadSavedState(), 1500);
+      return () => window.clearTimeout(retry);
+    }
+    const tick = window.setInterval(() => {
+      setCountdownSec((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(tick);
+          loadSavedState();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, [savedState?.locked, countdownSec > 0, loadSavedState]);
 
   useEffect(() => {
     loadSavedState();
@@ -459,6 +488,33 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
             <p className="special-serif italic text-sm sm:text-base text-pink-100/85 leading-relaxed">
               A cute matching game with Bubu &amp; Dudu is waiting for you here. Check back soon... ❤️
             </p>
+
+            {/* Live countdown to unlock (Jan 2, 2027 • 7:00 AM IST) */}
+            <div className="space-y-2.5 pt-1">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-amber-200/85 font-semibold">
+                Opens Jan 2 • 7:00 AM IST ✨
+              </p>
+              <div className="grid grid-cols-3 gap-2.5 max-w-[280px] mx-auto">
+                {[
+                  { label: 'Hours', val: String(Math.floor(countdownSec / 3600)).padStart(2, '0') },
+                  { label: 'Minutes', val: String(Math.floor((countdownSec % 3600) / 60)).padStart(2, '0') },
+                  { label: 'Seconds', val: String(countdownSec % 60).padStart(2, '0') },
+                ].map((unit) => (
+                  <div
+                    key={unit.label}
+                    className="rounded-2xl bg-gradient-to-b from-purple-500/25 to-pink-500/15 border border-pink-200/40 px-2 py-3 shadow-[0_0_20px_rgba(244,114,182,0.2)]"
+                  >
+                    <p className="text-2xl sm:text-3xl font-extrabold tabular-nums text-amber-100 leading-none">
+                      {unit.val}
+                    </p>
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-pink-200/80 mt-1.5">
+                      {unit.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {onBackToSpecial && (
               <button
                 type="button"

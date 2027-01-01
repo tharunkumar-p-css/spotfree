@@ -1,6 +1,7 @@
 import json
 import os
 import uuid
+from datetime import datetime
 from typing import Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -9,14 +10,16 @@ import models
 from special_service import get_ist_now
 
 MEMORY_MATCH_META_KEY = "bubu_dudu_memory_match_v1"
-DEFAULT_LOCKED = True
+UNLOCK_AT_ISO = "2027-01-02T07:00:00+05:30"
+UNLOCK_AT = datetime.fromisoformat(UNLOCK_AT_ISO)
 
 
-def is_locked() -> bool:
+def is_locked(now: Optional[datetime] = None) -> bool:
     env_flag = os.getenv("MEMORY_MATCH_LOCKED")
     if env_flag is not None and env_flag.strip() != "":
         return env_flag.strip().lower() not in ("0", "false", "no", "off")
-    return DEFAULT_LOCKED
+    current = now or get_ist_now()
+    return current < UNLOCK_AT
 
 DIFFICULTIES: Dict[str, dict] = {
     "easy": {"pairs": 4, "cards": 8, "label": "Easy Mode"},
@@ -95,9 +98,14 @@ def _save_state(db: Session, state: dict) -> dict:
 
 
 def build_public_state(db: Session) -> dict:
-    if is_locked():
+    now = get_ist_now()
+    remaining_sec = max(0, int((UNLOCK_AT - now).total_seconds()))
+    if is_locked(now):
         return {
             "locked": True,
+            "unlock_at": UNLOCK_AT_ISO,
+            "server_now": now.isoformat(),
+            "remaining_sec": remaining_sec,
             "completed_difficulties": [],
             "total_games_completed": 0,
             "best_scores": {"easy": None, "medium": None, "hard": None},
@@ -106,6 +114,9 @@ def build_public_state(db: Session) -> dict:
         }
     st = _load_state(db)
     st["locked"] = False
+    st["unlock_at"] = UNLOCK_AT_ISO
+    st["server_now"] = now.isoformat()
+    st["remaining_sec"] = 0
     return st
 
 
