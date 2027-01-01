@@ -26,7 +26,7 @@ MAX_DRAWING_LEN = 1_200_000  # safe upper bound for compressed PNG data URL
 MAX_DIARY_LEN = 6000
 
 
-DEFAULT_LOCKED = True
+DEFAULT_LOCKED = False
 
 
 def is_locked(db: Session) -> bool:
