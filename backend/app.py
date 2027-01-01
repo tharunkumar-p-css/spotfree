@@ -9,6 +9,7 @@ import models
 import museum_service
 import song_service
 import special_service
+import treasure_service
 from database import SessionLocal, ensure_schema
 
 ensure_schema()
@@ -511,6 +512,82 @@ def remove_final_heart_msg(msg_id: str):
         if not _puzzle_or_admin_allowed(db):
             return jsonify({"detail": "Complete the heart puzzle first."}), 403
         code, body = special_service.delete_final_heart_message(db, msg_id)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/api/special/treasure/state")
+def treasure_state():
+    db = SessionLocal()
+    try:
+        return jsonify(treasure_service.build_public_state(db))
+    finally:
+        db.close()
+
+
+@app.post("/api/special/treasure/start")
+def treasure_start():
+    db = SessionLocal()
+    try:
+        return jsonify({"ok": True, "state": treasure_service.start_adventure(db)})
+    finally:
+        db.close()
+
+
+@app.post("/api/special/treasure/answer")
+def treasure_answer():
+    data = request.get_json(silent=True) or {}
+    try:
+        loc_id = int(data.get("location_id"))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "detail": "Invalid location_id"}), 400
+    db = SessionLocal()
+    try:
+        code, body = treasure_service.submit_answer(db, loc_id, str(data.get("answer") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/treasure/discover")
+def treasure_discover():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = treasure_service.record_cloud_discovery(
+            db,
+            item_key=data.get("item_key"),
+            unlock=bool(data.get("unlock", False)),
+        )
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/treasure/chest")
+def treasure_chest():
+    db = SessionLocal()
+    try:
+        code, body = treasure_service.open_final_chest(db)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/treasure/heart")
+def treasure_heart_save():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = treasure_service.save_special_heart(
+            db,
+            heart=str(data.get("heart") or "").strip(),
+            reply=data.get("reply"),
+            words=data.get("words"),
+            confirmed_positive=data.get("confirmed_positive"),
+            is_draft=bool(data.get("is_draft", False)),
+        )
         return jsonify(body), code
     finally:
         db.close()

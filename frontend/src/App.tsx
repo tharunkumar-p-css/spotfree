@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import HeartPuzzleSurprise from './HeartPuzzleSurprise';
+import TreasureHunt from './TreasureHunt';
 
 interface Song {
   id: number;
@@ -3238,39 +3239,10 @@ export default function App() {
             </div>
             </>
           ) : activeFilter === 'little-new-world' ? (
-            <div className="relative min-h-full overflow-hidden px-4 py-8 sm:px-8 sm:py-12 flex flex-col items-center justify-center">
-              <div className="hp-vignette pointer-events-none absolute inset-0 z-0" />
-              <div className="pointer-events-none absolute top-16 left-[18%] w-2 h-2 rounded-full bg-rose-200/80 shadow-[0_0_12px_#fda4af] animate-special-sparkle" style={{ ['--dur' as string]: '2.8s' }} />
-              <div className="pointer-events-none absolute top-28 right-[20%] w-2 h-2 rounded-full bg-amber-100/80 shadow-[0_0_14px_#fde68a] animate-special-sparkle" style={{ ['--dur' as string]: '3.2s', ['--delay' as string]: '0.8s' }} />
-              <div className="pointer-events-none absolute bottom-28 left-[28%] w-1.5 h-1.5 rounded-full bg-pink-200/75 shadow-[0_0_10px_#f9a8d4] animate-special-sparkle" style={{ ['--dur' as string]: '2.5s', ['--delay' as string]: '1.2s' }} />
-
-              <div className="relative z-10 max-w-3xl w-full rounded-3xl border border-pink-300/30 bg-[#1a0511]/70 backdrop-blur-xl p-6 sm:p-10 text-center space-y-5 shadow-[0_0_65px_rgba(244,114,182,0.2)]">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/15 border border-pink-300/30 text-pink-200 text-xs font-semibold tracking-wider uppercase">
-                  <span>🌟</span>
-                  <span>Special Collection</span>
-                  <span>•</span>
-                  <span>🌙 Little New World</span>
-                </div>
-
-                <h1 className="special-script text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-100 via-pink-200 to-amber-100 drop-shadow-sm">
-                  Little New World ✨
-                </h1>
-
-                <p className="special-serif italic text-sm sm:text-lg text-pink-100/85 max-w-xl mx-auto leading-relaxed">
-                  A cozy new corner inside our Special Collection — ready for our next chapter together. ❤️
-                </p>
-
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => selectFilter('special')}
-                    className="min-h-[42px] px-5 py-2 rounded-full bg-white/8 hover:bg-white/15 border border-pink-300/35 text-pink-100 text-xs sm:text-sm font-semibold transition-all touch-manipulation"
-                  >
-                    ← Back to Special Collection
-                  </button>
-                </div>
-              </div>
-            </div>
+            <TreasureHunt
+              apiBaseUrl={API_BASE_URL}
+              onBackToSpecial={() => selectFilter('special')}
+            />
           ) : (
           <>
           {uploadError && (

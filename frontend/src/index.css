@@ -748,3 +748,177 @@ input[type="range"]:hover::-webkit-slider-thumb {
     hpWishLaunch 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards,
     hpWishFloatBob var(--wf-dur, 4.8s) ease-in-out var(--wf-delay, 0s) infinite;
 }
+
+/* =========================================================
+   Angry Bird's Treasure Hunt — Fantasy Adventure Styles
+   ========================================================= */
+.th-intro-bg {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(217, 155, 67, 0.22), transparent 52%),
+    radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.14), transparent 44%),
+    radial-gradient(circle at 80% 78%, rgba(190, 24, 93, 0.18), transparent 48%),
+    linear-gradient(170deg, #07030c 0%, #14081c 48%, #09040e 100%);
+}
+
+.th-map-bg {
+  background:
+    radial-gradient(circle at 25% 22%, rgba(217, 119, 6, 0.16), transparent 40%),
+    radial-gradient(circle at 78% 28%, rgba(236, 72, 153, 0.14), transparent 42%),
+    radial-gradient(circle at 50% 82%, rgba(139, 92, 246, 0.18), transparent 48%),
+    linear-gradient(160deg, #1b1024 0%, #2a1820 45%, #160c1f 100%);
+}
+
+.th-loc-1 {
+  background:
+    radial-gradient(circle at 75% 18%, rgba(254, 243, 199, 0.45), transparent 45%),
+    linear-gradient(170deg, #f5e1c3 0%, #d9a773 48%, #784421 100%);
+}
+
+.th-loc-2 {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(254, 240, 138, 0.55), transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(167, 243, 208, 0.55), transparent 44%),
+    linear-gradient(155deg, #fed7aa 0%, #fda4af 48%, #99f6e4 100%);
+}
+
+.th-loc-3 {
+  background:
+    radial-gradient(circle at 80% 15%, rgba(254, 240, 138, 0.65), transparent 36%),
+    linear-gradient(180deg, #7dd3fc 0%, #bae6fd 42%, #4ade80 68%, #166534 100%);
+}
+
+.th-loc-4 {
+  background:
+    radial-gradient(circle at 22% 20%, rgba(249, 168, 212, 0.55), transparent 45%),
+    radial-gradient(circle at 78% 28%, rgba(196, 181, 253, 0.62), transparent 48%),
+    linear-gradient(175deg, #c4b5fd 0%, #fbcfe8 48%, #bae6fd 100%);
+}
+
+.th-loc-5 {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(253, 186, 116, 0.72), transparent 44%),
+    linear-gradient(180deg, #3b0a24 0%, #9a1b3a 30%, #ea580c 58%, #f59e0b 70%, #2a0a18 100%);
+}
+
+.th-explosion-bg {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(244, 63, 94, 0.34), transparent 55%),
+    radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.24), transparent 46%),
+    radial-gradient(circle at 82% 72%, rgba(251, 191, 36, 0.16), transparent 48%),
+    linear-gradient(165deg, #16041c 0%, #310726 48%, #110216 100%);
+}
+
+@keyframes thBookAppear {
+  0% { opacity: 0; transform: scale(0.76) translateY(34px) rotateX(18deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) rotateX(0deg); }
+}
+
+@keyframes thBookCoverOpen {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(-158deg); }
+}
+
+@keyframes thGoldenBurst {
+  0% { opacity: 0; transform: scale(0.3); }
+  45% { opacity: 0.95; }
+  100% { opacity: 0.55; transform: scale(2.4); }
+}
+
+@keyframes thPathDash {
+  0% { stroke-dashoffset: 36; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes thPortalPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 18px rgba(251, 191, 36, 0.45); }
+  50% { transform: scale(1.08); box-shadow: 0 0 34px rgba(244, 114, 182, 0.78); }
+}
+
+@keyframes thTrainMove {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(125%); }
+}
+
+@keyframes thBikeGlide {
+  0% { transform: translateX(-18%) translateY(0px); }
+  50% { transform: translateX(18%) translateY(-4px); }
+  100% { transform: translateX(-18%) translateY(0px); }
+}
+
+@keyframes thCupBob {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+
+@keyframes thChestLidOpen {
+  0% { transform: rotateX(0deg); }
+  100% { transform: rotateX(-118deg); }
+}
+
+@keyframes thHeartShower {
+  0% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(0.45) rotate(0deg); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, -180px)) scale(1.25) rotate(var(--tr, 24deg)); }
+}
+
+@keyframes thWalkBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes thCloudDrift {
+  0%, 100% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+}
+
+@keyframes thSteamRise {
+  0% { opacity: 0; transform: translateY(0) scale(0.7); }
+  40% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.3); }
+}
+
+.th-book-appear { animation: thBookAppear 1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.th-book-cover {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: thBookCoverOpen 1.35s cubic-bezier(0.35, 0, 0.2, 1) 0.2s forwards;
+}
+.th-golden-burst { animation: thGoldenBurst 1.8s ease-out forwards; }
+.th-path-dash { stroke-dasharray: 8 10; animation: thPathDash 1.8s linear infinite; }
+.th-portal-pulse { animation: thPortalPulse 2.6s ease-in-out infinite; }
+.th-train-move { animation: thTrainMove 10s linear infinite; }
+.th-bike-glide { animation: thBikeGlide 9s ease-in-out infinite; }
+.th-cup-bob { animation: thCupBob var(--dur, 3.8s) ease-in-out var(--delay, 0s) infinite; }
+.th-chest-lid-open {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  animation: thChestLidOpen 1.15s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+.th-heart-shower { animation: thHeartShower var(--dur, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) forwards; }
+.th-walk-bob { animation: thWalkBob 0.9s ease-in-out infinite; }
+.th-cloud-drift { animation: thCloudDrift var(--dur, 7s) ease-in-out var(--delay, 0s) infinite; }
+.th-steam { animation: thSteamRise 2.4s ease-out var(--delay, 0s) infinite; }
+
+.th-memory-letter {
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.96) 0%, rgba(254, 240, 224, 0.94) 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(180, 120, 60, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-book-appear,
+  .th-book-cover,
+  .th-golden-burst,
+  .th-path-dash,
+  .th-portal-pulse,
+  .th-train-move,
+  .th-bike-glide,
+  .th-cup-bob,
+  .th-chest-lid-open,
+  .th-heart-shower,
+  .th-walk-bob,
+  .th-cloud-drift,
+  .th-steam {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

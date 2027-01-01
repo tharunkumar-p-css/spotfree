@@ -15,6 +15,7 @@ import models
 import museum_service
 import song_service
 import special_service
+import treasure_service
 from database import ensure_schema, get_db
 
 ensure_schema()
@@ -574,6 +575,55 @@ def remove_final_heart_msg(
     if not _puzzle_or_admin_allowed(db, pt, x_puzzle_token, spotfree_puzzle_token, x_admin_token, authorization):
         raise HTTPException(status_code=403, detail="Complete the heart puzzle first.")
     code, body = special_service.delete_final_heart_message(db, msg_id)
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/api/special/treasure/state")
+def treasure_state(db: Session = Depends(get_db)):
+    return treasure_service.build_public_state(db)
+
+
+@app.post("/api/special/treasure/start")
+def treasure_start(db: Session = Depends(get_db)):
+    return {"ok": True, "state": treasure_service.start_adventure(db)}
+
+
+@app.post("/api/special/treasure/answer")
+def treasure_answer(payload: dict = Body(...), db: Session = Depends(get_db)):
+    try:
+        loc_id = int(payload.get("location_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid location_id")
+    code, body = treasure_service.submit_answer(db, loc_id, str(payload.get("answer") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/treasure/discover")
+def treasure_discover(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = treasure_service.record_cloud_discovery(
+        db,
+        item_key=payload.get("item_key"),
+        unlock=bool(payload.get("unlock", False)),
+    )
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/treasure/chest")
+def treasure_chest(db: Session = Depends(get_db)):
+    code, body = treasure_service.open_final_chest(db)
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/treasure/heart")
+def treasure_heart_save(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = treasure_service.save_special_heart(
+        db,
+        heart=str(payload.get("heart") or "").strip(),
+        reply=payload.get("reply"),
+        words=payload.get("words"),
+        confirmed_positive=payload.get("confirmed_positive"),
+        is_draft=bool(payload.get("is_draft", False)),
+    )
     return JSONResponse(status_code=code, content=body)
 
 
