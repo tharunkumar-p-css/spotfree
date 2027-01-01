@@ -253,6 +253,14 @@ function BubuDuduHeartHolder({
 }
 
 export default function TreasureHunt({ apiBaseUrl, onBackToSpecial }: TreasureHuntProps) {
+  // Short-name entry gate (verified server-side; keeps Little New World private & personal)
+  const [gateChecked, setGateChecked] = useState<boolean>(false);
+  const [gateUnlocked, setGateUnlocked] = useState<boolean>(false);
+  const [gateInput, setGateInput] = useState<string>('');
+  const [gateBusy, setGateBusy] = useState<boolean>(false);
+  const [gateError, setGateError] = useState<string | null>(null);
+  const [gateShake, setGateShake] = useState<boolean>(false);
+
   const [state, setState] = useState<TreasurePublicState | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -318,9 +326,86 @@ export default function TreasureHunt({ apiBaseUrl, onBackToSpecial }: TreasureHu
     }
   }, [apiBaseUrl]);
 
+  const checkGate = useCallback(async () => {
+    try {
+      const savedTok = typeof window !== 'undefined' ? window.localStorage.getItem('spotfree_lnw_token') : null;
+      const res = await fetch(`${apiBaseUrl}/special/treasure/gate`, {
+        headers: savedTok ? { 'X-LNW-Token': savedTok } : {},
+      });
+      if (res.ok) {
+        const d = await res.json();
+        setGateUnlocked(Boolean(d.unlocked));
+      } else {
+        setGateUnlocked(false);
+      }
+    } catch {
+      setGateUnlocked(false);
+    } finally {
+      setGateChecked(true);
+    }
+  }, [apiBaseUrl]);
+
   useEffect(() => {
-    loadState();
-  }, [loadState]);
+    checkGate();
+  }, [checkGate]);
+
+  useEffect(() => {
+    if (gateUnlocked) {
+      loadState();
+    } else {
+      setLoading(false);
+    }
+  }, [gateUnlocked, loadState]);
+
+  const handleUnlockGate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = gateInput.trim();
+    if (!trimmed) {
+      setGateError('Please enter your short name first! 💭');
+      setGateShake(true);
+      window.setTimeout(() => setGateShake(false), 480);
+      return;
+    }
+    setGateBusy(true);
+    setGateError(null);
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/treasure/unlock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && data.unlocked) {
+        if (data.token && typeof window !== 'undefined') {
+          window.localStorage.setItem('spotfree_lnw_token', data.token);
+        }
+        if (soundOn) soundRef.current?.bookOpen();
+        setGateInput('');
+        setGateUnlocked(true);
+      } else {
+        if (soundOn) soundRef.current?.wrong();
+        setGateError(data.message || "Hmm, that's not it... try your short name! 💭");
+        setGateShake(true);
+        window.setTimeout(() => setGateShake(false), 480);
+      }
+    } catch {
+      setGateError('Could not verify right now. Please try again.');
+    } finally {
+      setGateBusy(false);
+    }
+  };
+
+  const handleLockGate = async () => {
+    try {
+      await fetch(`${apiBaseUrl}/special/treasure/lock`, { method: 'POST' });
+    } catch {}
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('spotfree_lnw_token');
+    }
+    setGateUnlocked(false);
+    setGateError(null);
+    setGateInput('');
+  };
 
   // Cinematic opening book sequence
   useEffect(() => {
@@ -579,6 +664,114 @@ export default function TreasureHunt({ apiBaseUrl, onBackToSpecial }: TreasureHu
     state?.hearts.h1.saved_at && state?.hearts.h2.saved_at && state?.hearts.h3.words
   );
 
+  // Short-Name Gate Screen (shown before Little New World opens)
+  if (!gateChecked) {
+    return (
+      <div className="th-intro-bg min-h-[82dvh] w-full flex flex-col items-center justify-center p-6 text-center text-amber-100 gap-4">
+        <div className="w-11 h-11 rounded-full border-2 border-amber-300/30 border-t-amber-300 animate-spin" />
+        <p className="special-serif italic text-base">Opening Little New World...</p>
+      </div>
+    );
+  }
+
+  if (!gateUnlocked) {
+    return (
+      <div className="th-intro-bg relative min-h-[84dvh] w-full flex flex-col items-center justify-center px-4 py-12 overflow-hidden text-center">
+        {/* Softly blurred dreamy backdrop so it feels mysterious without spoiling the book */}
+        <img
+          src={`${mediaBase}/intro_book.jpg`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-35 blur-md scale-110 select-none pointer-events-none"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(251,191,36,0.12) 0%, rgba(18,7,26,0.72) 58%, rgba(6,2,12,0.94) 100%)',
+          }}
+        />
+
+        {/* Floating Golden Embers */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {Array.from({ length: 18 }, (_, i) => (
+            <span
+              key={i}
+              className="hp-particle absolute bottom-[-6%] rounded-full"
+              style={{
+                left: `${5 + ((i * 41) % 90)}%`,
+                width: i % 3 === 0 ? 5 : 3,
+                height: i % 3 === 0 ? 5 : 3,
+                backgroundColor: i % 2 === 0 ? '#fde68a' : '#fda4af',
+                boxShadow: i % 2 === 0 ? '0 0 12px #f59e0b' : '0 0 10px #f472b6',
+                ['--hp-dur' as string]: `${10 + (i % 6) * 2}s`,
+                ['--hp-delay' as string]: `${(i * 0.7) % 8}s`,
+                ['--hp-drift' as string]: `${(i % 2 === 0 ? 1 : -1) * 16}px`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div
+          className={`relative z-10 max-w-md w-full rounded-[2rem] border border-amber-200/35 bg-[#1b091c]/75 backdrop-blur-xl p-7 sm:p-9 shadow-[0_24px_80px_rgba(0,0,0,0.78),0_0_50px_rgba(244,114,182,0.22)] space-y-6 ${
+            gateShake ? 'th-shake' : 'hp-stage-enter'
+          }`}
+        >
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-300/25 via-rose-400/25 to-purple-500/25 border border-amber-200/50 flex items-center justify-center text-4xl shadow-[0_0_32px_rgba(251,191,36,0.35)] hp-heartbeat">
+              🌙
+            </div>
+            <h1 className="special-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-amber-200">
+              Little New World
+            </h1>
+            <p className="special-serif italic text-sm sm:text-base text-amber-100/85">
+              Enter your short name to open... ❤️
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlockGate} className="space-y-4">
+            <input
+              type="text"
+              autoComplete="off"
+              autoCapitalize="words"
+              value={gateInput}
+              onChange={(e) => {
+                setGateInput(e.target.value);
+                if (gateError) setGateError(null);
+              }}
+              placeholder="Your short name..."
+              className="w-full min-h-[52px] rounded-2xl bg-black/50 border border-amber-200/40 px-4 py-3 text-center text-base sm:text-lg font-medium text-amber-50 placeholder-amber-100/40 focus:outline-none focus:border-pink-200 focus:ring-2 focus:ring-pink-300/25"
+            />
+
+            {gateError && (
+              <p className="text-xs sm:text-sm font-medium text-rose-200 bg-rose-500/20 border border-rose-300/35 rounded-xl px-3.5 py-2">
+                {gateError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={gateBusy}
+              className="hp-btn-magic w-full min-h-[52px] rounded-full text-sm sm:text-base font-bold tracking-[0.04em] text-white hover:scale-[1.02] active:scale-[0.98] transition-transform disabled:opacity-50 touch-manipulation"
+            >
+              {gateBusy ? 'Opening...' : 'Open Little New World ❤️'}
+            </button>
+          </form>
+
+          {onBackToSpecial && (
+            <button
+              type="button"
+              onClick={onBackToSpecial}
+              className="text-xs text-amber-100/70 hover:text-amber-100 transition-colors touch-manipulation"
+            >
+              ← Back to Special Collection
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // Loading & Error screens
   if (loading) {
     return (
@@ -644,6 +837,15 @@ export default function TreasureHunt({ apiBaseUrl, onBackToSpecial }: TreasureHu
               ✨ Intro
             </button>
           )}
+          <button
+            type="button"
+            onClick={handleLockGate}
+            className="min-h-[34px] min-w-[34px] rounded-full bg-white/8 hover:bg-white/15 border border-amber-200/20 text-amber-100 text-xs flex items-center justify-center touch-manipulation"
+            title="Lock Little New World"
+            aria-label="Lock Little New World"
+          >
+            🔒
+          </button>
           <button
             type="button"
             onClick={() => setSoundOn((s) => !s)}

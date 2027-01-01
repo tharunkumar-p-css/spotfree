@@ -1,13 +1,57 @@
+import hashlib
+import hmac
 import json
+import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
 import models
-from special_service import get_ist_now
+from special_service import _get_hmac_secret, get_ist_now
 
 TREASURE_META_KEY = "angry_bird_treasure_hunt_v1"
+GATE_COOKIE_NAME = "spotfree_lnw_token"
+GATE_PAYLOAD = b"little-new-world-gate:v1"
+
+
+def _expected_short_name() -> str:
+    return (os.getenv("LITTLE_NEW_WORLD_NAME") or "ashu").strip().lower()
+
+
+def sign_gate_token(db: Session) -> str:
+    secret = _get_hmac_secret(db)
+    sig = hmac.new(secret, GATE_PAYLOAD, hashlib.sha256).hexdigest()
+    return f"lnw.{sig}"
+
+
+def verify_gate_token(
+    db: Session,
+    raw_header: Optional[str] = None,
+    raw_cookie: Optional[str] = None,
+) -> bool:
+    expected = sign_gate_token(db)
+    for raw in (raw_header, raw_cookie):
+        tok = (raw or "").strip()
+        if tok and hmac.compare_digest(tok, expected):
+            return True
+    return False
+
+
+def unlock_gate(db: Session, raw_name: str) -> Tuple[int, dict]:
+    cleaned = (raw_name or "").strip().lower()
+    if not cleaned:
+        return 400, {"unlocked": False, "message": "Please enter your short name first! 💭"}
+    if hmac.compare_digest(cleaned, _expected_short_name()):
+        return 200, {
+            "unlocked": True,
+            "token": sign_gate_token(db),
+            "message": "Welcome to your Little New World ❤️",
+        }
+    return 401, {
+        "unlocked": False,
+        "message": "Hmm, that's not it... try your short name! 💭",
+    }
 
 TREASURE_MEDIA_DIR = Path(__file__).resolve().parent.parent / "storage" / "special" / "treasure"
 TREASURE_MEDIA_ALLOWLIST = {

@@ -578,6 +578,38 @@ def remove_final_heart_msg(
     return JSONResponse(status_code=code, content=body)
 
 
+@app.get("/api/special/treasure/gate")
+def treasure_gate_status(
+    x_lnw_token: Optional[str] = Header(default=None),
+    spotfree_lnw_token: Optional[str] = Cookie(default=None),
+    db: Session = Depends(get_db),
+):
+    unlocked = treasure_service.verify_gate_token(db, x_lnw_token, spotfree_lnw_token)
+    return {"unlocked": unlocked}
+
+
+@app.post("/api/special/treasure/unlock")
+def treasure_gate_unlock(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = treasure_service.unlock_gate(db, str(payload.get("name") or ""))
+    resp = JSONResponse(status_code=code, content=body)
+    if code == 200 and body.get("token"):
+        resp.set_cookie(
+            key=treasure_service.GATE_COOKIE_NAME,
+            value=body["token"],
+            httponly=True,
+            samesite="lax",
+            max_age=60 * 60 * 24 * 90,
+        )
+    return resp
+
+
+@app.post("/api/special/treasure/lock")
+def treasure_gate_lock():
+    resp = JSONResponse(status_code=200, content={"ok": True})
+    resp.delete_cookie(key=treasure_service.GATE_COOKIE_NAME, path="/")
+    return resp
+
+
 @app.get("/api/special/treasure/state")
 def treasure_state(db: Session = Depends(get_db)):
     return treasure_service.build_public_state(db)

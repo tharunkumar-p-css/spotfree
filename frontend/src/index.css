@@ -949,6 +949,16 @@ input[type="range"]:hover::-webkit-slider-thumb {
   100% { box-shadow: 0 0 24px rgba(244, 114, 182, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38); }
 }
 
+@keyframes thShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.th-shake { animation: thShake 0.45s ease-in-out; }
+
 .th-kb-soft { animation: thKenBurnsSoft 22s ease-in-out infinite; }
 .th-bokeh-orb { animation: thBokehDrift var(--dur, 9s) ease-in-out var(--delay, 0s) infinite; }
 .th-sparkle-dot { animation: thSparklePulse var(--dur, 2.8s) ease-in-out var(--delay, 0s) infinite; }
