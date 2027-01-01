@@ -1322,10 +1322,34 @@ input[type="range"]:hover::-webkit-slider-thumb {
   transform: perspective(900px) rotateX(-165deg);
 }
 
+@keyframes mmHeartFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.04); }
+}
+
+.mm-heart-chip {
+  animation: mmHeartFloat 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(244, 114, 182, 0.55));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.mm-heart-chip:hover,
+.mm-heart-chip:active {
+  transform: scale(1.1);
+  filter: drop-shadow(0 8px 22px rgba(251, 113, 133, 0.85));
+}
+
+.mm-heart-big {
+  filter: drop-shadow(0 18px 42px rgba(244, 63, 94, 0.6)) drop-shadow(0 0 28px rgba(253, 230, 138, 0.35));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mm-card-inner,
-  .mm-env-flap {
+  .mm-env-flap,
+  .mm-heart-chip {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

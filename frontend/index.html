@@ -999,10 +999,34 @@
   transform: perspective(900px) rotateX(-165deg);
 }
 
+@keyframes mmHeartFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.04); }
+}
+
+.mm-heart-chip {
+  animation: mmHeartFloat 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(244, 114, 182, 0.55));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.mm-heart-chip:hover,
+.mm-heart-chip:active {
+  transform: scale(1.1);
+  filter: drop-shadow(0 8px 22px rgba(251, 113, 133, 0.85));
+}
+
+.mm-heart-big {
+  filter: drop-shadow(0 18px 42px rgba(244, 63, 94, 0.6)) drop-shadow(0 0 28px rgba(253, 230, 138, 0.35));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mm-card-inner,
-  .mm-env-flap {
+  .mm-env-flap,
+  .mm-heart-chip {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -7289,6 +7313,8 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
   const [commentSavedOk, setCommentSavedOk] = useState(false);
   const [commentError, setCommentError] = useState('');
   const [countdownSec, setCountdownSec] = useState(0);
+  const [activeHeart, setActiveHeart] = useState(null);
+  const [showAllHearts, setShowAllHearts] = useState(false);
 
   const soundRef = useRef(null);
   if (!soundRef.current && typeof window !== 'undefined') soundRef.current = createMatchSound();
@@ -7296,6 +7322,12 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
   const totalPairs = DIFF_CONFIG[difficulty].pairs;
   const activeSurpriseMsg = SURPRISE_BY_DIFFICULTY[difficulty];
   const savedComments = (savedState && savedState.comments && savedState.comments[difficulty]) || [];
+  const allSavedHearts = (['easy', 'medium', 'hard']).flatMap((d) =>
+    (((savedState && savedState.comments && savedState.comments[d]) || [])).map((c) => ({
+      ...c,
+      difficulty: d,
+    }))
+  );
   const revealDone = typedCount >= activeSurpriseMsg.length;
   const heroBearImg = `${apiBaseUrl.replace(/\/+$/, '')}/special/treasure/media/bubu_dudu_heart.jpg`;
 
@@ -7616,6 +7648,16 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
             >
               LET&apos;S PLAY 💝
             </button>
+
+            {allSavedHearts.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllHearts(true)}
+                className="w-full min-h-[44px] rounded-full bg-pink-500/20 hover:bg-pink-500/30 border border-pink-200/45 text-pink-100 text-xs sm:text-sm font-semibold transition-colors touch-manipulation"
+              >
+                💗 View Saved Hearts ({allSavedHearts.length})
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -7903,7 +7945,7 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
                   )}
                   {commentSavedOk && (
                     <p className="text-xs text-emerald-200 text-center">
-                      Your comment is saved forever! 💝
+                      Saved inside a glowing heart forever! 💝
                     </p>
                   )}
                   <button
@@ -7931,6 +7973,15 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
                           if (data.state) setSavedState({ ...data.state, locked: false });
                           setCommentText('');
                           setCommentSavedOk(true);
+                          if (soundOn) soundRef.current?.match();
+                          if (data.comment) {
+                            setActiveHeart({
+                              id: data.comment.id,
+                              text: data.comment.text,
+                              saved_at: data.comment.saved_at || null,
+                              difficulty,
+                            });
+                          }
                         }
                       } catch {
                         setCommentError('Network error. Please try again.');
@@ -7940,22 +7991,43 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
                     }}
                     className="hp-btn-magic w-full min-h-[46px] rounded-full text-xs sm:text-sm font-bold text-white disabled:opacity-50 touch-manipulation"
                   >
-                    {commentSaving ? 'Saving...' : 'Send My Comment 💌'}
+                    {commentSaving ? 'Saving...' : 'Save Inside a Heart 💝'}
                   </button>
 
                   {savedComments.length > 0 && (
-                    <div className="space-y-2 pt-2">
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-amber-200/75 text-center">
-                        Your Saved Words 💞
+                    <div className="space-y-3 pt-2">
+                      <p className="text-[11px] uppercase tracking-[0.18em] text-amber-200/80 text-center">
+                        Your Saved Hearts 💞 (tap a heart to open)
                       </p>
-                      <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
-                        {savedComments.map((c) => (
-                          <div
+                      <div className="flex flex-wrap items-center justify-center gap-3 py-1">
+                        {savedComments.map((c, idx) => (
+                          <button
                             key={c.id}
-                            className="rounded-2xl bg-pink-500/15 border border-pink-200/30 px-3.5 py-2.5 text-sm text-rose-50 whitespace-pre-wrap break-words"
+                            type="button"
+                            onClick={() => setActiveHeart({ ...c, difficulty })}
+                            className="mm-heart-chip relative w-20 h-[74px] flex items-center justify-center cursor-pointer touch-manipulation"
+                            style={{ animationDelay: `${(idx % 5) * 0.35}s` }}
+                            aria-label="Open saved heart message"
                           >
-                            {c.text}
-                          </div>
+                            <svg viewBox="0 0 120 110" className="absolute inset-0 w-full h-full">
+                              <defs>
+                                <linearGradient id={`mmh-${c.id}`} x1="0" y1="0" x2="1" y2="1">
+                                  <stop offset="0%" stopColor="#fbcfe8" />
+                                  <stop offset="45%" stopColor="#f472b6" />
+                                  <stop offset="100%" stopColor="#be185d" />
+                                </linearGradient>
+                              </defs>
+                              <path
+                                d="M60 100 C20 74 4 50 4 30 C4 14 17 4 32 4 C44 4 54 11 60 22 C66 11 76 4 88 4 C103 4 116 14 116 30 C116 50 100 74 60 100 Z"
+                                fill={`url(#mmh-${c.id})`}
+                                stroke="#fde68a"
+                                strokeWidth="2.5"
+                              />
+                            </svg>
+                            <span className="relative z-10 text-[10px] font-bold text-white leading-tight px-2.5 text-center line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+                              {c.text.length > 18 ? `${c.text.slice(0, 16)}…` : c.text}
+                            </span>
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -7990,11 +8062,129 @@ function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }) {
           )}
         </div>
       )}
+      {/* Saved Hearts Gallery Overlay (across Easy / Medium / Hard) */}
+      {showAllHearts && (
+        <div
+          className="fixed inset-0 z-50 bg-black/72 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setShowAllHearts(false)}
+        >
+          <div
+            className="hp-stage-enter max-w-lg w-full rounded-[2rem] border border-pink-200/40 bg-[#24102d]/95 p-6 sm:p-7 shadow-2xl space-y-4 max-h-[85dvh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="special-serif text-xl sm:text-2xl font-bold text-pink-100">
+                Your Saved Hearts 💞
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAllHearts(false)}
+                className="min-h-[34px] px-3 rounded-full bg-white/10 hover:bg-white/20 border border-pink-200/30 text-pink-100 text-xs font-bold touch-manipulation"
+              >
+                Close ✕
+              </button>
+            </div>
+            <p className="text-xs text-pink-200/80">
+              Tap any glowing heart to open and read your saved message. ❤️
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4 overflow-y-auto py-3">
+              {allSavedHearts.map((c, idx) => (
+                <button
+                  key={`${c.difficulty}-${c.id}`}
+                  type="button"
+                  onClick={() => setActiveHeart(c)}
+                  className="mm-heart-chip relative w-24 h-[88px] flex flex-col items-center justify-center cursor-pointer touch-manipulation"
+                  style={{ animationDelay: `${(idx % 6) * 0.3}s` }}
+                  aria-label="Open saved heart message"
+                >
+                  <svg viewBox="0 0 120 110" className="absolute inset-0 w-full h-full">
+                    <defs>
+                      <linearGradient id={`mmhg-${c.id}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#fbcfe8" />
+                        <stop offset="45%" stopColor="#f472b6" />
+                        <stop offset="100%" stopColor="#be185d" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M60 100 C20 74 4 50 4 30 C4 14 17 4 32 4 C44 4 54 11 60 22 C66 11 76 4 88 4 C103 4 116 14 116 30 C116 50 100 74 60 100 Z"
+                      fill={`url(#mmhg-${c.id})`}
+                      stroke="#fde68a"
+                      strokeWidth="2.5"
+                    />
+                  </svg>
+                  <span className="relative z-10 text-[9px] uppercase tracking-wider text-amber-100/95 font-bold -mt-1">
+                    {c.difficulty}
+                  </span>
+                  <span className="relative z-10 text-[10px] font-semibold text-white leading-tight px-3 text-center line-clamp-2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                    {c.text.length > 20 ? `${c.text.slice(0, 18)}…` : c.text}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Big Expanded Glowing Heart Modal */}
+      {activeHeart && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/78 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setActiveHeart(null)}
+        >
+          <div
+            className="hp-stage-enter relative flex flex-col items-center justify-center gap-4 w-full max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mm-heart-big relative w-[310px] h-[284px] sm:w-[390px] sm:h-[358px] flex items-center justify-center">
+              <svg viewBox="0 0 260 238" className="absolute inset-0 w-full h-full">
+                <defs>
+                  <radialGradient id="mmHeartBigGrad" cx="35%" cy="28%" r="78%">
+                    <stop offset="0%" stopColor="#fda4af" />
+                    <stop offset="42%" stopColor="#ec4899" />
+                    <stop offset="82%" stopColor="#be185d" />
+                    <stop offset="100%" stopColor="#831843" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M130 220 C42 162 8 108 8 64 C8 28 36 8 68 8 C94 8 117 24 130 48 C143 24 166 8 192 8 C224 8 252 28 252 64 C252 108 218 162 130 220 Z"
+                  fill="url(#mmHeartBigGrad)"
+                  stroke="#fde68a"
+                  strokeWidth="4"
+                />
+                <path
+                  d="M44 58 C44 36 58 24 76 24"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.45)"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="relative z-10 w-[68%] max-h-[54%] overflow-y-auto px-2 text-center -mt-4 flex flex-col items-center justify-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-amber-100/90 font-bold">
+                  {DIFF_CONFIG[activeHeart.difficulty].label} ❤️
+                </span>
+                <p className="special-script text-xl sm:text-2xl text-white whitespace-pre-wrap break-words leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]">
+                  {activeHeart.text}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveHeart(null)}
+              className="min-h-[42px] px-6 rounded-full bg-white/15 hover:bg-white/25 border border-amber-200/50 text-amber-100 text-xs sm:text-sm font-bold touch-manipulation"
+            >
+              Close Heart 💝
+            </button>
+          </div>
+        </div>
+      )}
       </>
       )}
     </div>
   );
 }
+
 
 
 
