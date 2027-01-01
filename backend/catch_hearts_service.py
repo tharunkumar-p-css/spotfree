@@ -9,7 +9,7 @@ from special_service import get_ist_now
 
 CATCH_HEARTS_META_KEY = "catch_my_hearts_v1"
 TOTAL_HEARTS = 20
-DEFAULT_LOCKED = True
+DEFAULT_LOCKED = False
 
 
 def is_locked() -> bool:
