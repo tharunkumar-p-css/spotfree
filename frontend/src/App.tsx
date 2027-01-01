@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import HeartPuzzleSurprise from './HeartPuzzleSurprise';
 import TreasureHunt from './TreasureHunt';
 import MidnightRoom from './MidnightRoom';
+import CatchHeartsGame from './CatchHeartsGame';
 
 interface Song {
   id: number;
@@ -168,7 +169,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -1347,7 +1348,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -1441,6 +1442,18 @@ export default function App() {
         >
           <span className="text-sm shrink-0">📖</span>
           <span className="truncate">Diary</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => selectFilter('catch-my-hearts')}
+          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+            activeFilter === 'catch-my-hearts'
+              ? 'bg-pink-500/25 text-pink-100 border border-pink-300/50 shadow-sm shadow-pink-500/20'
+              : 'text-zinc-400 hover:text-pink-200 hover:bg-pink-950/35'
+          }`}
+        >
+          <span className="text-sm shrink-0">💝</span>
+          <span className="truncate">Catch My Hearts</span>
         </button>
       </div>
 
@@ -1661,6 +1674,17 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => selectFilter('catch-my-hearts')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'catch-my-hearts'
+                ? 'bg-pink-500/35 text-pink-100 border border-pink-300/60 shadow-sm'
+                : 'bg-fuchsia-950/60 text-pink-200 border border-pink-400/30'
+            }`}
+          >
+            💝 Catch My Hearts
+          </button>
+          <button
+            type="button"
             onClick={() => selectFilter('ashu')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               activeFilter === 'ashu'
@@ -1783,7 +1807,7 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
+        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : activeFilter === 'catch-my-hearts' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative cmh-bg' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
           {activeFilter === 'special' ? (
             <>
             <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
@@ -3269,6 +3293,11 @@ export default function App() {
             />
           ) : activeFilter === 'midnight-room' ? (
             <MidnightRoom
+              apiBaseUrl={API_BASE_URL}
+              onBackToSpecial={() => selectFilter('special')}
+            />
+          ) : activeFilter === 'catch-my-hearts' ? (
+            <CatchHeartsGame
               apiBaseUrl={API_BASE_URL}
               onBackToSpecial={() => selectFilter('special')}
             />

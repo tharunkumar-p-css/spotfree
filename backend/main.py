@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 import config
+import catch_hearts_service
 import models
 import midnight_room_service
 import museum_service
@@ -724,6 +725,38 @@ def midnight_diary_save(payload: dict = Body(...), db: Session = Depends(get_db)
         text=str(payload.get("text") or ""),
         is_draft=bool(payload.get("is_draft", False)),
     )
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/api/special/catch-hearts/state")
+def catch_hearts_state(db: Session = Depends(get_db)):
+    return catch_hearts_service.build_public_state(db)
+
+
+@app.post("/api/special/catch-hearts/catch")
+def catch_hearts_catch(payload: dict = Body(...), db: Session = Depends(get_db)):
+    elapsed = payload.get("elapsed_sec")
+    try:
+        elapsed_val = float(elapsed) if elapsed is not None else None
+    except (TypeError, ValueError):
+        elapsed_val = None
+    code, body = catch_hearts_service.record_catch(
+        db,
+        heart_uid=str(payload.get("heart_uid") or ""),
+        elapsed_sec=elapsed_val,
+    )
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/catch-hearts/lose-one")
+def catch_hearts_lose_one(db: Session = Depends(get_db)):
+    code, body = catch_hearts_service.lose_one_heart(db)
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/catch-hearts/restart")
+def catch_hearts_restart(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = catch_hearts_service.restart_round(db, confirm=bool(payload.get("confirm", False)))
     return JSONResponse(status_code=code, content=body)
 
 

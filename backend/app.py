@@ -5,6 +5,7 @@ from flask import Flask, jsonify, redirect, request, send_file, send_from_direct
 from flask_cors import CORS
 
 import config
+import catch_hearts_service
 import models
 import midnight_room_service
 import museum_service
@@ -731,6 +732,56 @@ def midnight_diary_save():
             text=str(data.get("text") or ""),
             is_draft=bool(data.get("is_draft", False)),
         )
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/api/special/catch-hearts/state")
+def catch_hearts_state():
+    db = SessionLocal()
+    try:
+        return jsonify(catch_hearts_service.build_public_state(db))
+    finally:
+        db.close()
+
+
+@app.post("/api/special/catch-hearts/catch")
+def catch_hearts_catch():
+    data = request.get_json(silent=True) or {}
+    elapsed = data.get("elapsed_sec")
+    try:
+        elapsed_val = float(elapsed) if elapsed is not None else None
+    except (TypeError, ValueError):
+        elapsed_val = None
+    db = SessionLocal()
+    try:
+        code, body = catch_hearts_service.record_catch(
+            db,
+            heart_uid=str(data.get("heart_uid") or ""),
+            elapsed_sec=elapsed_val,
+        )
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/catch-hearts/lose-one")
+def catch_hearts_lose_one():
+    db = SessionLocal()
+    try:
+        code, body = catch_hearts_service.lose_one_heart(db)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/catch-hearts/restart")
+def catch_hearts_restart():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = catch_hearts_service.restart_round(db, confirm=bool(data.get("confirm", False)))
         return jsonify(body), code
     finally:
         db.close()

@@ -1101,6 +1101,118 @@ input[type="range"]:hover::-webkit-slider-thumb {
   );
 }
 
+/* =========================================================
+   Catch My Hearts — 3D Romantic Neon Arcade Styles
+   ========================================================= */
+.cmh-bg {
+  background:
+    radial-gradient(circle at 50% 24%, rgba(236, 72, 153, 0.28), transparent 52%),
+    radial-gradient(circle at 18% 76%, rgba(168, 85, 247, 0.24), transparent 48%),
+    radial-gradient(circle at 84% 70%, rgba(244, 63, 94, 0.22), transparent 46%),
+    linear-gradient(175deg, #090312 0%, #1a0626 48%, #0d0316 100%);
+}
+
+.cmh-floor-grid {
+  background-image:
+    linear-gradient(rgba(244, 114, 182, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(192, 132, 252, 0.22) 1px, transparent 1px);
+  background-size: 42px 42px;
+  transform: perspective(420px) rotateX(68deg);
+  transform-origin: center top;
+}
+
+.cmh-arcade-frame {
+  background: linear-gradient(180deg, rgba(38, 10, 52, 0.92) 0%, rgba(20, 5, 30, 0.95) 100%);
+  box-shadow:
+    0 0 0 1px rgba(249, 168, 212, 0.35),
+    0 0 42px rgba(236, 72, 153, 0.28),
+    0 0 85px rgba(168, 85, 247, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.cmh-box-luxury {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(255, 241, 242, 0.22), transparent 48%),
+    linear-gradient(160deg, rgba(131, 24, 67, 0.72) 0%, rgba(76, 5, 25, 0.85) 52%, rgba(45, 7, 41, 0.9) 100%);
+  border: 2px solid rgba(251, 207, 232, 0.65);
+  box-shadow:
+    0 0 0 2px rgba(217, 155, 110, 0.42),
+    0 20px 55px rgba(0, 0, 0, 0.65),
+    0 0 38px rgba(236, 72, 153, 0.32),
+    inset 0 2px 14px rgba(255, 228, 230, 0.22);
+}
+
+.cmh-box-glass-sheen {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 55%, rgba(255, 228, 230, 0.1) 100%);
+}
+
+@keyframes cmhSlotPop {
+  0% { transform: scale(0.4); filter: brightness(2); }
+  65% { transform: scale(1.24); filter: brightness(1.4); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes cmhFlyHeart {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  60% { opacity: 1; transform: translate(var(--fx, 0px), var(--fy, 160px)) scale(0.85); }
+  100% { opacity: 0; transform: translate(var(--fx, 0px), var(--fy, 200px)) scale(0.45); }
+}
+
+@keyframes cmhGiftLidOpen {
+  0% { transform: perspective(900px) rotateX(0deg) translateY(0); }
+  100% { transform: perspective(900px) rotateX(-124deg) translateY(-10px); }
+}
+
+@keyframes cmhZoomIn {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cmhMilestonePop {
+  0% { opacity: 0; transform: translate(-50%, -14px) scale(0.9); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1.02); }
+  82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -8px) scale(0.96); }
+}
+
+@keyframes cmhArenaShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.cmh-arena-shake { animation: cmhArenaShake 0.42s ease-in-out; }
+
+.cmh-slot-pop { animation: cmhSlotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.cmh-fly-heart { animation: cmhFlyHeart 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.cmh-gift-lid-open {
+  transform-origin: top center;
+  animation: cmhGiftLidOpen 1.2s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+}
+.cmh-zoom-in { animation: cmhZoomIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.cmh-milestone { animation: cmhMilestonePop 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+.cmh-box-glow-complete {
+  box-shadow:
+    0 0 0 3px rgba(253, 230, 138, 0.85),
+    0 0 48px rgba(244, 114, 182, 0.85),
+    0 0 96px rgba(251, 191, 36, 0.55),
+    0 24px 65px rgba(0, 0, 0, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmh-slot-pop,
+  .cmh-fly-heart,
+  .cmh-gift-lid-open,
+  .cmh-zoom-in,
+  .cmh-milestone {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mr-vinyl-spin,
   .mr-note-unfold,
