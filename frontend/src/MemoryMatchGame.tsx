@@ -14,11 +14,18 @@ interface BestScore {
   completed_at: string | null;
 }
 
+interface CommentItem {
+  id: string;
+  text: string;
+  saved_at: string | null;
+}
+
 interface MemoryMatchState {
   locked?: boolean;
   completed_difficulties: Difficulty[];
   total_games_completed: number;
   best_scores: Record<Difficulty, BestScore | null>;
+  comments?: Record<Difficulty, CommentItem[]>;
   last_completed_at: string | null;
 }
 
@@ -279,12 +286,18 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
   const [envOpen, setEnvOpen] = useState<boolean>(false);
   const [typedCount, setTypedCount] = useState<number>(0);
   const [isNewBest, setIsNewBest] = useState<boolean>(false);
+  const [commentText, setCommentText] = useState<string>('');
+  const [commentSaving, setCommentSaving] = useState<boolean>(false);
+  const [commentSavedOk, setCommentSavedOk] = useState<boolean>(false);
+  const [commentError, setCommentError] = useState<string>('');
 
   const soundRef = useRef<ReturnType<typeof createMatchSound> | null>(null);
   if (!soundRef.current && typeof window !== 'undefined') soundRef.current = createMatchSound();
 
   const totalPairs = DIFF_CONFIG[difficulty].pairs;
   const activeSurpriseMsg = SURPRISE_BY_DIFFICULTY[difficulty];
+  const savedComments = (savedState && savedState.comments && savedState.comments[difficulty]) || [];
+  const revealDone = typedCount >= activeSurpriseMsg.length;
   const heroBearImg = `${apiBaseUrl.replace(/\/+$/, '')}/special/treasure/media/bubu_dudu_heart.jpg`;
 
   const loadSavedState = useCallback(async () => {
@@ -338,6 +351,9 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
     setPaused(false);
     setEnvOpen(false);
     setTypedCount(0);
+    setCommentText('');
+    setCommentSavedOk(false);
+    setCommentError('');
     setIsNewBest(false);
     setScreen('playing');
   };
@@ -813,6 +829,88 @@ export default function MemoryMatchGame({ apiBaseUrl, onBackToSpecial }: MemoryM
               <p className="special-script text-2xl sm:text-3xl text-rose-50 whitespace-pre-line break-words leading-relaxed min-h-[150px]">
                 {activeSurpriseMsg.slice(0, typedCount)}
               </p>
+
+              {revealDone && (
+                <div className="hp-stage-enter pt-4 border-t border-pink-200/20 text-left space-y-3">
+                  <label className="block text-xs sm:text-sm font-semibold text-pink-100/90 text-center">
+                    Leave your comment here... ❤️
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={commentText}
+                    onChange={(e) => {
+                      setCommentText(e.target.value);
+                      if (commentError) setCommentError('');
+                      if (commentSavedOk) setCommentSavedOk(false);
+                    }}
+                    maxLength={2000}
+                    placeholder="Type what you feel here... ❤️"
+                    className="w-full rounded-2xl bg-white/10 border border-pink-200/35 focus:border-amber-200/75 focus:outline-none px-4 py-3 text-sm sm:text-base text-rose-50 placeholder-pink-200/50 resize-none"
+                  />
+                  {commentError && (
+                    <p className="text-xs text-rose-300 text-center">{commentError}</p>
+                  )}
+                  {commentSavedOk && (
+                    <p className="text-xs text-emerald-200 text-center">
+                      Your comment is saved forever! 💝
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    disabled={commentSaving || !commentText.trim()}
+                    onClick={async () => {
+                      const trimmed = commentText.trim();
+                      if (!trimmed) {
+                        setCommentError('Please write something first.');
+                        return;
+                      }
+                      setCommentSaving(true);
+                      setCommentError('');
+                      setCommentSavedOk(false);
+                      try {
+                        const res = await fetch(`${apiBaseUrl}/special/memory-match/comment`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ difficulty, text: trimmed }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok || !data.ok) {
+                          setCommentError(data.detail || 'Could not save comment. Please try again.');
+                        } else {
+                          if (data.state) setSavedState({ ...data.state, locked: false });
+                          setCommentText('');
+                          setCommentSavedOk(true);
+                        }
+                      } catch {
+                        setCommentError('Network error. Please try again.');
+                      } finally {
+                        setCommentSaving(false);
+                      }
+                    }}
+                    className="hp-btn-magic w-full min-h-[46px] rounded-full text-xs sm:text-sm font-bold text-white disabled:opacity-50 touch-manipulation"
+                  >
+                    {commentSaving ? 'Saving...' : 'Send My Comment 💌'}
+                  </button>
+
+                  {savedComments.length > 0 && (
+                    <div className="space-y-2 pt-2">
+                      <p className="text-[11px] uppercase tracking-[0.18em] text-amber-200/75 text-center">
+                        Your Saved Words 💞
+                      </p>
+                      <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        {savedComments.map((c) => (
+                          <div
+                            key={c.id}
+                            className="rounded-2xl bg-pink-500/15 border border-pink-200/30 px-3.5 py-2.5 text-sm text-rose-50 whitespace-pre-wrap break-words"
+                          >
+                            {c.text}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-pink-200/20">
                 <button

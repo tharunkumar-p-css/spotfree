@@ -782,6 +782,16 @@ def memory_match_complete(payload: dict = Body(...), db: Session = Depends(get_d
     return JSONResponse(status_code=code, content=body)
 
 
+@app.post("/api/special/memory-match/comment")
+def memory_match_comment(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = memory_match_service.save_comment(
+        db,
+        difficulty=str(payload.get("difficulty") or ""),
+        text=str(payload.get("text") or ""),
+    )
+    return JSONResponse(status_code=code, content=body)
+
+
 @app.get("/api/songs")
 def get_songs(
     q: Optional[str] = Query(default=None),

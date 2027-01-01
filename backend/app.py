@@ -818,6 +818,21 @@ def memory_match_complete():
         db.close()
 
 
+@app.post("/api/special/memory-match/comment")
+def memory_match_comment():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = memory_match_service.save_comment(
+            db,
+            difficulty=str(data.get("difficulty") or ""),
+            text=str(data.get("text") or ""),
+        )
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
 @app.get("/api/songs")
 def get_songs():
     query_text = (request.args.get("q") or "").strip().lower()

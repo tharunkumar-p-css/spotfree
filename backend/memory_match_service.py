@@ -1,5 +1,6 @@
 import json
 import os
+import uuid
 from typing import Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -33,6 +34,11 @@ def _default_state() -> dict:
             "medium": None,
             "hard": None,
         },
+        "comments": {
+            "easy": [],
+            "medium": [],
+            "hard": [],
+        },
         "last_completed_at": None,
     }
 
@@ -57,6 +63,19 @@ def _load_state(db: Session) -> dict:
                                 "time_sec": entry["time_sec"],
                                 "completed_at": entry.get("completed_at"),
                             }
+                if isinstance(saved.get("comments"), dict):
+                    for k in DIFFICULTIES:
+                        raw_list = saved["comments"].get(k)
+                        if isinstance(raw_list, list):
+                            cleaned = []
+                            for item in raw_list:
+                                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
+                                    cleaned.append({
+                                        "id": str(item.get("id") or uuid.uuid4().hex[:10]),
+                                        "text": item["text"],
+                                        "saved_at": item.get("saved_at"),
+                                    })
+                            state["comments"][k] = cleaned
                 state["last_completed_at"] = saved.get("last_completed_at")
         except Exception:
             pass
@@ -82,6 +101,7 @@ def build_public_state(db: Session) -> dict:
             "completed_difficulties": [],
             "total_games_completed": 0,
             "best_scores": {"easy": None, "medium": None, "hard": None},
+            "comments": {"easy": [], "medium": [], "hard": []},
             "last_completed_at": None,
         }
     st = _load_state(db)
@@ -125,3 +145,31 @@ def record_completion(
 
     _save_state(db, state)
     return 200, {"ok": True, "is_new_best": is_new_best, "state": state}
+
+
+def save_comment(
+    db: Session,
+    difficulty: str,
+    text: str,
+) -> Tuple[int, dict]:
+    if is_locked():
+        return 403, {"ok": False, "detail": "Memory Match is coming soon."}
+    diff = (difficulty or "").strip().lower()
+    if diff not in DIFFICULTIES:
+        return 400, {"ok": False, "detail": "Invalid difficulty."}
+    raw_text = (text or "").strip()
+    if not raw_text:
+        return 400, {"ok": False, "detail": "Please write a comment first."}
+    if len(raw_text) > 2000:
+        return 400, {"ok": False, "detail": "Comment is too long (max 2000 characters)."}
+
+    state = _load_state(db)
+    now_iso = get_ist_now().isoformat()
+    entry = {
+        "id": uuid.uuid4().hex[:10],
+        "text": raw_text,
+        "saved_at": now_iso,
+    }
+    state["comments"].setdefault(diff, []).append(entry)
+    _save_state(db, state)
+    return 200, {"ok": True, "comment": entry, "state": state}
