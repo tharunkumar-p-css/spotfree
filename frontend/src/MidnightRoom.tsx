@@ -40,12 +40,30 @@ const ITEMS: { id: Exclude<FocusTab, 'home'>; label: string; icon: string; subti
   { id: 'diary', label: 'Our Diary ❤️', icon: '📖', subtitle: 'Write your thoughts' },
 ];
 
+const DUDU_BLAST_HEARTS = Array.from({ length: 56 }, (_, i) => {
+  const angle = (Math.PI * 2 * i) / 56 + ((i % 3) - 1) * 0.16;
+  const dist = 85 + (i % 6) * 58;
+  const chars = ['❤️', '💞', '💗', '💖', '💝', '✨'];
+  return {
+    id: i,
+    tx: Math.round(Math.cos(angle) * dist),
+    ty: Math.round(Math.sin(angle) * dist - 55),
+    tr: Math.round((i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 16)),
+    char: chars[i % chars.length],
+    size: 16 + (i % 4) * 7,
+    dur: `${1.35 + (i % 5) * 0.25}s`,
+    delay: `${(i % 8) * 0.04}s`,
+  };
+});
+
 export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRoomProps) {
   const [state, setState] = useState<MidnightState | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<FocusTab>('home');
   const [notice, setNotice] = useState<string | null>(null);
+  const [duduIntroOpen, setDuduIntroOpen] = useState<boolean>(true);
+  const [duduBlasting, setDuduBlasting] = useState<boolean>(false);
 
   // Songs & Vinyl player (defaults ONLY to "Neeyum Naanum"; NO autoplay!)
   const [allSongs, setAllSongs] = useState<MidnightSong[]>([]);
@@ -369,8 +387,7 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
       if (res.ok && data.state) {
         setState(data.state);
         setWindowNoteInput('');
-        if (data.note) setOpenHeartNote(data.note);
-        flashNotice('Saved inside a glowing heart ❤️');
+        flashNotice('Saved as a little heart ❤️ Tap to open!');
       } else {
         flashNotice(data.detail || 'Could not save message.');
       }
@@ -379,21 +396,6 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
     } finally {
       setWindowNoteBusy(false);
     }
-  };
-
-  const handleDeleteWindowNote = async (noteId: string) => {
-    try {
-      const res = await fetch(`${apiBaseUrl}/special/midnight/window/note/${noteId}`, {
-        method: 'DELETE',
-      });
-      const data = await res.json();
-      if (res.ok && data.state) {
-        setState(data.state);
-        setOpenHeartNote((cur) => (cur && cur.id === noteId ? null : cur));
-        setIsEditingWindowNote(false);
-        flashNotice('Heart message removed.');
-      }
-    } catch {}
   };
 
   const handleUpdateWindowNote = async (noteId: string) => {
@@ -583,7 +585,185 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
     );
   }
 
+  const handleDuduHeartBlast = () => {
+    if (duduBlasting) return;
+    setDuduBlasting(true);
+    try {
+      const Ctor = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (Ctor && !muted) {
+        const ctx = new Ctor();
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(f, ctx.currentTime + idx * 0.065);
+          g.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.065);
+          g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + idx * 0.065 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.065 + 1.1);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(ctx.currentTime + idx * 0.065);
+          o.stop(ctx.currentTime + idx * 0.065 + 1.15);
+        });
+      }
+    } catch {}
+    window.setTimeout(() => {
+      setDuduIntroOpen(false);
+      setDuduBlasting(false);
+    }, 1550);
+  };
+
   const isNeeyumPlaying = Boolean(selectedSong && (selectedSong.title || '').toLowerCase().includes('neeyum naanum'));
+
+  // Opening Dudu Heart Screen (tap the heart → blasts & flows hearts → opens Diary section!)
+  if (duduIntroOpen) {
+    return (
+      <div className="relative min-h-[84dvh] w-full bg-[#070a11] flex flex-col items-center justify-center px-4 py-10 overflow-hidden text-center">
+        <img
+          src={`${mediaBase}/rainy_window.jpg`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-45 blur-sm scale-105 select-none pointer-events-none"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(244,63,94,0.22) 0%, rgba(12,10,24,0.78) 62%, rgba(6,4,12,0.96) 100%)',
+          }}
+        />
+
+        {/* Soft ambient floating hearts in background */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {Array.from({ length: 16 }, (_, i) => (
+            <span
+              key={i}
+              className="hp-particle absolute bottom-[-6%] text-sm sm:text-lg"
+              style={{
+                left: `${6 + ((i * 37) % 88)}%`,
+                ['--hp-dur' as string]: `${9 + (i % 5) * 1.8}s`,
+                ['--hp-delay' as string]: `${(i * 0.7) % 8}s`,
+                ['--hp-drift' as string]: `${(i % 2 === 0 ? 1 : -1) * 18}px`,
+              }}
+            >
+              {i % 2 === 0 ? '💗' : '❤️'}
+            </span>
+          ))}
+        </div>
+
+        {/* Interactive Dudu holding ONE glowing pink heart */}
+        <div className="relative z-10 flex flex-col items-center gap-5 max-w-md w-full">
+          {duduBlasting && (
+            <div className="pointer-events-none absolute left-1/2 top-1/2 z-30">
+              {DUDU_BLAST_HEARTS.map((h) => (
+                <span
+                  key={h.id}
+                  className="th-heart-shower absolute select-none"
+                  style={{
+                    fontSize: h.size,
+                    ['--tx' as string]: `${h.tx}px`,
+                    ['--ty' as string]: `${h.ty}px`,
+                    ['--tr' as string]: `${h.tr}deg`,
+                    ['--dur' as string]: h.dur,
+                    ['--delay' as string]: h.delay,
+                  }}
+                >
+                  {h.char}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleDuduHeartBlast}
+            className={`group relative flex flex-col items-center cursor-pointer transition-transform duration-500 touch-manipulation ${
+              duduBlasting ? 'scale-110 opacity-0' : 'hover:scale-105 active:scale-95'
+            }`}
+            aria-label="Tap the heart Dudu is holding to open"
+          >
+            {/* Dudu's adorable round brown bear head peeking softly above the heart */}
+            <svg
+              viewBox="0 0 220 120"
+              className="w-40 sm:w-48 h-auto -mb-9 z-10 drop-shadow-[0_10px_22px_rgba(0,0,0,0.6)]"
+              aria-hidden="true"
+            >
+              {/* Ears */}
+              <circle cx="62" cy="40" r="22" fill="#9c6234" />
+              <circle cx="62" cy="40" r="11" fill="#c88d5c" />
+              <circle cx="158" cy="40" r="22" fill="#9c6234" />
+              <circle cx="158" cy="40" r="11" fill="#c88d5c" />
+              {/* Head */}
+              <ellipse cx="110" cy="76" rx="58" ry="44" fill="#a86a3a" />
+              {/* Muzzle */}
+              <ellipse cx="110" cy="89" rx="22" ry="15" fill="#e6be98" />
+              {/* Eyes */}
+              <circle cx="88" cy="72" r="5" fill="#1c1917" />
+              <circle cx="132" cy="72" r="5" fill="#1c1917" />
+              <circle cx="89.5" cy="70" r="1.7" fill="#fff" />
+              <circle cx="133.5" cy="70" r="1.7" fill="#fff" />
+              {/* Rosy Cheeks */}
+              <ellipse cx="68" cy="86" rx="11" ry="6.5" fill="#fb7185" opacity="0.5" />
+              <ellipse cx="152" cy="86" rx="11" ry="6.5" fill="#fb7185" opacity="0.5" />
+              {/* Nose & Smile */}
+              <ellipse cx="110" cy="83" rx="7" ry="4.5" fill="#1c1917" />
+              <path d="M100 94 Q110 102 120 94" stroke="#3b2618" strokeWidth="3" fill="none" strokeLinecap="round" />
+            </svg>
+
+            {/* The Large Glowing Pink Heart Held by Dudu with exact words inside */}
+            <div className="relative w-[285px] h-[258px] sm:w-[350px] sm:h-[316px] flex items-center justify-center hp-heartbeat">
+              <div
+                className="hp-aura-breath pointer-events-none absolute inset-[-10%] rounded-full"
+                style={{
+                  background: 'radial-gradient(circle, rgba(244,63,94,0.52) 0%, rgba(236,72,153,0.18) 54%, transparent 76%)',
+                }}
+              />
+              {/* Black leather jacket sleeves & brown paws hugging both sides of the heart */}
+              <div className="pointer-events-none absolute left-[-10px] sm:left-[-14px] top-[44%] w-12 h-11 rounded-full bg-[#1f242c] border border-zinc-700/80 shadow-xl z-20 flex items-center justify-end pr-1">
+                <span className="w-7 h-7 rounded-full bg-[#a86a3a] border border-[#7c4a21]" />
+              </div>
+              <div className="pointer-events-none absolute right-[-10px] sm:right-[-14px] top-[44%] w-12 h-11 rounded-full bg-[#1f242c] border border-zinc-700/80 shadow-xl z-20 flex items-center justify-start pl-1">
+                <span className="w-7 h-7 rounded-full bg-[#a86a3a] border border-[#7c4a21]" />
+              </div>
+
+              <svg
+                viewBox="0 0 320 290"
+                className="absolute inset-0 w-full h-full drop-shadow-[0_18px_40px_rgba(244,63,94,0.68)]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="mr-dudu-intro-heart" cx="38%" cy="30%" r="74%">
+                    <stop offset="0%" stopColor="#ffe4ec" />
+                    <stop offset="34%" stopColor="#f472b6" />
+                    <stop offset="76%" stopColor="#e11d48" />
+                    <stop offset="100%" stopColor="#881337" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M 160 272 C 154 268 18 182 18 94 C 18 42 58 14 106 14 C 134 14 150 32 160 54 C 170 32 186 14 214 14 C 262 14 302 42 302 94 C 302 182 166 268 160 272 Z"
+                  fill="url(#mr-dudu-intro-heart)"
+                  stroke="rgba(255,241,242,0.88)"
+                  strokeWidth="3.5"
+                />
+                <ellipse cx="98" cy="70" rx="38" ry="20" transform="rotate(-24 98 70)" fill="rgba(255,255,255,0.32)" />
+              </svg>
+
+              <p
+                className="relative z-10 w-[68%] mb-[8%] special-script text-2xl sm:text-4xl text-white text-center font-bold leading-snug"
+                style={{ textShadow: '0 2px 10px rgba(76,5,25,0.78)' }}
+              >
+                This section is of you my gurl
+              </p>
+            </div>
+          </button>
+
+          <p className="special-serif italic text-xs sm:text-sm text-rose-100/85 animate-pulse">
+            {duduBlasting ? 'Opening with love... ❤️' : 'Tap the heart to open... ❤️'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full min-h-[calc(100dvh-6rem)] bg-[#070a11] overflow-x-hidden flex flex-col">
@@ -869,12 +1049,11 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
                 onPointerCancel={() => { drawingRef.current.active = false; }}
               />
 
-              {/* Each Saved Rain-Window Message Floating Separately Inside Its Own Glowing Heart */}
+              {/* Each Saved Rain-Window Message Saved as a SMALL Floating Heart (grows BIG only when tapped!) */}
               {(state.window_notes || []).length > 0 && (
-                <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-center sm:justify-start gap-3 max-h-[42%] overflow-y-auto th-heart-scrollbar pb-1">
+                <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-center sm:justify-start gap-2.5 max-h-[38%] overflow-y-auto th-heart-scrollbar pb-1">
                   {state.window_notes.map((n, idx) => {
                     const gId = `mr-win-h-${idx % 3}`;
-                    const shortText = n.text.length > 26 ? `${n.text.slice(0, 26)}…` : n.text;
                     return (
                       <button
                         key={n.id}
@@ -884,15 +1063,15 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
                           setEditingNoteText(n.text);
                           setIsEditingWindowNote(false);
                         }}
-                        title={n.text}
-                        className="pointer-events-auto th-cup-bob relative w-[108px] h-[98px] sm:w-[122px] sm:h-[110px] flex items-center justify-center hover:scale-110 active:scale-95 transition-transform touch-manipulation"
+                        aria-label="Open saved heart message"
+                        className="pointer-events-auto th-cup-bob relative w-12 h-11 sm:w-14 sm:h-12 flex items-center justify-center hover:scale-125 active:scale-95 transition-transform touch-manipulation"
                         style={{
-                          ['--dur' as string]: `${3.4 + (idx % 4) * 0.45}s`,
+                          ['--dur' as string]: `${3.0 + (idx % 4) * 0.45}s`,
                           ['--delay' as string]: `${(idx % 5) * 0.28}s`,
-                          filter: 'drop-shadow(0 0 14px rgba(244,63,94,0.72)) drop-shadow(0 6px 14px rgba(0,0,0,0.55))',
+                          filter: 'drop-shadow(0 0 12px rgba(244,63,94,0.82)) drop-shadow(0 4px 10px rgba(0,0,0,0.55))',
                         }}
                       >
-                        <svg viewBox="0 0 140 128" className="absolute inset-0 w-full h-full" aria-hidden="true">
+                        <svg viewBox="0 0 140 128" className="w-full h-full" aria-hidden="true">
                           <defs>
                             <radialGradient id={gId} cx="36%" cy="28%" r="74%">
                               <stop offset="0%" stopColor={idx % 3 === 1 ? '#fef3c7' : idx % 3 === 2 ? '#fae8ff' : '#ffe4ec'} />
@@ -904,17 +1083,11 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
                           <path
                             d="M70 119 C68 117 8 78 8 40 C8 17 26 6 46 6 C59 6 66 14 70 24 C74 14 81 6 94 6 C114 6 132 17 132 40 C132 78 72 117 70 119 Z"
                             fill={`url(#${gId})`}
-                            stroke="rgba(255,241,242,0.85)"
-                            strokeWidth="2.5"
+                            stroke="rgba(255,241,242,0.88)"
+                            strokeWidth="3.2"
                           />
-                          <ellipse cx="44" cy="30" rx="16" ry="8" transform="rotate(-24 44 30)" fill="rgba(255,255,255,0.34)" />
+                          <ellipse cx="44" cy="30" rx="16" ry="8" transform="rotate(-24 44 30)" fill="rgba(255,255,255,0.42)" />
                         </svg>
-                        <span
-                          className="relative z-10 w-[66%] mb-[10%] text-[10px] sm:text-[11px] font-bold text-white text-center leading-tight line-clamp-2 break-words"
-                          style={{ textShadow: '0 1px 4px rgba(76,5,25,0.85)' }}
-                        >
-                          {shortText}
-                        </span>
                       </button>
                     );
                   })}
@@ -1014,13 +1187,6 @@ export default function MidnightRoom({ apiBaseUrl, onBackToSpecial }: MidnightRo
                         ✏️ Edit
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteWindowNote(openHeartNote.id)}
-                      className="min-h-[38px] px-4 rounded-full bg-rose-950/80 hover:bg-rose-800/80 border border-rose-300/35 text-rose-100 text-xs font-semibold touch-manipulation"
-                    >
-                      Delete
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
