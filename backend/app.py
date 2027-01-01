@@ -6,6 +6,7 @@ from flask_cors import CORS
 
 import config
 import models
+import midnight_room_service
 import museum_service
 import song_service
 import special_service
@@ -636,6 +637,87 @@ def treasure_heart_save():
             reply=data.get("reply"),
             words=data.get("words"),
             confirmed_positive=data.get("confirmed_positive"),
+            is_draft=bool(data.get("is_draft", False)),
+        )
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/api/special/midnight/state")
+def midnight_state():
+    db = SessionLocal()
+    try:
+        return jsonify(midnight_room_service.build_public_state(db))
+    finally:
+        db.close()
+
+
+@app.get("/api/special/midnight/media/<filename>")
+def midnight_media_file(filename: str):
+    media_path = midnight_room_service.resolve_media_file(filename)
+    if media_path is None:
+        return jsonify({"detail": "Midnight room media not found."}), 404
+    return send_file(str(media_path), mimetype="image/jpeg", conditional=True, max_age=3600)
+
+
+@app.post("/api/special/midnight/explore")
+def midnight_explore():
+    data = request.get_json(silent=True) or {}
+    song_id = data.get("song_id")
+    if song_id is not None:
+        try:
+            song_id = int(song_id)
+        except (TypeError, ValueError):
+            song_id = None
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.mark_explored(db, str(data.get("object_id") or ""), song_id=song_id)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/midnight/window")
+def midnight_window_save():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.save_window_drawing(db, str(data.get("drawing") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/midnight/window/note")
+def midnight_window_note_add():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.add_window_note(db, str(data.get("text") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.delete("/api/special/midnight/window/note/<note_id>")
+def midnight_window_note_delete(note_id: str):
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.delete_window_note(db, note_id)
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/midnight/diary")
+def midnight_diary_save():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = midnight_room_service.save_diary_entry(
+            db,
+            text=str(data.get("text") or ""),
             is_draft=bool(data.get("is_draft", False)),
         )
         return jsonify(body), code

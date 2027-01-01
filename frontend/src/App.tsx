@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import HeartPuzzleSurprise from './HeartPuzzleSurprise';
 import TreasureHunt from './TreasureHunt';
+import MidnightRoom from './MidnightRoom';
 
 interface Song {
   id: number;
@@ -167,7 +168,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -1346,7 +1347,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -1428,6 +1429,18 @@ export default function App() {
         >
           <span className="text-sm shrink-0">🌙</span>
           <span className="truncate">Little New World</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => selectFilter('midnight-room')}
+          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+            activeFilter === 'midnight-room'
+              ? 'bg-amber-500/20 text-amber-100 border border-amber-300/45 shadow-sm shadow-amber-500/15'
+              : 'text-zinc-400 hover:text-amber-200 hover:bg-amber-950/30'
+          }`}
+        >
+          <span className="text-sm shrink-0">🌧️</span>
+          <span className="truncate">Your Turn</span>
         </button>
       </div>
 
@@ -1637,6 +1650,17 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => selectFilter('midnight-room')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'midnight-room'
+                ? 'bg-amber-500/30 text-amber-100 border border-amber-300/60 shadow-sm'
+                : 'bg-slate-900/75 text-amber-200/90 border border-amber-400/30'
+            }`}
+          >
+            🌧️ Your Turn
+          </button>
+          <button
+            type="button"
             onClick={() => selectFilter('ashu')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               activeFilter === 'ashu'
@@ -1759,7 +1783,7 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
+        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
           {activeFilter === 'special' ? (
             <>
             <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
@@ -3240,6 +3264,11 @@ export default function App() {
             </>
           ) : activeFilter === 'little-new-world' ? (
             <TreasureHunt
+              apiBaseUrl={API_BASE_URL}
+              onBackToSpecial={() => selectFilter('special')}
+            />
+          ) : activeFilter === 'midnight-room' ? (
+            <MidnightRoom
               apiBaseUrl={API_BASE_URL}
               onBackToSpecial={() => selectFilter('special')}
             />

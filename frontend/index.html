@@ -572,6 +572,143 @@
     animation-iteration-count: 1 !important;
   }
 }
+    
+/* =========================================================
+   Our Cozy Midnight Room — Photorealistic Interactive 3D
+   ========================================================= */
+@keyframes mrRainFall {
+  0% { transform: translate3d(0, -110%, 0); opacity: 0; }
+  10% { opacity: 0.55; }
+  90% { opacity: 0.48; }
+  100% { transform: translate3d(-12px, 115%, 0); opacity: 0; }
+}
+
+@keyframes mrLightning {
+  0%, 92%, 95%, 97%, 100% { opacity: 0; }
+  93% { opacity: 0.24; }
+  94% { opacity: 0.04; }
+  96% { opacity: 0.14; }
+}
+
+@keyframes mrVinylSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes mrNoteUnfold {
+  0% { opacity: 0; transform: perspective(900px) rotateX(-78deg) scale(0.92); transform-origin: top center; }
+  100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1); transform-origin: top center; }
+}
+
+@keyframes mrPageTurn {
+  0% { opacity: 0; transform: perspective(1200px) rotateY(-42deg) scale(0.96); transform-origin: left center; }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0deg) scale(1); transform-origin: left center; }
+}
+
+@keyframes mrHotspotBreath {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 0 18px rgba(251, 191, 36, 0.42); }
+  50% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0), 0 0 26px rgba(253, 230, 138, 0.72); }
+}
+
+.mr-vinyl-spin {
+  animation: mrVinylSpin 3.6s linear infinite;
+}
+
+.mr-note-unfold {
+  animation: mrNoteUnfold 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mr-page-turn {
+  animation: mrPageTurn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mr-hotspot {
+  animation: mrHotspotBreath 2.8s ease-in-out infinite;
+}
+
+.mr-lightning-layer {
+  animation: mrLightning 14s ease-in-out infinite;
+}
+
+.mr-rain-drop {
+  animation: mrRainFall var(--mr-dur, 1.3s) linear var(--mr-delay, 0s) infinite;
+}
+
+.mr-paper-note {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.78), transparent 55%),
+    repeating-linear-gradient(180deg, transparent 0px, transparent 31px, rgba(160, 118, 72, 0.14) 32px),
+    linear-gradient(175deg, #f8f0e1 0%, #ede0c8 55%, #e2d1b2 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 2px 10px rgba(92, 51, 23, 0.25),
+    inset 0 0 0 1px rgba(138, 96, 52, 0.25);
+}
+
+.mr-diary-page {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.65), transparent 55%),
+    repeating-linear-gradient(180deg, transparent 0px, transparent 29px, rgba(145, 108, 70, 0.2) 30px),
+    linear-gradient(180deg, #faf3e4 0%, #f1e4cc 100%);
+  box-shadow: inset 0 0 28px rgba(102, 66, 36, 0.16);
+}
+
+.mr-vinyl-disc {
+  background:
+    radial-gradient(circle at center, #7f1d1d 0%, #7f1d1d 15%, #ca8a04 15.5%, #111111 16.5%),
+    repeating-radial-gradient(circle at center, #0e0e0f 0px, #0e0e0f 2px, #1c1c20 3px, #0b0b0c 4px);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.78),
+    inset 0 0 18px rgba(255, 255, 255, 0.08);
+}
+
+.mr-vinyl-sheen {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.11) 28deg,
+    transparent 62deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.09) 210deg,
+    transparent 244deg
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-vinyl-spin,
+  .mr-note-unfold,
+  .mr-page-turn,
+  .mr-hotspot,
+  .mr-lightning-layer,
+  .mr-rain-drop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-book-appear,
+  .th-book-cover,
+  .th-golden-burst,
+  .th-path-dash,
+  .th-portal-pulse,
+  .th-train-move,
+  .th-bike-glide,
+  .th-cup-bob,
+  .th-chest-lid-open,
+  .th-heart-shower,
+  .th-walk-bob,
+  .th-cloud-drift,
+  .th-steam,
+  .th-kb-soft,
+  .th-bokeh-orb,
+  .th-sparkle-dot,
+  .th-headlight,
+  .th-crystal-heart {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
     </style>
 </head>
 <body class="bg-[#09090b] text-zinc-100 antialiased selection:bg-emerald-500 selection:text-black font-['Plus_Jakarta_Sans',sans-serif] overflow-hidden">
@@ -3999,6 +4136,1009 @@ function TreasureHunt({ apiBaseUrl, onBackToSpecial }) {
     </div>
   );
 }
+const ITEMS = [
+  { id: 'vinyl', label: 'Vinyl Player', icon: '🎵', subtitle: 'Neeyum Naanum' },
+  { id: 'window', label: 'Rainy Window', icon: '🌧️', subtitle: 'Draw on the mist' },
+  { id: 'diary', label: 'Our Diary ❤️', icon: '📖', subtitle: 'Write your thoughts' },
+];
+
+function MidnightRoom({ apiBaseUrl, onBackToSpecial }) {
+  const [state, setState] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [activeTab, setActiveTab] = useState('home');
+  const [notice, setNotice] = useState(null);
+
+  // Songs & Vinyl player (defaults ONLY to "Neeyum Naanum"; NO autoplay!)
+  const [allSongs, setAllSongs] = useState([]);
+  const [selectedSong, setSelectedSong] = useState(null);
+  const [songQuery, setSongQuery] = useState('');
+  const [songFeedback, setSongFeedback] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [volume, setVolume] = useState(0.7);
+  const [muted, setMuted] = useState(false);
+  const audioRef = useRef(null);
+
+  // Rainy window mist-drawing & floating heart notes state
+  const windowCanvasRef = useRef(null);
+  const drawingRef = useRef({ active: false, lx: 0, ly: 0 });
+  const [windowTool, setWindowTool] = useState('wipe');
+  const [windowSaving, setWindowSaving] = useState(false);
+  const [windowNoteInput, setWindowNoteInput] = useState('');
+  const [windowNoteBusy, setWindowNoteBusy] = useState(false);
+  const [openHeartNote, setOpenHeartNote] = useState(null);
+
+  // Diary state
+  const [diaryInput, setDiaryInput] = useState('');
+  const [diaryMode, setDiaryMode] = useState('write');
+  const [diarySaving, setDiarySaving] = useState(false);
+
+  const mediaBase = `${apiBaseUrl.replace(/\/+$/, '')}/special/midnight/media`;
+
+  const flashNotice = (msg) => {
+    setNotice(msg);
+    window.setTimeout(() => setNotice((prev) => (prev === msg ? null : prev)), 3200);
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const [sRes, songsRes] = await Promise.all([
+        fetch(`${apiBaseUrl}/special/midnight/state`),
+        fetch(`${apiBaseUrl}/songs`),
+      ]);
+      if (!sRes.ok) throw new Error('State load failed');
+      const mData = await sRes.json();
+      setState(mData);
+      setDiaryInput(mData.diary_draft || mData.diary_text || '');
+      if (mData.diary_text && !mData.diary_draft) setDiaryMode('read');
+
+      if (songsRes.ok) {
+        const list = await songsRes.json();
+        if (Array.isArray(list)) {
+          setAllSongs(list);
+          // Always default strictly to "Neeyum Naanum" (unless she already picked another song saved in state)
+          const neeyum = list.find((s) => (s.title || '').toLowerCase().includes('neeyum naanum'));
+          const saved = mData.last_song_id ? list.find((s) => s.id === mData.last_song_id) : null;
+          setSelectedSong(saved || neeyum || list[0] || null);
+        }
+      }
+    } catch {
+      setErrorMsg('Unable to load Your Turn right now.');
+    } finally {
+      setLoading(false);
+    }
+  }, [apiBaseUrl]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Clean up audio element on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = muted ? 0 : volume;
+    }
+  }, [volume, muted]);
+
+  const markExplored = async (objectId, songId) => {
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/explore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(songId ? { object_id: objectId, song_id: songId } : { object_id: objectId }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.state) setState(d.state);
+      }
+    } catch {}
+  };
+
+  const openTab = (tab) => {
+    setActiveTab(tab);
+    markExplored(tab);
+  };
+
+  // Filtered live suggestions when she types a song name
+  const songMatches = useMemo(() => {
+    const q = songQuery.trim().toLowerCase();
+    if (!q) return [];
+    return allSongs
+      .filter(
+        (s) =>
+          (s.title || '').toLowerCase().includes(q) ||
+          (s.artist || '').toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [songQuery, allSongs]);
+
+  const playSong = async (song) => {
+    setSelectedSong(song);
+    setSongFeedback(null);
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+      audioRef.current.loop = true;
+    }
+    audioRef.current.src = `${apiBaseUrl}/songs/${song.id}/stream`;
+    audioRef.current.volume = muted ? 0 : volume;
+    try {
+      await audioRef.current.play();
+      setIsPlaying(true);
+      markExplored('vinyl', song.id);
+      flashNotice(`Now playing: ${song.title} 🎵`);
+    } catch {
+      setIsPlaying(false);
+      flashNotice('Tap Play Record to listen 🎵');
+    }
+  };
+
+  const togglePlayPause = async () => {
+    if (!selectedSong) {
+      flashNotice('Type a song name to play 🎵');
+      return;
+    }
+    if (!audioRef.current || !audioRef.current.src) {
+      await playSong(selectedSong);
+      return;
+    }
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      try {
+        await audioRef.current.play();
+        setIsPlaying(true);
+      } catch {}
+    }
+  };
+
+  const handleSearchSongSubmit = async (e) => {
+    e.preventDefault();
+    const q = songQuery.trim().toLowerCase();
+    if (!q) {
+      setSongFeedback('Type a song name first 🎵');
+      return;
+    }
+    const exact = allSongs.find((s) => (s.title || '').toLowerCase() === q);
+    const match = exact || songMatches[0];
+    if (!match) {
+      setSongFeedback(`No song found for "${songQuery.trim()}". Try another name!`);
+      return;
+    }
+    setSongQuery('');
+    setSongFeedback(null);
+    await playSong(match);
+  };
+
+  const handleResetToNeeyum = async () => {
+    const neeyum = allSongs.find((s) => (s.title || '').toLowerCase().includes('neeyum naanum'));
+    if (neeyum) {
+      await playSong(neeyum);
+    }
+  };
+
+  // ================================================================
+  // RAINY WINDOW MISTED-GLASS CONDENSATION CANVAS
+  // ================================================================
+  const initWindowMistCanvas = useCallback((restoreSaved) => {
+    const canvas = windowCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = 960;
+    const h = 540;
+    canvas.width = w;
+    canvas.height = h;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, w, h);
+
+    if (restoreSaved && state?.window_drawing) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+      };
+      img.src = state.window_drawing;
+      return;
+    }
+
+    const fogGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 80, w * 0.5, h * 0.5, w * 0.65);
+    fogGrad.addColorStop(0, 'rgba(205, 222, 240, 0.46)');
+    fogGrad.addColorStop(0.65, 'rgba(182, 202, 228, 0.58)');
+    fogGrad.addColorStop(1, 'rgba(155, 178, 210, 0.70)');
+    ctx.fillStyle = fogGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.arc(Math.random() * w, Math.random() * h, 10 + Math.random() * 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, [state?.window_drawing]);
+
+  useEffect(() => {
+    if (activeTab === 'window') {
+      const t = window.setTimeout(() => initWindowMistCanvas(true), 60);
+      return () => window.clearTimeout(t);
+    }
+  }, [activeTab, initWindowMistCanvas]);
+
+  const drawMistStroke = (clientX, clientY, isStart) => {
+    const canvas = windowCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (windowTool === 'wipe') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+      ctx.lineWidth = 22;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = 'rgba(194,214,236,0.58)';
+      ctx.lineWidth = 30;
+    }
+
+    ctx.beginPath();
+    if (isStart) {
+      ctx.moveTo(x - 0.5, y);
+      ctx.lineTo(x, y);
+    } else {
+      ctx.moveTo(drawingRef.current.lx, drawingRef.current.ly);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    drawingRef.current.lx = x;
+    drawingRef.current.ly = y;
+  };
+
+  const handleSaveWindowDrawing = async () => {
+    const canvas = windowCanvasRef.current;
+    if (!canvas) return;
+    setWindowSaving(true);
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const res = await fetch(`${apiBaseUrl}/special/midnight/window`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ drawing: dataUrl }),
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        setState(data.state);
+        flashNotice('Your window drawing is saved in the rain 🌧️❤️');
+      } else {
+        flashNotice(data.detail || 'Could not save drawing right now.');
+      }
+    } catch {
+      flashNotice('Network error while saving your drawing.');
+    } finally {
+      setWindowSaving(false);
+    }
+  };
+
+  const handleClearWindowMist = async () => {
+    initWindowMistCanvas(false);
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/window`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ drawing: '' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.state) setState(data.state);
+      flashNotice('Fresh misty glass ready to draw 🌧️');
+    } catch {}
+  };
+
+  const handleSaveWindowNote = async (e) => {
+    e.preventDefault();
+    const text = windowNoteInput.trim();
+    if (!text) {
+      flashNotice('Write anything first ❤️');
+      return;
+    }
+    setWindowNoteBusy(true);
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/window/note`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        setState(data.state);
+        setWindowNoteInput('');
+        if (data.note) setOpenHeartNote(data.note);
+        flashNotice('Saved inside a glowing heart ❤️');
+      } else {
+        flashNotice(data.detail || 'Could not save message.');
+      }
+    } catch {
+      flashNotice('Network error while saving message.');
+    } finally {
+      setWindowNoteBusy(false);
+    }
+  };
+
+  const handleDeleteWindowNote = async (noteId) => {
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/window/note/${noteId}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        setState(data.state);
+        setOpenHeartNote((cur) => (cur && cur.id === noteId ? null : cur));
+        flashNotice('Heart message removed.');
+      }
+    } catch {}
+  };
+
+  // Diary handlers
+  const saveDiaryDraft = async (val) => {
+    try {
+      await fetch(`${apiBaseUrl}/special/midnight/diary`, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: val, is_draft: true }),
+      });
+    } catch {}
+  };
+
+  const handleSaveDiary = async () => {
+    if (!diaryInput.trim()) {
+      flashNotice('Un manasula irukkuradha ezhuthu... ❤️');
+      return;
+    }
+    setDiarySaving(true);
+    try {
+      const res = await fetch(`${apiBaseUrl}/special/midnight/diary`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: diaryInput }),
+      });
+      const data = await res.json();
+      if (res.ok && data.state) {
+        setState(data.state);
+        setDiaryMode('read');
+        flashNotice('Saved forever in Our Diary ❤️');
+      } else {
+        flashNotice('Could not save diary right now.');
+      }
+    } catch {
+      flashNotice('Network error while saving diary.');
+    } finally {
+      setDiarySaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[82dvh] w-full bg-[#070a11] flex flex-col items-center justify-center p-6 text-center text-amber-100 gap-4">
+        <div className="w-11 h-11 rounded-full border-2 border-amber-300/30 border-t-amber-300 animate-spin" />
+        <p className="special-serif italic text-base">Opening Your Turn...</p>
+      </div>
+    );
+  }
+
+  if (errorMsg || !state) {
+    return (
+      <div className="min-h-[82dvh] w-full bg-[#070a11] flex flex-col items-center justify-center p-6 text-center text-rose-100 gap-4">
+        <span className="text-4xl">🌧️</span>
+        <p className="text-sm max-w-sm">{errorMsg || 'Unable to load.'}</p>
+        <button
+          type="button"
+          onClick={loadData}
+          className="px-6 py-2.5 rounded-full bg-amber-500/80 text-black font-bold text-sm"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  // Locked "Coming Soon" teaser screen (until unlocked on request)
+  if (state.locked) {
+    return (
+      <div className="relative min-h-[84dvh] w-full bg-[#070a11] flex flex-col items-center justify-center px-4 py-12 overflow-hidden text-center">
+        <img
+          src={`${mediaBase}/rainy_window.jpg`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-40 blur-md scale-110 select-none pointer-events-none"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 44%, rgba(16,24,42,0.52) 0%, rgba(6,9,18,0.88) 76%, rgba(4,6,12,0.96) 100%)',
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={i}
+              className="mr-rain-drop absolute top-0 w-[1.5px] h-14 bg-gradient-to-b from-transparent via-sky-100/45 to-sky-100/10"
+              style={{
+                left: `${(i * 3.7) % 98}%`,
+                ['--mr-dur']: `${1.0 + (i % 6) * 0.24}s`,
+                ['--mr-delay']: `${(i * 0.21) % 2.2}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="hp-stage-enter relative z-10 max-w-md w-full rounded-[2rem] border border-amber-200/30 bg-[#0d1220]/72 backdrop-blur-xl p-8 sm:p-10 shadow-[0_24px_80px_rgba(0,0,0,0.85),0_0_45px_rgba(147,197,253,0.14)] space-y-5">
+          <div className="mx-auto w-20 h-20 rounded-full bg-amber-300/15 border border-amber-200/45 flex items-center justify-center text-4xl shadow-[0_0_28px_rgba(251,191,36,0.28)]">
+            🔒
+          </div>
+          <div className="space-y-2">
+            <h1 className="special-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-rose-100 to-sky-100">
+              Your Turn
+            </h1>
+            <p className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-400/15 border border-amber-200/35 text-amber-200 text-xs font-bold uppercase tracking-[0.2em]">
+              ✨ Coming Soon
+            </p>
+          </div>
+          <p className="special-serif italic text-sm sm:text-base text-sky-100/85 leading-relaxed">
+            Something quiet and special is waiting for you here. Check back soon... ❤️
+          </p>
+          {onBackToSpecial && (
+            <button
+              type="button"
+              onClick={onBackToSpecial}
+              className="min-h-[44px] px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-amber-200/30 text-amber-100 text-xs sm:text-sm font-semibold transition-colors touch-manipulation"
+            >
+              ← Back to Special Collection
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const isNeeyumPlaying = Boolean(selectedSong && (selectedSong.title || '').toLowerCase().includes('neeyum naanum'));
+
+  return (
+    <div className="relative w-full min-h-[calc(100dvh-6rem)] bg-[#070a11] overflow-x-hidden flex flex-col">
+      {/* Subtle Top Bar */}
+      <div className="fixed lg:sticky top-14 lg:top-0 z-40 w-full flex items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-[#080c14]/78 backdrop-blur-md border-b border-amber-200/15">
+        <div className="flex items-center gap-2 min-w-0">
+          {onBackToSpecial && (
+            <button
+              type="button"
+              onClick={onBackToSpecial}
+              className="min-h-[34px] px-3 py-1 rounded-full bg-white/8 hover:bg-white/15 border border-amber-200/25 text-amber-100 text-xs font-semibold whitespace-nowrap touch-manipulation"
+            >
+              ← Special
+            </button>
+          )}
+          {activeTab !== 'home' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              className="min-h-[34px] px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-300/35 text-amber-100 text-xs font-semibold whitespace-nowrap touch-manipulation"
+            >
+              ← Your Turn
+            </button>
+          )}
+          <span className="hidden sm:inline text-xs text-amber-100/85 font-medium truncate">
+            Your Turn ❤️
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isPlaying && (
+            <button
+              type="button"
+              onClick={togglePlayPause}
+              className="min-h-[34px] px-3 py-1 rounded-full bg-amber-400/20 border border-amber-200/35 text-amber-100 text-[11px] font-semibold touch-manipulation"
+            >
+              ⏸ Pause
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            className="min-h-[34px] min-w-[34px] rounded-full bg-white/8 hover:bg-white/15 border border-amber-200/20 text-amber-100 text-xs flex items-center justify-center touch-manipulation"
+            aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+          >
+            {muted ? '🔇' : '🔊'}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Photorealistic Rainy Sanctuary (No bedroom / No desk lamp!) */}
+      <div className="relative flex-1 w-full min-h-[82dvh] flex flex-col items-center justify-center overflow-hidden">
+        {/* Full-bleed Photorealistic Rainy Midnight Window Backdrop */}
+        <img
+          src={`${mediaBase}/rainy_window.jpg`}
+          alt="Rainy midnight window"
+          className="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(12,18,32,0.34) 0%, rgba(6,9,18,0.78) 80%)',
+          }}
+        />
+        {/* Live Falling Rain Streaks */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {Array.from({ length: 34 }, (_, i) => (
+            <span
+              key={i}
+              className="mr-rain-drop absolute top-0 w-[1.5px] h-14 bg-gradient-to-b from-transparent via-sky-100/55 to-sky-100/10"
+              style={{
+                left: `${(i * 3.1) % 98}%`,
+                ['--mr-dur']: `${0.9 + (i % 6) * 0.22}s`,
+                ['--mr-delay']: `${(i * 0.19) % 2}s`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="mr-lightning-layer pointer-events-none absolute inset-0 bg-blue-100/75 mix-blend-screen" />
+
+        {/* ── HOME VIEW: Clean Sanctuary Selector (Vinyl, Rainy Window, Our Diary) ── */}
+        {activeTab === 'home' && (
+          <div className="relative z-10 max-w-3xl w-full px-4 py-12 flex flex-col items-center text-center gap-8">
+            <div className="space-y-2.5">
+              <h1 className="special-serif text-4xl sm:text-6xl font-bold text-amber-50 drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+                Your Turn ❤️
+              </h1>
+              <p className="special-serif italic text-sm sm:text-lg text-sky-100/90 max-w-lg mx-auto drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+                A quiet rainy place where you can listen, draw on the mist, and write whatever is in your heart...
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+              {ITEMS.map((item) => {
+                const done = state.explored.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => openTab(item.id)}
+                    className="group relative rounded-3xl border border-amber-200/35 bg-[#0b101d]/65 hover:bg-[#141c30]/78 backdrop-blur-lg p-6 flex flex-col items-center gap-2.5 shadow-[0_18px_48px_rgba(0,0,0,0.65)] hover:scale-[1.03] active:scale-[0.98] transition-all touch-manipulation"
+                  >
+                    {done && (
+                      <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-amber-300 text-[#1b1005] text-[10px] font-black flex items-center justify-center shadow">
+                        ✓
+                      </span>
+                    )}
+                    <span className="text-4xl group-hover:scale-110 transition-transform">{item.icon}</span>
+                    <span className="special-serif text-lg font-bold text-amber-50">{item.label}</span>
+                    <span className="text-xs text-sky-100/75">
+                      {item.id === 'vinyl' && selectedSong ? selectedSong.title : item.subtitle}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── VINYL PLAYER (Default: Neeyum Naanum + Type Song Name to Change!) ── */}
+        {activeTab === 'vinyl' && (
+          <div className="relative z-20 w-full max-w-xl px-4 py-8">
+            <div className="hp-stage-enter relative w-full rounded-[2rem] border border-amber-200/35 bg-gradient-to-br from-[#23150e]/92 via-[#17100c]/92 to-[#0d0907]/92 backdrop-blur-xl p-6 sm:p-8 shadow-[0_28px_80px_rgba(0,0,0,0.85)] text-amber-50 space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.22em] text-amber-200/75 font-semibold">
+                    Vinyl Player
+                  </p>
+                  <h2 className="special-serif text-xl sm:text-2xl font-bold truncate">
+                    {selectedSong ? selectedSong.title : 'Neeyum Naanum'}
+                  </h2>
+                  {selectedSong?.artist && (
+                    <p className="text-xs text-amber-100/70 truncate">{selectedSong.artist}</p>
+                  )}
+                </div>
+                <span className={`w-3 h-3 shrink-0 rounded-full ${isPlaying ? 'bg-amber-400 shadow-[0_0_12px_#fbbf24]' : 'bg-stone-600'}`} />
+              </div>
+
+              {/* Rotating Grooved Black Vinyl & Tonearm */}
+              <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+                <div className={`mr-vinyl-disc relative w-full h-full rounded-full flex items-center justify-center ${isPlaying ? 'mr-vinyl-spin' : ''}`}>
+                  <div className="mr-vinyl-sheen absolute inset-0 rounded-full" />
+                  <div className="w-5 h-5 rounded-full bg-[#151517] border border-amber-200/40 z-10" />
+                </div>
+                <div
+                  className="pointer-events-none absolute -top-2 -right-3 w-3 h-32 origin-top rounded-full bg-gradient-to-b from-amber-100 via-stone-300 to-amber-200 shadow-lg transition-transform duration-700"
+                  style={{ transform: isPlaying ? 'rotate(24deg)' : 'rotate(4deg)' }}
+                >
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-gradient-to-br from-amber-200 to-amber-700 border border-amber-950" />
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3.5 h-6 rounded bg-stone-900 border border-amber-200/40" />
+                </div>
+              </div>
+
+              {/* Play / Pause & Volume */}
+              <div className="flex flex-col items-center gap-3">
+                <div className="flex items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={togglePlayPause}
+                    className="min-h-[50px] px-8 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#1b0f05] font-bold text-sm shadow-lg touch-manipulation"
+                  >
+                    {isPlaying ? '⏸ Pause' : '▶ Play Song'}
+                  </button>
+                  {!isNeeyumPlaying && (
+                    <button
+                      type="button"
+                      onClick={handleResetToNeeyum}
+                      className="min-h-[44px] px-4 rounded-full bg-white/10 hover:bg-white/20 border border-amber-200/30 text-amber-100 text-xs font-semibold touch-manipulation"
+                    >
+                      Neeyum Naanum
+                    </button>
+                  )}
+                </div>
+
+                <div className="w-full flex items-center gap-3 text-xs text-amber-100/80">
+                  <span>🔊</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.02}
+                    value={muted ? 0 : volume}
+                    onChange={(e) => {
+                      setMuted(false);
+                      setVolume(Number(e.target.value));
+                    }}
+                    className="flex-1 accent-amber-400"
+                  />
+                  <span className="w-9 text-right">{muted ? '0%' : `${Math.round(volume * 100)}%`}</span>
+                </div>
+              </div>
+
+              {/* Text Box: Type Any Song Name to Change Song! */}
+              <form onSubmit={handleSearchSongSubmit} className="space-y-2 pt-3 border-t border-amber-200/15">
+                <label className="block text-[11px] text-amber-100/80 font-medium">
+                  Want to change the song? Type the song name below:
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={songQuery}
+                    onChange={(e) => {
+                      setSongQuery(e.target.value);
+                      if (songFeedback) setSongFeedback(null);
+                    }}
+                    placeholder="Type song name..."
+                    className="flex-1 min-h-[44px] rounded-xl bg-black/50 border border-amber-200/35 px-3.5 text-sm text-amber-50 placeholder-amber-100/40 focus:outline-none focus:border-amber-200"
+                  />
+                  <button
+                    type="submit"
+                    className="min-h-[44px] px-5 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-[#1b0f05] text-xs font-bold shrink-0 touch-manipulation"
+                  >
+                    Change
+                  </button>
+                </div>
+
+                {songMatches.length > 0 && (
+                  <div className="rounded-xl bg-black/70 border border-amber-200/25 overflow-hidden divide-y divide-white/10 max-h-44 overflow-y-auto">
+                    {songMatches.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setSongQuery('');
+                          playSong(s);
+                        }}
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-amber-400/20 flex items-center justify-between gap-2 text-xs touch-manipulation"
+                      >
+                        <span className="font-semibold text-amber-50 truncate">{s.title}</span>
+                        {s.artist && <span className="text-amber-200/65 truncate shrink-0 max-w-[45%]">{s.artist}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {songFeedback && (
+                  <p className="text-xs text-rose-200 font-medium">{songFeedback}</p>
+                )}
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ── RAINY WINDOW (Misted-Glass Finger Drawing Directly on Window) ── */}
+        {activeTab === 'window' && (
+          <div className="absolute inset-0 z-30 flex flex-col bg-[#060910]">
+            <div className="relative flex-1 w-full overflow-hidden">
+              <img
+                src={`${mediaBase}/rainy_window.jpg`}
+                alt="Rainy midnight window"
+                className="w-full h-full object-cover select-none pointer-events-none"
+              />
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                {Array.from({ length: 34 }, (_, i) => (
+                  <span
+                    key={i}
+                    className="mr-rain-drop absolute top-0 w-[1.5px] h-14 bg-gradient-to-b from-transparent via-sky-100/55 to-sky-100/10"
+                    style={{
+                      left: `${(i * 3.1) % 98}%`,
+                      ['--mr-dur']: `${0.9 + (i % 6) * 0.22}s`,
+                      ['--mr-delay']: `${(i * 0.19) % 2}s`,
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="mr-lightning-layer pointer-events-none absolute inset-0 bg-blue-100/80 mix-blend-screen" />
+
+              <canvas
+                ref={windowCanvasRef}
+                className="absolute inset-0 w-full h-full cursor-crosshair"
+                style={{ touchAction: 'none' }}
+                onPointerDown={(e) => {
+                  (e.target).setPointerCapture(e.pointerId);
+                  drawingRef.current.active = true;
+                  drawMistStroke(e.clientX, e.clientY, true);
+                }}
+                onPointerMove={(e) => {
+                  if (!drawingRef.current.active) return;
+                  drawMistStroke(e.clientX, e.clientY, false);
+                }}
+                onPointerUp={() => { drawingRef.current.active = false; }}
+                onPointerCancel={() => { drawingRef.current.active = false; }}
+              />
+
+              {/* Floating Saved Heart Messages right over the Frosted Glass Window */}
+              {(state.window_notes || []).length > 0 && (
+                <div className="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-wrap gap-2.5 max-h-[34%] overflow-y-auto">
+                  {state.window_notes.map((n, idx) => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      onClick={() => setOpenHeartNote(n)}
+                      className="pointer-events-auto th-cup-bob px-3 py-1.5 rounded-full bg-rose-500/80 hover:bg-rose-400/95 border border-rose-200/75 text-white shadow-[0_0_18px_rgba(244,63,94,0.75)] flex items-center gap-1.5 text-xs font-semibold max-w-[180px] touch-manipulation"
+                      style={{ ['--dur']: `${3.2 + (idx % 4) * 0.45}s`, ['--delay']: `${(idx % 5) * 0.25}s` }}
+                    >
+                      <span>❤️</span>
+                      <span className="truncate">{n.text}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Opened Glowing Heart Message Card */}
+              {openHeartNote && (
+                <div
+                  className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
+                  onClick={() => setOpenHeartNote(null)}
+                >
+                  <div
+                    className="hp-stage-enter relative max-w-sm w-full rounded-3xl border border-rose-200/60 bg-gradient-to-br from-[#3b0b22]/95 via-[#28081a]/95 to-[#14040e]/95 p-6 text-center shadow-[0_0_55px_rgba(244,63,94,0.45)] space-y-3"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span className="text-4xl inline-block hp-heartbeat">❤️</span>
+                    <p className="special-script text-2xl sm:text-3xl text-rose-50 whitespace-pre-wrap break-words leading-relaxed">
+                      {openHeartNote.text}
+                    </p>
+                    <div className="flex items-center justify-center gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setOpenHeartNote(null)}
+                        className="min-h-[36px] px-4 rounded-full bg-white/15 hover:bg-white/25 text-rose-50 text-xs font-semibold touch-manipulation"
+                      >
+                        Close
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteWindowNote(openHeartNote.id)}
+                        className="min-h-[36px] px-3.5 rounded-full bg-rose-500/25 hover:bg-rose-500/45 border border-rose-300/35 text-rose-100 text-xs font-semibold touch-manipulation"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Controls: Write a Note Saved in a Heart + Mist Drawing Tools */}
+            <div className="relative z-20 flex flex-col gap-2 px-3 py-3 bg-[#080c14]/92 border-t border-sky-200/20">
+              <form onSubmit={handleSaveWindowNote} className="max-w-xl w-full mx-auto flex gap-2">
+                <input
+                  type="text"
+                  maxLength={600}
+                  value={windowNoteInput}
+                  onChange={(e) => setWindowNoteInput(e.target.value)}
+                  placeholder="Write anything here... saved in a heart ❤️"
+                  className="flex-1 min-h-[42px] rounded-full bg-white/10 border border-rose-200/40 px-4 text-xs sm:text-sm text-rose-50 placeholder-rose-100/50 focus:outline-none focus:border-rose-200"
+                />
+                <button
+                  type="submit"
+                  disabled={windowNoteBusy}
+                  className="min-h-[42px] px-4 sm:px-5 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white text-xs font-bold shrink-0 shadow touch-manipulation disabled:opacity-50"
+                >
+                  {windowNoteBusy ? 'Saving...' : 'Save ❤️'}
+                </button>
+              </form>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWindowTool('wipe')}
+                  className={`min-h-[36px] px-3.5 rounded-full text-xs font-bold border touch-manipulation ${
+                    windowTool === 'wipe'
+                      ? 'bg-sky-400/30 border-sky-200 text-sky-50'
+                      : 'bg-white/8 border-white/15 text-sky-100/75'
+                  }`}
+                >
+                  ✍️ Draw on Mist
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWindowTool('fog')}
+                  className={`min-h-[36px] px-3.5 rounded-full text-xs font-bold border touch-manipulation ${
+                    windowTool === 'fog'
+                      ? 'bg-sky-400/30 border-sky-200 text-sky-50'
+                      : 'bg-white/8 border-white/15 text-sky-100/75'
+                  }`}
+                >
+                  🌫️ Re-Fog
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearWindowMist}
+                  className="min-h-[36px] px-3.5 rounded-full text-xs font-semibold bg-white/8 hover:bg-white/15 border border-white/20 text-sky-100 touch-manipulation"
+                >
+                  Reset Mist
+                </button>
+                <button
+                  type="button"
+                  disabled={windowSaving}
+                  onClick={handleSaveWindowDrawing}
+                  className="min-h-[36px] px-4 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow touch-manipulation disabled:opacity-50"
+                >
+                  {windowSaving ? 'Saving...' : 'Save Drawing'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── OPEN PERSONAL DIARY ("Our Diary ❤️") ── */}
+        {activeTab === 'diary' && (
+          <div className="relative z-20 w-full max-w-4xl px-3 sm:px-6 py-8">
+            <div className="mr-page-turn relative w-full rounded-[1.5rem] bg-[#361c12] p-2.5 sm:p-4 border border-amber-200/35 shadow-[0_32px_90px_rgba(0,0,0,0.9)]">
+              <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden shadow-inner">
+                <div className="mr-diary-page p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-4 border-b md:border-b-0 md:border-r border-[#8d6741]/30">
+                  <p className="text-[10px] uppercase tracking-[0.26em] text-[#7c5332] font-semibold">
+                    Your Turn • Personal Diary
+                  </p>
+                  <div className="flex flex-col items-center gap-3 my-auto">
+                    <svg viewBox="0 0 220 140" className="w-44 sm:w-52 h-auto opacity-85" aria-label="Bubu and Dudu sketch">
+                      <circle cx="76" cy="40" r="11" fill="none" stroke="#5d3d28" strokeWidth="2" />
+                      <circle cx="106" cy="40" r="11" fill="none" stroke="#5d3d28" strokeWidth="2" />
+                      <ellipse cx="91" cy="64" rx="28" ry="24" fill="#efe2cc" stroke="#5d3d28" strokeWidth="2" />
+                      <circle cx="82" cy="61" r="2.5" fill="#462b1a" />
+                      <circle cx="100" cy="61" r="2.5" fill="#462b1a" />
+                      <path d="M84 72 Q91 77 98 72" fill="none" stroke="#5d3d28" strokeWidth="1.8" strokeLinecap="round" />
+                      <path d="M68 88 C68 82 114 82 114 88 L118 122 C118 128 64 128 64 122 Z" fill="#4b3a30" stroke="#36241a" strokeWidth="1.8" />
+
+                      <circle cx="126" cy="42" r="10" fill="none" stroke="#5d3d28" strokeWidth="2" />
+                      <circle cx="154" cy="42" r="10" fill="none" stroke="#5d3d28" strokeWidth="2" />
+                      <ellipse cx="140" cy="65" rx="26" ry="22" fill="#fbf5ea" stroke="#5d3d28" strokeWidth="2" />
+                      <circle cx="132" cy="63" r="2.5" fill="#462b1a" />
+                      <circle cx="148" cy="63" r="2.5" fill="#462b1a" />
+                      <path d="M134 73 Q140 77 146 73" fill="none" stroke="#5d3d28" strokeWidth="1.8" strokeLinecap="round" />
+                      <path d="M140 88 L131 83 L131 93 Z M140 88 L149 83 L149 93 Z" fill="#9f1239" opacity="0.75" />
+                      <path d="M118 89 C118 83 162 83 162 89 L166 122 C166 128 114 128 114 122 Z" fill="#efe2cc" stroke="#5d3d28" strokeWidth="1.8" />
+
+                      <path d="M115 24 C113 20 107 20 107 25 C107 29 115 34 115 34 C115 34 123 29 123 25 C123 20 117 20 115 24 Z" fill="#9f1239" opacity="0.75" />
+                    </svg>
+                    <p className="special-script text-2xl text-[#5a3721] max-w-xs leading-snug">
+                      In a world full of noise, you are my favorite quiet. ❤️
+                    </p>
+                  </div>
+                  <p className="text-[11px] italic text-[#7c5332]/75">
+                    Your words stay safe inside these pages forever.
+                  </p>
+                </div>
+
+                <div className="mr-diary-page p-5 sm:p-8 flex flex-col gap-4 text-[#2f1a0d]">
+                  <div className="border-b border-[#8d6741]/30 pb-2">
+                    <h2 className="special-serif text-2xl sm:text-3xl font-bold text-[#3a1f10]">
+                      Our Diary ❤️
+                    </h2>
+                    <p className="special-serif italic text-xs sm:text-sm text-[#6b4426]">
+                      Un manasula irukkuradha inga ezhuthu...
+                    </p>
+                  </div>
+
+                  {diaryMode === 'write' ? (
+                    <textarea
+                      rows={8}
+                      maxLength={6000}
+                      value={diaryInput}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        setDiaryInput(v);
+                        saveDiaryDraft(v);
+                      }}
+                      placeholder="Un manasula irukkuradha inga ezhuthu..."
+                      className="w-full flex-1 bg-transparent resize-none text-base sm:text-lg leading-[30px] text-[#2b1508] placeholder-[#8d6741]/55 focus:outline-none special-script"
+                    />
+                  ) : (
+                    <div className="flex-1 min-h-[220px] max-h-[42dvh] overflow-y-auto whitespace-pre-wrap break-words text-lg sm:text-xl leading-[30px] text-[#2b1508] special-script pr-1">
+                      {state.diary_text || 'No entry saved yet.'}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#8d6741]/25">
+                    {diaryMode === 'write' ? (
+                      <button
+                        type="button"
+                        disabled={diarySaving}
+                        onClick={handleSaveDiary}
+                        className="min-h-[42px] px-5 rounded-full bg-[#6d3221] hover:bg-[#572517] text-amber-50 text-xs font-bold shadow touch-manipulation disabled:opacity-50"
+                      >
+                        {diarySaving ? 'Saving...' : 'Save My Thoughts'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDiaryInput(state.diary_text || '');
+                          setDiaryMode('write');
+                        }}
+                        className="min-h-[42px] px-5 rounded-full bg-[#6d3221] hover:bg-[#572517] text-amber-50 text-xs font-bold shadow touch-manipulation"
+                      >
+                        Edit
+                      </button>
+                    )}
+
+                    {state.diary_text && (
+                      <button
+                        type="button"
+                        onClick={() => setDiaryMode('read')}
+                        className="min-h-[42px] px-4 rounded-full bg-amber-900/15 hover:bg-amber-900/25 text-[#3a1f10] text-xs font-bold touch-manipulation"
+                      >
+                        Read Again
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {notice && (
+          <div className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#15101b]/95 border border-amber-200/45 text-amber-100 text-xs font-semibold shadow-2xl">
+            {notice}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+
+
 
       function App() {
         const [songs, setSongs] = useState([]);
@@ -5252,6 +6392,18 @@ function TreasureHunt({ apiBaseUrl, onBackToSpecial }) {
                 <span className="text-sm shrink-0">🌙</span>
                 <span className="truncate">Little New World</span>
               </button>
+                    <button
+                      type="button"
+                      onClick={() => selectFilter('midnight-room')}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                        activeFilter === 'midnight-room'
+                          ? 'bg-amber-500/20 text-amber-100 border border-amber-300/45 shadow-sm shadow-amber-500/15'
+                          : 'text-zinc-400 hover:text-amber-200 hover:bg-amber-950/30'
+                      }`}
+                    >
+                      <span className="text-sm shrink-0">🌧️</span>
+                      <span className="truncate">Your Turn</span>
+                    </button>
             </div>
 
             <button
@@ -5452,6 +6604,17 @@ function TreasureHunt({ apiBaseUrl, onBackToSpecial }) {
                 >
                   🌙 Little New World
                 </button>
+                  <button
+                    type="button"
+                    onClick={() => selectFilter('midnight-room')}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                      activeFilter === 'midnight-room'
+                        ? 'bg-amber-500/30 text-amber-100 border border-amber-300/60 shadow-sm'
+                        : 'bg-slate-900/75 text-amber-200/90 border border-amber-400/30'
+                    }`}
+                  >
+                    🌧️ Your Turn
+                  </button>
                 <button
                   type="button"
                   onClick={() => selectFilter('ashu')}
@@ -5567,7 +6730,7 @@ function TreasureHunt({ apiBaseUrl, onBackToSpecial }) {
                 </div>
               </aside>
 
-              <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
+              <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
                 {activeFilter === 'special' ? (
                   <>
                   <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
@@ -6984,6 +8147,8 @@ function TreasureHunt({ apiBaseUrl, onBackToSpecial }) {
                   </>
                 ) : activeFilter === 'little-new-world' ? (
                   <TreasureHunt apiBaseUrl={API_BASE_URL} onBackToSpecial={() => selectFilter('special')} />
+                ) : activeFilter === 'midnight-room' ? (
+                  <MidnightRoom apiBaseUrl={API_BASE_URL} onBackToSpecial={() => selectFilter('special')} />
                 ) : (
                 <>
                 {uploadError && (

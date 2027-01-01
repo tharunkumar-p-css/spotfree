@@ -1000,6 +1000,119 @@ input[type="range"]:hover::-webkit-slider-thumb {
   border-radius: 999px;
 }
 
+/* =========================================================
+   Our Cozy Midnight Room — Photorealistic Interactive 3D
+   ========================================================= */
+@keyframes mrRainFall {
+  0% { transform: translate3d(0, -110%, 0); opacity: 0; }
+  10% { opacity: 0.55; }
+  90% { opacity: 0.48; }
+  100% { transform: translate3d(-12px, 115%, 0); opacity: 0; }
+}
+
+@keyframes mrLightning {
+  0%, 92%, 95%, 97%, 100% { opacity: 0; }
+  93% { opacity: 0.24; }
+  94% { opacity: 0.04; }
+  96% { opacity: 0.14; }
+}
+
+@keyframes mrVinylSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes mrNoteUnfold {
+  0% { opacity: 0; transform: perspective(900px) rotateX(-78deg) scale(0.92); transform-origin: top center; }
+  100% { opacity: 1; transform: perspective(900px) rotateX(0deg) scale(1); transform-origin: top center; }
+}
+
+@keyframes mrPageTurn {
+  0% { opacity: 0; transform: perspective(1200px) rotateY(-42deg) scale(0.96); transform-origin: left center; }
+  100% { opacity: 1; transform: perspective(1200px) rotateY(0deg) scale(1); transform-origin: left center; }
+}
+
+@keyframes mrHotspotBreath {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 0 18px rgba(251, 191, 36, 0.42); }
+  50% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0), 0 0 26px rgba(253, 230, 138, 0.72); }
+}
+
+.mr-vinyl-spin {
+  animation: mrVinylSpin 3.6s linear infinite;
+}
+
+.mr-note-unfold {
+  animation: mrNoteUnfold 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mr-page-turn {
+  animation: mrPageTurn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mr-hotspot {
+  animation: mrHotspotBreath 2.8s ease-in-out infinite;
+}
+
+.mr-lightning-layer {
+  animation: mrLightning 14s ease-in-out infinite;
+}
+
+.mr-rain-drop {
+  animation: mrRainFall var(--mr-dur, 1.3s) linear var(--mr-delay, 0s) infinite;
+}
+
+.mr-paper-note {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.78), transparent 55%),
+    repeating-linear-gradient(180deg, transparent 0px, transparent 31px, rgba(160, 118, 72, 0.14) 32px),
+    linear-gradient(175deg, #f8f0e1 0%, #ede0c8 55%, #e2d1b2 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 2px 10px rgba(92, 51, 23, 0.25),
+    inset 0 0 0 1px rgba(138, 96, 52, 0.25);
+}
+
+.mr-diary-page {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.65), transparent 55%),
+    repeating-linear-gradient(180deg, transparent 0px, transparent 29px, rgba(145, 108, 70, 0.2) 30px),
+    linear-gradient(180deg, #faf3e4 0%, #f1e4cc 100%);
+  box-shadow: inset 0 0 28px rgba(102, 66, 36, 0.16);
+}
+
+.mr-vinyl-disc {
+  background:
+    radial-gradient(circle at center, #7f1d1d 0%, #7f1d1d 15%, #ca8a04 15.5%, #111111 16.5%),
+    repeating-radial-gradient(circle at center, #0e0e0f 0px, #0e0e0f 2px, #1c1c20 3px, #0b0b0c 4px);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.78),
+    inset 0 0 18px rgba(255, 255, 255, 0.08);
+}
+
+.mr-vinyl-sheen {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.11) 28deg,
+    transparent 62deg,
+    transparent 180deg,
+    rgba(255, 255, 255, 0.09) 210deg,
+    transparent 244deg
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-vinyl-spin,
+  .mr-note-unfold,
+  .mr-page-turn,
+  .mr-hotspot,
+  .mr-lightning-layer,
+  .mr-rain-drop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .th-book-appear,
   .th-book-cover,
