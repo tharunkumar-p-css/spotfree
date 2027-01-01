@@ -47,6 +47,25 @@ type Screen = 'intro' | 'playing' | 'finale' | 'mystery' | 'collection';
 
 const TOTAL_HEARTS = 20;
 
+// Precomputed spiral positions scaled safely so all 20 hearts stay visible on narrow phones too
+const MERGE_HEARTS = Array.from({ length: 20 }, (_, i) => {
+  const angle = (Math.PI * 2 * i) / 20;
+  const startRadius = 112 + (i % 3) * 18;
+  const swirlAngle = angle + Math.PI * 0.68;
+  const midRadius = 56 + (i % 2) * 14;
+  return {
+    id: i + 1,
+    sx: Math.round(Math.cos(angle) * startRadius),
+    sy: Math.round(Math.sin(angle) * startRadius),
+    mx: Math.round(Math.cos(swirlAngle) * midRadius),
+    my: Math.round(Math.sin(swirlAngle) * midRadius),
+    sr: `${Math.round((i % 2 === 0 ? 1 : -1) * (15 + (i % 4) * 12))}deg`,
+    mr: `${Math.round(140 + (i % 3) * 40)}deg`,
+    delay: `${(i * 0.035).toFixed(3)}s`,
+    hue: (['rose', 'pink', 'coral', 'gold'] as FallingHeart['hue'][])[i % 4],
+  };
+});
+
 const HEART_GRADIENTS: Record<FallingHeart['hue'], [string, string, string]> = {
   rose: ['#ffe4ec', '#fb7185', '#be123c'],
   pink: ['#fdf2f8', '#f472b6', '#9d174d'],
@@ -340,14 +359,14 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
         })
         .catch(() => {});
 
-      // 20th heart caught → stop spawning, illuminate box, zoom finale, then mystery reveal!
+      // 20th heart caught → stop spawning → 20 hearts swirl & combine → reveal exact message!
       if (nextCount >= TOTAL_HEARTS) {
         catchingDoneRef.current = true;
         heartsRef.current = [];
         setHearts([]);
         if (soundOn) soundRef.current?.finale();
-        window.setTimeout(() => setScreen('finale'), 450);
-        window.setTimeout(() => setScreen('mystery'), 3400);
+        window.setTimeout(() => setScreen('finale'), 400);
+        window.setTimeout(() => setScreen('mystery'), 4350);
       }
     },
     [apiBaseUrl, soundOn]
@@ -586,15 +605,15 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
   // Shared 4 × 5 Luxury Heart Collection Box Component
   const CollectionBox = ({ glowing = false, compact = false }: { glowing?: boolean; compact?: boolean }) => (
     <div
-      className={`cmh-box-luxury relative rounded-[1.6rem] p-3 sm:p-4 overflow-hidden transition-all duration-700 ${
+      className={`cmh-box-luxury relative rounded-[1.4rem] sm:rounded-[1.6rem] p-2.5 sm:p-4 overflow-hidden transition-all duration-700 ${
         glowing ? 'cmh-box-glow-complete scale-[1.02]' : ''
-      } ${compact ? 'w-full max-w-[330px] lg:max-w-[300px]' : 'w-full max-w-[380px]'}`}
+      } ${compact ? 'w-full max-w-[300px] sm:max-w-[330px] lg:max-w-[300px]' : 'w-full max-w-[340px] sm:max-w-[380px]'}`}
     >
       {/* Transparent glass-like display cover sheen */}
-      <div className="cmh-box-glass-sheen pointer-events-none absolute inset-0 z-20 rounded-[1.5rem]" />
+      <div className="cmh-box-glass-sheen pointer-events-none absolute inset-0 z-20 rounded-[1.35rem] sm:rounded-[1.5rem]" />
 
-      <div className="relative z-10 flex items-center justify-between gap-2 pb-2 mb-2 border-b border-pink-200/25">
-        <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-bold text-pink-100/90">
+      <div className="relative z-10 flex items-center justify-between gap-2 pb-1.5 sm:pb-2 mb-1.5 sm:mb-2 border-b border-pink-200/25">
+        <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] sm:tracking-[0.2em] font-bold text-pink-100/90">
           Heart Collection Box
         </span>
         <span className="text-xs font-extrabold text-amber-200">
@@ -603,7 +622,7 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
       </div>
 
       {/* EXACT 4 columns × 5 rows = 20 Heart-Shaped Compartments */}
-      <div className="relative z-10 grid grid-cols-4 gap-2 sm:gap-2.5">
+      <div className="relative z-10 grid grid-cols-4 gap-1.5 sm:gap-2.5">
         {state.compartments.map((slot) => {
           const isNew = lastFilledSlot === slot.slot && slot.filled;
           return (
@@ -795,7 +814,7 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
             {/* Playable Arcade Arena */}
             <div
               ref={arenaRef}
-              className={`cmh-arcade-frame relative w-full max-w-[440px] lg:max-w-[540px] h-[52dvh] min-h-[340px] max-h-[540px] rounded-[2rem] overflow-hidden select-none cursor-none ${
+              className={`cmh-arcade-frame relative w-full max-w-[440px] lg:max-w-[540px] h-[46dvh] sm:h-[52dvh] min-h-[290px] max-h-[540px] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden select-none cursor-none ${
                 arenaShake ? 'cmh-arena-shake' : ''
               }`}
               style={{ touchAction: 'none' }}
@@ -826,11 +845,11 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
                 ))}
               </div>
 
-              {/* Non-blocking Milestone Toast */}
+              {/* Non-blocking Milestone Toast (wrapped safely for narrow phones) */}
               {milestone && (
                 <div
                   key={milestone.id}
-                  className="cmh-milestone pointer-events-none absolute top-4 left-1/2 z-30 px-4 py-1.5 rounded-full bg-[#2b0933]/92 border border-amber-200/55 text-amber-100 text-xs sm:text-sm font-bold whitespace-nowrap shadow-[0_0_24px_rgba(244,114,182,0.55)]"
+                  className="cmh-milestone pointer-events-none absolute top-3 sm:top-4 left-1/2 z-30 max-w-[92%] px-3.5 sm:px-4 py-1.5 rounded-full bg-[#2b0933]/92 border border-amber-200/55 text-amber-100 text-[11px] sm:text-sm font-bold text-center leading-tight shadow-[0_0_24px_rgba(244,114,182,0.55)]"
                 >
                   {milestone.text}
                 </div>
@@ -928,20 +947,62 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
       )}
 
       {/* ================================================================
-          6. 20TH HEART GRAND FINALE
+          6. 20TH HEART GRAND FINALE — ALL 20 HEARTS FLOW & COMBINE INTO ONE
          ================================================================ */}
       {screen === 'finale' && (
-        <div className="flex-1 min-h-[82dvh] flex flex-col items-center justify-center px-4 py-10 text-center gap-6 bg-black/40 transition-colors duration-1000">
-          <div className="cmh-zoom-in flex flex-col items-center gap-5">
-            <CollectionBox glowing />
-            <div className="space-y-1.5">
-              <h2 className="special-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-pink-200 to-rose-200">
-                20 / 20 HEARTS COLLECTED 💝
-              </h2>
-              <p className="special-serif italic text-base sm:text-xl text-pink-100/90">
-                You caught every little heart!
-              </p>
+        <div className="relative flex-1 min-h-[82dvh] flex flex-col items-center justify-center px-4 py-10 text-center gap-6 bg-black/45 overflow-hidden">
+          {/* Glowing Merge Stage where all 20 hearts swirl inward & fuse into ONE giant glowing heart */}
+          <div className="relative w-64 h-64 sm:w-96 sm:h-96 max-w-[88vw] max-h-[88vw] flex items-center justify-center">
+            {/* Radiant golden-pink shockwave ring on merge */}
+            <div className="cmh-merge-ring pointer-events-none absolute left-1/2 top-1/2 w-36 h-36 rounded-full border-4 border-amber-200/90 shadow-[0_0_50px_rgba(244,114,182,0.9)]" />
+
+            {/* All 20 collected hearts swirling inward and combining */}
+            {MERGE_HEARTS.map((mh) => (
+              <div
+                key={mh.id}
+                className="cmh-heart-converge pointer-events-none absolute left-1/2 top-1/2 w-9 h-9 sm:w-11 sm:h-11 z-10"
+                style={{
+                  ['--sx' as string]: `${mh.sx}px`,
+                  ['--sy' as string]: `${mh.sy}px`,
+                  ['--mx' as string]: `${mh.mx}px`,
+                  ['--my' as string]: `${mh.my}px`,
+                  ['--sr' as string]: mh.sr,
+                  ['--mr' as string]: mh.mr,
+                  ['--cdelay' as string]: mh.delay,
+                  filter: 'drop-shadow(0 0 12px rgba(244,114,182,0.85))',
+                }}
+              >
+                <GlossyHeart
+                  id={`cmh-m-${mh.id}`}
+                  colors={HEART_GRADIENTS[mh.hue]}
+                  className="w-full h-full"
+                />
+              </div>
+            ))}
+
+            {/* ONE GIANT COMBINED RADIANT HEART blooming right at center */}
+            <div className="cmh-mega-bloom relative z-20 w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
+              <div
+                className="hp-aura-breath pointer-events-none absolute inset-[-22%] rounded-full"
+                style={{
+                  background: 'radial-gradient(circle, rgba(253,230,138,0.62) 0%, rgba(244,114,182,0.45) 48%, transparent 74%)',
+                }}
+              />
+              <GlossyHeart
+                id="cmh-mega-combined"
+                colors={['#fffbeb', '#f472b6', '#9f1239']}
+                className="w-full h-full hp-heartbeat drop-shadow-[0_18px_48px_rgba(244,63,94,0.85)]"
+              />
             </div>
+          </div>
+
+          <div className="space-y-1.5 relative z-20">
+            <h2 className="special-serif text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-pink-200 to-rose-200">
+              20 / 20 HEARTS COLLECTED 💝
+            </h2>
+            <p className="special-serif italic text-base sm:text-xl text-pink-100/90">
+              All 20 hearts are combining into one...
+            </p>
           </div>
         </div>
       )}
@@ -993,12 +1054,12 @@ export default function CatchHeartsGame({ apiBaseUrl, onBackToSpecial }: CatchHe
             </div>
 
             {/* Exact Final Message Revealed Letter by Letter */}
-            <div className="cmh-arcade-frame w-full rounded-[2rem] p-6 sm:p-9 space-y-5">
-              <div className="mx-auto w-14 h-14 hp-heartbeat">
+            <div className="cmh-arcade-frame w-full rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-9 space-y-4 sm:space-y-5">
+              <div className="mx-auto w-12 h-12 sm:w-14 sm:h-14 hp-heartbeat">
                 <GlossyHeart id="cmh-final-top-h" className="w-full h-full" />
               </div>
 
-              <p className="special-script text-2xl sm:text-3xl text-rose-50 whitespace-pre-line leading-relaxed min-h-[190px]">
+              <p className="special-script text-xl sm:text-3xl text-rose-50 whitespace-pre-line break-words leading-relaxed min-h-[160px] sm:min-h-[190px]">
                 {EXACT_FINAL_MESSAGE.slice(0, typedCount)}
               </p>
 

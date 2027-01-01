@@ -1185,6 +1185,60 @@ input[type="range"]:hover::-webkit-slider-thumb {
 
 .cmh-arena-shake { animation: cmhArenaShake 0.42s ease-in-out; }
 
+@keyframes cmhHeartConverge {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--sx, 0px), var(--sy, 0px)) scale(0.7) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(var(--sx, 0px), var(--sy, 0px)) scale(1.1) rotate(var(--sr, 12deg));
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(var(--mx, 0px), var(--my, 0px)) scale(1.22) rotate(var(--mr, 180deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0.35) rotate(360deg);
+  }
+}
+
+@keyframes cmhMegaHeartBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: brightness(2.6) blur(10px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14);
+    filter: brightness(1.45) blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0px);
+  }
+}
+
+@keyframes cmhMergeRing {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+}
+
+.cmh-heart-converge {
+  animation: cmhHeartConverge 2.65s cubic-bezier(0.32, 0.08, 0.24, 1) var(--cdelay, 0s) forwards;
+}
+
+.cmh-mega-bloom {
+  animation: cmhMegaHeartBloom 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.25s both;
+}
+
+.cmh-merge-ring {
+  animation: cmhMergeRing 1.1s cubic-bezier(0.16, 1, 0.3, 1) 2.3s both;
+}
+
 .cmh-slot-pop { animation: cmhSlotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .cmh-fly-heart { animation: cmhFlyHeart 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .cmh-gift-lid-open {
@@ -1207,7 +1261,11 @@ input[type="range"]:hover::-webkit-slider-thumb {
   .cmh-fly-heart,
   .cmh-gift-lid-open,
   .cmh-zoom-in,
-  .cmh-milestone {
+  .cmh-milestone,
+  .cmh-arena-shake,
+  .cmh-heart-converge,
+  .cmh-mega-bloom,
+  .cmh-merge-ring {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
