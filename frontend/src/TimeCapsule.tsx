@@ -9,6 +9,7 @@ type Stage = 'intro' | 'opening' | 'envelopes' | 'finale' | 'reply';
 type OpenLetter = null | 'memory1' | 'memory2';
 
 interface TimeCapsuleState {
+  locked?: boolean;
   capsule_opened: boolean;
   memory1_opened: boolean;
   memory2_opened: boolean;
@@ -166,6 +167,7 @@ function GoldenHeartCanvas({ active }: { active: boolean }) {
 
 export default function TimeCapsule({ apiBaseUrl, onBackToSpecial }: TimeCapsuleProps) {
   const [stage, setStage] = useState<Stage>('intro');
+  const [locked, setLocked] = useState<boolean>(true);
   const [openLetter, setOpenLetter] = useState<OpenLetter>(null);
   const [mem1Done, setMem1Done] = useState<boolean>(false);
   const [mem2Done, setMem2Done] = useState<boolean>(false);
@@ -194,6 +196,7 @@ export default function TimeCapsule({ apiBaseUrl, onBackToSpecial }: TimeCapsule
       const res = await fetch(`${apiBaseUrl}/special/time-capsule/state`);
       if (res.ok) {
         const d: TimeCapsuleState = await res.json();
+        setLocked(Boolean(d.locked));
         setCapsuleOpened(Boolean(d.capsule_opened));
         setMem1Done(Boolean(d.memory1_opened));
         setMem2Done(Boolean(d.memory2_opened));
@@ -380,6 +383,34 @@ export default function TimeCapsule({ apiBaseUrl, onBackToSpecial }: TimeCapsule
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center justify-center">
+        {locked ? (
+          <div className="max-w-md w-full rounded-[2rem] border border-amber-200/40 bg-[#1a0f0a]/82 backdrop-blur-xl p-8 sm:p-10 shadow-[0_28px_80px_rgba(0,0,0,0.82)] text-center space-y-5">
+            <div className="mx-auto w-20 h-20 rounded-full bg-amber-500/20 border border-amber-200/45 flex items-center justify-center text-4xl shadow-[0_0_28px_rgba(245,182,74,0.4)]">
+              🔒
+            </div>
+            <div className="space-y-2">
+              <h1 className="special-serif text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-300">
+                Mysterious Time Capsule 💝
+              </h1>
+              <p className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-200/45 text-amber-100 text-xs font-bold uppercase tracking-[0.2em]">
+                ✨ Coming Soon
+              </p>
+            </div>
+            <p className="special-serif italic text-sm sm:text-base text-amber-100/85 leading-relaxed">
+              Two precious memories are resting safely inside this antique capsule. Check back soon... ❤️
+            </p>
+            {onBackToSpecial && (
+              <button
+                type="button"
+                onClick={onBackToSpecial}
+                className="min-h-[44px] px-6 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-amber-200/35 text-amber-100 text-xs sm:text-sm font-semibold transition-colors touch-manipulation"
+              >
+                ← Back to Special Collection
+              </button>
+            )}
+          </div>
+        ) : (
+        <>
         {/* 1 & 2. MYSTERIOUS OPENING & ANTIQUE 3D CAPSULE */}
         {(stage === 'intro' || stage === 'opening') && (
           <div className="w-full max-w-xl flex flex-col items-center text-center gap-6">
@@ -684,6 +715,8 @@ export default function TimeCapsule({ apiBaseUrl, onBackToSpecial }: TimeCapsule
               </button>
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
 
