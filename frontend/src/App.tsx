@@ -4,6 +4,7 @@ import TreasureHunt from './TreasureHunt';
 import MidnightRoom from './MidnightRoom';
 import CatchHeartsGame from './CatchHeartsGame';
 import MemoryMatchGame from './MemoryMatchGame';
+import TimeCapsule from './TimeCapsule';
 
 interface Song {
   id: number;
@@ -170,7 +171,7 @@ export default function App() {
   const [isShuffle, setIsShuffle] = useState<boolean>(false);
   const [isLoop, setIsLoop] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match' | 'time-capsule'>('all');
   const [favorites, setFavorites] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('spotfree_favorites');
@@ -1349,7 +1350,7 @@ export default function App() {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match') => {
+  const selectFilter = (filterKey: 'all' | 'favorites' | 'anirudh' | 'yuvan' | 'ashu' | 'special' | 'little-new-world' | 'midnight-room' | 'catch-my-hearts' | 'memory-match' | 'time-capsule') => {
     setActiveFilter(filterKey);
     setMobileMenuOpen(false);
   };
@@ -1467,6 +1468,18 @@ export default function App() {
         >
           <span className="text-sm shrink-0">🧸</span>
           <span className="truncate">Memory Match</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => selectFilter('time-capsule')}
+          className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+            activeFilter === 'time-capsule'
+              ? 'bg-amber-500/25 text-amber-100 border border-amber-200/50 shadow-sm shadow-amber-500/20'
+              : 'text-zinc-400 hover:text-amber-200 hover:bg-amber-950/35'
+          }`}
+        >
+          <span className="text-sm shrink-0">⏳</span>
+          <span className="truncate">Time Capsule</span>
         </button>
       </div>
 
@@ -1709,6 +1722,17 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => selectFilter('time-capsule')}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+              activeFilter === 'time-capsule'
+                ? 'bg-amber-500/35 text-amber-100 border border-amber-200/60 shadow-sm'
+                : 'bg-amber-950/60 text-amber-200 border border-amber-400/30'
+            }`}
+          >
+            ⏳ Time Capsule
+          </button>
+          <button
+            type="button"
             onClick={() => selectFilter('ashu')}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               activeFilter === 'ashu'
@@ -1832,7 +1856,7 @@ export default function App() {
         </aside>
 
         {/* Main Content Grid */}
-        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : activeFilter === 'catch-my-hearts' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative cmh-bg' : activeFilter === 'memory-match' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative mm-bg' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
+        <main className={activeFilter === 'special' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative special-birthday-theme' : activeFilter === 'little-new-world' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative hp-stage' : activeFilter === 'midnight-room' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative bg-[#070a11]' : activeFilter === 'catch-my-hearts' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative cmh-bg' : activeFilter === 'memory-match' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative mm-bg' : activeFilter === 'time-capsule' ? 'flex-1 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32 relative tc-stage' : 'flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden pb-44 sm:pb-32'}>
           {activeFilter === 'special' ? (
             <>
             <div id="special-collection-content" className="relative min-h-full overflow-hidden px-3 py-4 sm:px-8 sm:py-8">
@@ -3328,6 +3352,11 @@ export default function App() {
             />
           ) : activeFilter === 'memory-match' ? (
             <MemoryMatchGame
+              apiBaseUrl={API_BASE_URL}
+              onBackToSpecial={() => selectFilter('special')}
+            />
+          ) : activeFilter === 'time-capsule' ? (
+            <TimeCapsule
               apiBaseUrl={API_BASE_URL}
               onBackToSpecial={() => selectFilter('special')}
             />

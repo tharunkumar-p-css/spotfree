@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from fastapi import Body, Cookie, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 import config
@@ -18,6 +18,7 @@ import midnight_room_service
 import museum_service
 import song_service
 import special_service
+import time_capsule_service
 import treasure_service
 from database import ensure_schema, get_db
 
@@ -790,6 +791,47 @@ def memory_match_comment(payload: dict = Body(...), db: Session = Depends(get_db
         text=str(payload.get("text") or ""),
     )
     return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/api/special/time-capsule/state")
+def time_capsule_state(db: Session = Depends(get_db)):
+    return time_capsule_service.build_public_state(db)
+
+
+@app.post("/api/special/time-capsule/discover")
+def time_capsule_discover(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = time_capsule_service.record_discovery(db, str(payload.get("target") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.post("/api/special/time-capsule/reply")
+def time_capsule_reply(payload: dict = Body(...), db: Session = Depends(get_db)):
+    code, body = time_capsule_service.save_reply(db, str(payload.get("text") or ""))
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/api/special/time-capsule/media/{filename}")
+def time_capsule_media(filename: str):
+    path = time_capsule_service.resolve_media_file(filename)
+    if not path:
+        raise HTTPException(status_code=404, detail="Media not found")
+    return FileResponse(str(path), media_type="image/jpeg")
+
+
+@app.get("/api/special/time-capsule/admin/replies")
+def time_capsule_admin_replies(
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+    db: Session = Depends(get_db),
+):
+    token = x_admin_token or authorization or ""
+    code, body = time_capsule_service.get_admin_payload(db, token)
+    return JSONResponse(status_code=code, content=body)
+
+
+@app.get("/admin/time-capsule", response_class=HTMLResponse)
+def time_capsule_admin_page():
+    return HTMLResponse(content=time_capsule_service.ADMIN_DASHBOARD_HTML)
 
 
 @app.get("/api/songs")

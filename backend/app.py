@@ -1,7 +1,7 @@
 import os
 from urllib.parse import quote
 
-from flask import Flask, jsonify, redirect, request, send_file, send_from_directory
+from flask import Flask, Response, jsonify, redirect, request, send_file, send_from_directory
 from flask_cors import CORS
 
 import config
@@ -12,6 +12,7 @@ import midnight_room_service
 import museum_service
 import song_service
 import special_service
+import time_capsule_service
 import treasure_service
 from database import SessionLocal, ensure_schema
 
@@ -831,6 +832,60 @@ def memory_match_comment():
         return jsonify(body), code
     finally:
         db.close()
+
+
+@app.get("/api/special/time-capsule/state")
+def time_capsule_state():
+    db = SessionLocal()
+    try:
+        return jsonify(time_capsule_service.build_public_state(db))
+    finally:
+        db.close()
+
+
+@app.post("/api/special/time-capsule/discover")
+def time_capsule_discover():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = time_capsule_service.record_discovery(db, str(data.get("target") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.post("/api/special/time-capsule/reply")
+def time_capsule_reply():
+    data = request.get_json(silent=True) or {}
+    db = SessionLocal()
+    try:
+        code, body = time_capsule_service.save_reply(db, str(data.get("text") or ""))
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/api/special/time-capsule/media/<filename>")
+def time_capsule_media(filename: str):
+    path = time_capsule_service.resolve_media_file(filename)
+    if not path:
+        return jsonify({"detail": "Media not found"}), 404
+    return send_file(str(path), mimetype="image/jpeg", conditional=True)
+
+
+@app.get("/api/special/time-capsule/admin/replies")
+def time_capsule_admin_replies():
+    db = SessionLocal()
+    try:
+        code, body = time_capsule_service.get_admin_payload(db, _extract_admin_token())
+        return jsonify(body), code
+    finally:
+        db.close()
+
+
+@app.get("/admin/time-capsule")
+def time_capsule_admin_page():
+    return Response(time_capsule_service.ADMIN_DASHBOARD_HTML, mimetype="text/html")
 
 
 @app.get("/api/songs")
